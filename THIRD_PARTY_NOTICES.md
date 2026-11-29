@@ -64,6 +64,7 @@ Microsoft 与项目贡献者提供运行时及桌面框架。
 | .NET Runtime | 10.0.13 | DotNetRuntime.txt、DotNetThirdParty.txt | Microsoft.NETCore.App.Runtime.win-x64 NuGet 包 / package |
 | Windows Desktop / WPF | 10.0.13 | WindowsDesktop.txt | Microsoft.WindowsDesktop.App.Runtime.win-x64 NuGet 包 / package LICENSE |
 | WPF 第三方声明 / third-party notices | v10.0.13 | WpfThirdParty.txt | https://github.com/dotnet/wpf/blob/v10.0.13/THIRD-PARTY-NOTICES.TXT |
+| GitHub Octicons | `mark-github-24` | Octicons.txt | https://github.com/primer/octicons |
 
 许可文本逐字保留，本项目许可全文与第三方许可分别展示。自包含版集成运行时；依赖运行时版需另行安装。更新依赖或运行时版本时，应同步核对这些文件。
 

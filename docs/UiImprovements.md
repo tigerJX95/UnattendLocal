@@ -1,14 +1,14 @@
 ﻿# 界面操作说明
 
-## 侧边栏自动隐藏 / Auto-hide sidebar
+## 侧边栏展开与折叠 / Expand and fold the sidebar
 
-侧边栏顶部右上角的分栏图标可在固定与自动隐藏之间切换。固定时分类导航常驻显示。收起后，左边缘保留一条窄提示条；鼠标在该处短暂悬停即可临时展开，也可点击提示条展开。
+侧边栏展开时显示各分类的图标与名称。点击顶部切换按钮可收起为图标栏。点击任一图标可切换页面，悬停可查看名称。当前页面在两种状态下都会高亮，图标保持同样大小。
 
-临时展开的导航覆盖当前页面，移开鼠标后自动收起。点击导航右上角按钮可将其固定，右侧内容随后按固定导航的宽度布局。切换显示方式会保留当前页面和配置内容。
+收起后，在左边缘短暂悬停或点击可临时展开。移开鼠标会回到图标栏，点击顶部切换按钮可固定展开。
 
-The split-panel button at the upper-right of the sidebar switches between pinned and auto-hide modes. When hidden, a narrow strip remains at the left edge. Pause the pointer there to reveal the sidebar, or click the strip.
+The expanded sidebar shows each category's icon and name. Use the top button to fold it into an icon rail. Click an icon to change pages or hover to read its name. Both layouts use the same icon size and highlight the current page.
 
-A temporary sidebar overlays the current page and hides after the pointer leaves. Use its upper-right button to pin it and reserve space beside the page. The selected page and configuration are preserved.
+While folded, hover over the left edge briefly or click it to expand the sidebar temporarily. Moving the pointer away restores the icon rail. Use the top button to pin the expanded sidebar.
 
 ## 📂 V1.12 文件拖放与导入详情 / File dropping and import details
 

@@ -1,4 +1,4 @@
-<Window xmlns:loc="clr-namespace:UnattendLocal.Desktop" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:UnattendLocal.Desktop" xmlns:core="clr-namespace:UnattendLocal.Core;assembly=Core" x:Class="UnattendLocal.Desktop.MainWindow" Icon="Assets/App.ico" Title="{loc:Display Value={Binding Source={x:Static local:ProductIdentity.WindowTitle}}}" Width="1060" Height="780" MinWidth="850" MinHeight="620" Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource ForegroundBrush}" FontFamily="Microsoft YaHei UI" FontSize="14">
+<Window xmlns:loc="clr-namespace:UnattendLocal.Desktop" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:UnattendLocal.Desktop" xmlns:core="clr-namespace:UnattendLocal.Core;assembly=Core" x:Class="UnattendLocal.Desktop.MainWindow" Icon="Assets/App.ico" Title="{loc:Display Value={Binding Source={x:Static local:ProductIdentity.WindowTitle}}}" Width="1180" Height="850" MinWidth="850" MinHeight="620" Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource ForegroundBrush}" FontFamily="Microsoft YaHei UI" FontSize="14">
   <Window.Resources>
     <Style x:Key="ToolbarMenuStyle" TargetType="ContextMenu">
       <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
@@ -153,8 +153,9 @@
       <TextBlock Text="{loc:Display Value={Binding Status}}" Foreground="{DynamicResource StatusBrush}" FontWeight="SemiBold" TextWrapping="Wrap" />
     </Border>
     <TabControl x:Name="Pages" Style="{StaticResource CollapsibleNavigationTabs}" TabStripPlacement="Left" Background="{DynamicResource CanvasBrush}" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-      <TabItem Header="{loc:Source text.181996c542a1}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-        <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="24">
+      <TabItem Header="{loc:Source text.181996c542a1}" Style="{StaticResource SidebarNavigationItem}" Tag="{StaticResource SidebarIconPlan}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+        <ScrollViewer x:Name="PlanPageScroll" VerticalScrollBarVisibility="Auto" ScrollChanged="PlanPageScrollChanged">
+          <StackPanel Margin="24,20,24,24">
           <Grid Margin="0,0,0,12">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*"/>
@@ -179,12 +180,12 @@
               </Button.ContextMenu>
             </Button>
           </Grid>
-          <Border Style="{StaticResource Card}"><StackPanel>
+          <Border Style="{StaticResource Card}" Padding="24,20"><StackPanel>
             <TextBlock Text="{loc:Text text.9189971a6258}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12" />
             <DockPanel>
               <Button x:Name="MinimalPresetButton" DockPanel.Dock="Right" Content="{loc:Source text.13cfafa2c1bf}" Tag="最小配置" Click="QuickPresetClick" Margin="12,4,0,4" />
               <StackPanel><TextBlock Text="{loc:Text text.0c149d18a0e6}" FontWeight="SemiBold" />
-                <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.a2129fab3fdb}" Foreground="{DynamicResource SecondaryBrush}" />
+                <TextBlock x:Name="MinimalPresetDescription" Style="{StaticResource ExplanationText}" Text="{loc:Text text.a2129fab3fdb}" Foreground="{DynamicResource SecondaryBrush}" />
               </StackPanel>
             </DockPanel>
             <DockPanel Margin="0,12,0,0">
@@ -207,17 +208,17 @@
             </StackPanel>
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.2df83c8a5236}" Foreground="{DynamicResource SecondaryBrush}"/>
           </StackPanel></Border>
-          <Border Style="{StaticResource Card}"><StackPanel>
-            <TextBlock x:Name="SettingAnchor001" Text="{loc:Text text.dca68466f70b}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" />
-            <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.6fcb6bc70d4b}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" />
+          <Border Style="{StaticResource Card}" Padding="24,20"><StackPanel>
+            <TextBlock x:Name="SettingAnchor001" Text="{loc:Text text.dca68466f70b}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12" />
+            <TextBlock x:Name="ConfigurationModeDescription" Style="{StaticResource ExplanationText}" Text="{loc:Text text.6fcb6bc70d4b}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" />
             <TextBlock Text="{loc:Text text.0abfd282b40d}" Margin="0,12,0,0" />
             <ComboBox x:Name="SettingAnchor002" SelectionChanged="ConfigurationModeChanged" SelectedValue="{Binding Plan.ConfigurationMode}" SelectedValuePath="Content"><ComboBoxItem Content="{loc:Source text.933c2fd10345}"><ComboBoxItem.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text text.b38f335de555}" TextWrapping="Wrap" /></ToolTip></ComboBoxItem.ToolTip></ComboBoxItem><ComboBoxItem Content="{loc:Source text.cb1e0e22c7de}"><ComboBoxItem.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text text.854b0ce46df3}" TextWrapping="Wrap" /></ToolTip></ComboBoxItem.ToolTip></ComboBoxItem></ComboBox>
             <StackPanel Visibility="{Binding IsRecommended,Converter={StaticResource VisibleWhen}}">
               <TextBlock Text="{loc:Text text.e72741125e53}" />
               <ComboBox SelectedValue="{Binding PendingRecommendation}" SelectedValuePath="Tag"><ComboBoxItem Content="{loc:Source text.4015da7497ad}" Tag="wired"><ComboBoxItem.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text text.8cd96dde5bf7}" TextWrapping="Wrap" /></ToolTip></ComboBoxItem.ToolTip></ComboBoxItem><ComboBoxItem Content="{loc:Source text.c9bdb5792a47}" Tag="wifi"><ComboBoxItem.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text text.8260803c1801}" TextWrapping="Wrap" /></ToolTip></ComboBoxItem.ToolTip></ComboBoxItem></ComboBox>
-              <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.fd9362857a89}" Foreground="{DynamicResource SecondaryBrush}"/>
-              <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.6004d531d6c2}" Foreground="{DynamicResource SecondaryBrush}"/>
-              <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.0e053c1b4d24}" Foreground="{DynamicResource SecondaryBrush}"/>
+              <TextBlock x:Name="NetworkRecommendationDescription" Style="{StaticResource ExplanationText}" Text="{loc:Text text.fd9362857a89}" Margin="0,6" Foreground="{DynamicResource SecondaryBrush}"/>
+              <TextBlock x:Name="SharedRecommendationDescription" Style="{StaticResource ExplanationText}" Text="{loc:Text text.6004d531d6c2}" Margin="0,6" Foreground="{DynamicResource SecondaryBrush}"/>
+              <TextBlock x:Name="WindowsRecommendationDescription" Style="{StaticResource ExplanationText}" Text="{loc:Text text.0e053c1b4d24}" Margin="0,4,0,6" Foreground="{DynamicResource SecondaryBrush}"/>
               <Button Content="{loc:Source text.798eb07d9bda}" Click="ApplyRecommendationClick" HorizontalAlignment="Left" />
             </StackPanel>
             <TextBlock Text="{loc:Display Value={Binding RecommendationState}}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,12,0,0" />
@@ -236,7 +237,7 @@
           <Border Style="{StaticResource Card}"><StackPanel x:Name="SettingAnchor004"><TextBlock Text="{loc:Text text.2e368e5af5da}" FontSize="18" FontWeight="SemiBold"/><local:ConfigurationSummaryView Summary="{Binding ConfigurationSummary}" IsDestructiveDisk="{Binding IsDestructiveDisk}" Margin="0,16,0,0"/></StackPanel></Border>
         </StackPanel></ScrollViewer>
       </TabItem>
-      <TabItem Header="{loc:Source text.692873ddd8f4}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+      <TabItem Header="{loc:Source text.692873ddd8f4}" Style="{StaticResource SidebarNavigationItem}" Tag="{StaticResource SidebarIconSettings}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="24">
 
@@ -376,7 +377,7 @@
           </StackPanel>
         </ScrollViewer>
       </TabItem>
-      <TabItem Header="{loc:Source text.f9432ecb8e0a}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+      <TabItem Header="{loc:Source text.f9432ecb8e0a}" Style="{StaticResource SidebarNavigationItem}" Tag="{StaticResource SidebarIconKey}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="24">
             <Border Style="{StaticResource Card}">
@@ -513,7 +514,7 @@
           </StackPanel>
         </ScrollViewer>
       </TabItem>
-      <TabItem Header="{loc:Source text.32a2f4068ea1}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+      <TabItem Header="{loc:Source text.32a2f4068ea1}" Style="{StaticResource SidebarNavigationItem}" Tag="{StaticResource SidebarIconDisk}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
         <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="24">
           <Border Style="{StaticResource Card}"><StackPanel>
             <TextBlock x:Name="SettingAnchor052" Text="{loc:Text text.55dac37975a5}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16"/>
@@ -607,6 +608,8 @@
                 <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v156.pePackages.help}"/>
                 <TextBlock x:Name="PeOfflinePackagesLabel" Text="{loc:Text v156.pePackages.files}"/>
                 <TextBox Text="{Binding Plan.PeOfflinePackageNames,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.LabeledBy="{Binding ElementName=PeOfflinePackagesLabel}" AcceptsReturn="True" Height="96" FontFamily="Consolas" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
+                <Button Click="OfflinePackagesReviewClick" Content="{loc:Text v158.packageReview.open}"
+                        ContentTemplate="{x:Null}" Width="Auto" HorizontalAlignment="Left" Padding="12,6" Margin="0,8,0,0"/>
               </StackPanel>
 
               <TextBlock Text="{loc:Text v127.selection}"/>
@@ -680,7 +683,7 @@
           </StackPanel></Border>
         </StackPanel></ScrollViewer>
       </TabItem>
-      <TabItem Header="{loc:Source text.4e21977cff0f}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+      <TabItem Header="{loc:Source text.4e21977cff0f}" Style="{StaticResource SidebarNavigationItem}" Tag="{StaticResource SidebarIconUsers}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="24">
             <Border Style="{StaticResource Card}">
@@ -838,7 +841,7 @@
           </StackPanel>
         </ScrollViewer>
       </TabItem>
-      <TabItem Header="{loc:Source text.97b31b5d63f5}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+      <TabItem Header="{loc:Source text.97b31b5d63f5}" Style="{StaticResource SidebarNavigationItem}" Tag="{StaticResource SidebarIconNetwork}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="24">
             <Border Style="{StaticResource Card}"><StackPanel>
@@ -995,7 +998,7 @@
           </StackPanel>
         </ScrollViewer>
       </TabItem>
-      <TabItem Header="OOBE" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" x:Name="OobePage">
+      <TabItem Header="OOBE" Style="{StaticResource SidebarNavigationItem}" Tag="{StaticResource SidebarIconOobe}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" x:Name="OobePage">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="24">
             <Border Style="{StaticResource Card}">
@@ -1212,7 +1215,7 @@
           </StackPanel>
         </ScrollViewer>
       </TabItem>
-      <TabItem Header="{loc:Source text.91ebd1a7c347}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+      <TabItem Header="{loc:Source text.91ebd1a7c347}" Style="{StaticResource SidebarNavigationItem}" Tag="{StaticResource SidebarIconApps}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
           <StackPanel x:Name="SettingAnchor141" Margin="20">
             <TextBlock Text="{loc:Text text.533f850b5e85}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12"/>
@@ -1237,7 +1240,7 @@
           </StackPanel>
         </ScrollViewer>
       </TabItem>
-      <TabItem Header="{loc:Source text.17abd349b511}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+      <TabItem Header="{loc:Source text.17abd349b511}" Style="{StaticResource SidebarNavigationItem}" Tag="{StaticResource SidebarIconExplorer}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
         <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="24">
           <Border Style="{StaticResource Card}"><StackPanel>
             <TextBlock x:Name="SettingAnchor142" Text="{loc:Text text.6e43190d649b}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" />
@@ -1265,7 +1268,7 @@
           </StackPanel></Border>
         </StackPanel></ScrollViewer>
       </TabItem>
-      <TabItem Header="{loc:Source text.c004454831c1}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+      <TabItem Header="{loc:Source text.c004454831c1}" Style="{StaticResource SidebarNavigationItem}" Tag="{StaticResource SidebarIconStart}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
         <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="24">
           <Border Style="{StaticResource Card}"><StackPanel>
             <TextBlock x:Name="SettingAnchor150" Text="{loc:Text text.eeb63304cd91}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" />
@@ -1337,7 +1340,7 @@
           </StackPanel></Border>
         </StackPanel></ScrollViewer>
       </TabItem>
-      <TabItem Header="{loc:Source text.94083fa29e36}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+      <TabItem Header="{loc:Source text.94083fa29e36}" Style="{StaticResource SidebarNavigationItem}" Tag="{StaticResource SidebarIconDesktop}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
         <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="24">
           <Border Style="{StaticResource Card}"><StackPanel>
             <TextBlock x:Name="SettingAnchor169" Text="{loc:Text text.d49ecddf530b}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" />
@@ -1392,7 +1395,7 @@
           </StackPanel></Border>
         </StackPanel></ScrollViewer>
       </TabItem>
-      <TabItem Header="{loc:Source text.0ab315b8cb23}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+      <TabItem Header="{loc:Source text.0ab315b8cb23}" Style="{StaticResource SidebarNavigationItem}" Tag="{StaticResource SidebarIconEffects}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
         <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="24">
           <Border Style="{StaticResource Card}"><StackPanel>
             <TextBlock x:Name="SettingAnchor196" Text="{loc:Text text.0ab315b8cb23}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" ToolTip="{Binding DataContext.HelpTips[visualeffects],RelativeSource={RelativeSource AncestorType=Window}}" />
@@ -1432,7 +1435,7 @@
           </StackPanel></Border>
         </StackPanel></ScrollViewer>
       </TabItem>
-      <TabItem Header="{loc:Source text.3d42fd8cced1}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+      <TabItem Header="{loc:Source text.3d42fd8cced1}" Style="{StaticResource SidebarNavigationItem}" Tag="{StaticResource SidebarIconPalette}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
         <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="24">
           <Border Style="{StaticResource Card}"><StackPanel>
             <TextBlock x:Name="SettingAnchor216" Text="{loc:Text text.8b718a0bc1c8}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" ToolTip="{Binding DataContext.HelpTips[windowscolors],RelativeSource={RelativeSource AncestorType=Window}}"/>
@@ -1530,7 +1533,7 @@
           </StackPanel></Border>
         </StackPanel></ScrollViewer>
       </TabItem>
-      <TabItem Header="{loc:Source text.2f8dd7280e0a}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+      <TabItem Header="{loc:Source text.2f8dd7280e0a}" Style="{StaticResource SidebarNavigationItem}" Tag="{StaticResource SidebarIconScript}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
         <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="24">
           <Border Style="{StaticResource Card}"><StackPanel x:Name="SettingAnchor231">
             <TextBlock Text="{loc:Text text.79f6bbb2a4b8}" FontSize="20" FontWeight="SemiBold"/>
@@ -1643,7 +1646,7 @@
           </StackPanel></Border>
         </StackPanel></ScrollViewer>
       </TabItem>
-      <TabItem Header="{loc:Source text.3228ab6ef3f1}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" x:Name="ExportPage">
+      <TabItem Header="{loc:Source text.3228ab6ef3f1}" Style="{StaticResource SidebarNavigationItem}" Tag="{StaticResource SidebarIconExport}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" x:Name="ExportPage">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="24">
             <Border Style="{StaticResource Card}">

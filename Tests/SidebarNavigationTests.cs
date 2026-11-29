@@ -22,19 +22,20 @@ static class SidebarNavigationTests
         var plan = vm.Plan;
         string original = PlanStore.Serialize(plan, includeSecrets: true);
         Check(vm.IsSidebarPinned && vm.IsSidebarVisible, "navigation initially occupies a fixed sidebar");
-        Check(vm.SidebarToggleText == UiText.Source("navigation.hideSidebar"), "fixed sidebar offers automatic hiding");
+        Check(vm.SidebarToggleText == UiText.Source("navigation.hideSidebar"), "expanded sidebar offers folding");
 
         vm.ToggleSidebarPin();
-        Check(!vm.IsSidebarPinned && !vm.IsSidebarVisible, "unpinning immediately hides the sidebar");
+        Check(!vm.IsSidebarPinned && !vm.IsSidebarVisible, "folding immediately hides the labels");
+        Check(vm.SidebarToggleText == UiText.Source("navigation.showSidebar"), "the icon rail offers expansion");
         vm.ShowSidebarPreview();
         Check(!vm.IsSidebarPinned && vm.IsSidebarVisible, "edge reveal opens a temporary sidebar");
         Check(vm.SidebarToggleText == UiText.Source("navigation.pinSidebar"), "the temporary sidebar offers pinning");
         vm.ShowSidebarPreview();
         Check(!vm.IsSidebarPinned && vm.IsSidebarVisible, "repeated edge entry retains the temporary state");
         vm.HideSidebarPreview();
-        Check(!vm.IsSidebarPinned && !vm.IsSidebarVisible, "leaving a temporary sidebar hides it");
+        Check(!vm.IsSidebarPinned && !vm.IsSidebarVisible, "leaving a temporary sidebar returns to the icon rail");
         vm.HideSidebarPreview();
-        Check(!vm.IsSidebarPinned && !vm.IsSidebarVisible, "repeated leave events retain the hidden state");
+        Check(!vm.IsSidebarPinned && !vm.IsSidebarVisible, "repeated leave events retain the folded state");
 
         vm.ShowSidebarPreview();
         vm.ToggleSidebarPin();

@@ -11,7 +11,49 @@ using UnattendLocal.Localization;
 namespace UnattendLocal.Desktop;
 public partial class MainWindow : Window {
  private readonly MainViewModel vm=new(); private bool loading; 
- public MainWindow(){InitializeComponent();DataContext=vm;InitializeSidebar();InitializeSettingsSearch();_ = new WindowScrollPosition(this,Pages);SourceInitialized+=(_,_)=>UiTheme.UpdateTitleBar(this);RefreshThemeIcon();InitializeConfigurationDrop();InitializeLanguageMenu();Language=System.Windows.Markup.XmlLanguage.GetLanguage(UnattendLocal.Localization.UiText.Language);if(App.LanguageWarning is string warning)vm.Status=UnattendLocal.Localization.UiText.Source(warning);}
+ public MainWindow()
+ {
+  InitializeComponent();
+  Rect workArea = SystemParameters.WorkArea;
+  Width = Math.Clamp(workArea.Width, MinWidth, Width);
+  Height = Math.Clamp(workArea.Height, MinHeight, Height);
+  DataContext = vm;
+  InitializeSidebar();
+  InitializeSettingsSearch();
+  _ = new WindowScrollPosition(this, Pages);
+  SourceInitialized += (_, _) => UiTheme.UpdateTitleBar(this);
+  RefreshThemeIcon();
+  InitializeConfigurationDrop();
+  InitializeLanguageMenu();
+  Language = System.Windows.Markup.XmlLanguage.GetLanguage(UiText.Language);
+  if (App.LanguageWarning is string warning) vm.Status = UiText.Source(warning);
+ }
+
+ private void PlanPageScrollChanged(object sender, ScrollChangedEventArgs e)
+ {
+  if (!ReferenceEquals(e.OriginalSource, PlanPageScroll) || !PlanPageScroll.IsVisible)
+   return;
+
+  // Keep the opening view between paragraphs without changing the scroll extent.
+  UpdateRecommendationVisibility(NetworkRecommendationDescription);
+  UpdateRecommendationVisibility(SharedRecommendationDescription);
+  UpdateRecommendationVisibility(WindowsRecommendationDescription);
+ }
+
+ private void UpdateRecommendationVisibility(TextBlock paragraph)
+ {
+  if (PlanPageScroll.VerticalOffset > 0 || !paragraph.IsVisible)
+  {
+   paragraph.Opacity = 1;
+   return;
+  }
+
+  double top = paragraph.TranslatePoint(new Point(), PlanPageScroll).Y;
+  double bottom = top + paragraph.ActualHeight;
+  double viewport = PlanPageScroll.ViewportHeight;
+  paragraph.Opacity = top < viewport && bottom > viewport ? 0 : 1;
+ }
+
  private void InitializeLanguageMenu(){
   LanguagePickerMenu.Items.Clear();
   foreach(var language in UnattendLocal.Localization.UiText.Languages){

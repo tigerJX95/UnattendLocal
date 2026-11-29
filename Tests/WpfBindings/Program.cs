@@ -477,7 +477,66 @@ internal static class Program
         var pane = (Border)pages.Template.FindName("NavigationPane", pages);
         var toggle = (Button)pages.Template.FindName("SidebarToggleButton", pages);
         var edge = (Button)pages.Template.FindName("SidebarRevealEdge", pages);
+        var scroll = (ScrollViewer)pages.Template.FindName("SidebarScroll", pages);
+        var github = (Button)pages.Template.FindName("SidebarGitHubButton", pages);
+        var githubIcon = (Viewbox)pages.Template.FindName("SidebarGitHubIcon", pages);
+        var githubLabel = (TextBlock)pages.Template.FindName("SidebarGitHubLabel", pages);
+        var githubArrow = (FrameworkElement)pages.Template.FindName("SidebarGitHubArrow", pages);
+        var sidebarScrollBar = (ScrollBar)scroll.Template.FindName("PART_VerticalScrollBar", scroll);
         var content = (ContentPresenter)pages.Template.FindName("PART_SelectedContentHost", pages);
+        var tabs = pages.Items.OfType<TabItem>().ToArray();
+        if (tabs.Length != 15 || tabs.Select(tab => tab.Tag).OfType<Geometry>().Distinct().Count() != tabs.Length)
+            throw new Exception("Each navigation page must have its own vector icon.");
+        var icons = tabs.Select(tab =>
+        {
+            tab.ApplyTemplate();
+            return (Viewbox)tab.Template.FindName("NavigationIcon", tab);
+        }).ToArray();
+        void CheckHeaders(bool compact)
+        {
+            if (sidebarScrollBar.IsVisible != (scroll.ScrollableHeight > 0) ||
+                (window.ActualHeight >= 829 && sidebarScrollBar.IsVisible))
+                throw new Exception($"The navigation scrollbar must appear only when the categories overflow, compact={compact}.");
+            if (!sidebarScrollBar.IsVisible)
+            {
+                double lastCategoryBottom = tabs[^1].TranslatePoint(new Point(0, tabs[^1].ActualHeight), pane).Y;
+                double footerTop = scroll.TranslatePoint(new Point(0, scroll.ActualHeight), pane).Y;
+                if (footerTop - lastCategoryBottom > 8)
+                    throw new Exception($"The GitHub footer must follow the last category without an empty row, compact={compact}.");
+            }
+
+            var textVisibility = compact ? Visibility.Collapsed : Visibility.Visible;
+            if (!github.IsVisible || !github.Focusable || !github.IsDescendantOf(pane) || github.IsDescendantOf(scroll) ||
+                githubIcon.ActualWidth != 22 || githubIcon.ActualHeight != 22 ||
+                Math.Abs(githubIcon.TranslatePoint(new Point(), pane).X - icons[0].TranslatePoint(new Point(), pane).X) > 1 ||
+                githubLabel.Text != "GitHub" || githubLabel.Visibility != textVisibility || githubArrow.Visibility != textVisibility ||
+                ToolTipService.GetIsEnabled(github) != compact || (github.ToolTip as ToolTip)?.Content as string != "GitHub" ||
+                AutomationProperties.GetName(github) != UiText.Get("navigation.openGitHub"))
+                throw new Exception($"The GitHub link must stay in the sidebar footer and follow the icon column, compact={compact}.");
+
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                var tab = tabs[i];
+                var icon = (Viewbox)tab.Template.FindName("NavigationIcon", tab);
+                var glyph = (System.Windows.Shapes.Path)tab.Template.FindName("NavigationGlyph", tab);
+                var label = (ContentPresenter)tab.Template.FindName("HeaderPresenter", tab);
+                var frame = (Border)tab.Template.FindName("TabBorder", tab);
+                var tooltip = (ToolTip)frame.ToolTip;
+                string expectedName = UiText.Translate((string)tab.Header);
+                if (!ReferenceEquals(icon, icons[i]) || icon.ActualWidth != 22 || icon.ActualHeight != 22 ||
+                    !ReferenceEquals(glyph.Data, tab.Tag) || label.Visibility != (compact ? Visibility.Collapsed : Visibility.Visible) ||
+                    ToolTipService.GetIsEnabled(frame) != compact || AutomationProperties.GetName(tab) != expectedName)
+                    throw new Exception($"Unexpected navigation header at index {i}, compact={compact}.");
+                if (compact)
+                {
+                    tooltip.PlacementTarget = frame;
+                    DrainDispatcher();
+                    if (!Equals(tooltip.Content, expectedName))
+                        throw new Exception($"The compact icon at index {i} must show its localized page name.");
+                    tooltip.ClearValue(ToolTip.PlacementTargetProperty);
+                }
+            }
+        }
         foreach (var theme in new[] { "Light", "Dark" })
         {
             UiTheme.Apply(theme, save: false);
@@ -485,42 +544,146 @@ internal static class Program
             window.UpdateLayout();
             double expandedWidth = content.ActualWidth;
             if (!viewModel.IsSidebarPinned || !viewModel.IsSidebarVisible || !pane.IsVisible ||
-                pane.ActualWidth <= 0 || !toggle.IsDescendantOf(pane))
-                throw new Exception("The navigation sidebar must initially be visible.");
+                pane.ActualWidth <= 56 || !toggle.IsDescendantOf(pane))
+                throw new Exception("The navigation sidebar must initially be expanded.");
+            CheckHeaders(compact: false);
 
             toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             DrainDispatcher();
             window.UpdateLayout();
-            if (viewModel.IsSidebarPinned || viewModel.IsSidebarVisible || pane.Visibility != Visibility.Collapsed ||
-                content.ActualWidth <= expandedWidth + 50 || toggle.IsVisible || !edge.IsVisible ||
+            if (viewModel.IsSidebarPinned || viewModel.IsSidebarVisible || !pane.IsVisible || pane.ActualWidth != 56 ||
+                content.ActualWidth <= expandedWidth + 50 || !toggle.IsVisible || !edge.IsVisible ||
                 !ReferenceEquals(selectedPage, pages.SelectedItem))
-                throw new Exception("Unpinning must widen the selected page and expose its left-edge reveal control.");
+                throw new Exception("Folding must leave a usable icon rail and give the selected page more space.");
+            CheckHeaders(compact: true);
+            var next = tabs.First(tab => !ReferenceEquals(tab, selectedPage));
+            pages.SelectedItem = next;
+            DrainDispatcher();
+            var indicator = (Border)next.Template.FindName("Indicator", next);
+            if (!next.IsSelected || indicator.Visibility != Visibility.Visible || !ReferenceEquals(content.Content, next.Content))
+                throw new Exception("The icon rail must preserve the selected indicator and the page navigation.");
+            pages.SelectedItem = selectedPage;
 
-            double hiddenWidth = content.ActualWidth;
+            double compactWidth = content.ActualWidth;
             edge.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             DrainDispatcher();
             window.UpdateLayout();
-            if (viewModel.IsSidebarPinned || !viewModel.IsSidebarVisible || !pane.IsVisible ||
-                !toggle.IsVisible || Math.Abs(content.ActualWidth - hiddenWidth) > 1 ||
+            if (viewModel.IsSidebarPinned || !viewModel.IsSidebarVisible || !pane.IsVisible || pane.ActualWidth <= 56 ||
+                !toggle.IsVisible || edge.IsVisible || Math.Abs(content.ActualWidth - compactWidth) > 1 ||
                 !ReferenceEquals(selectedPage, pages.SelectedItem))
                 throw new Exception("A temporary sidebar must overlay the content without changing its width.");
+            CheckHeaders(compact: false);
 
             viewModel.HideSidebarPreview();
             DrainDispatcher();
             window.UpdateLayout();
-            if (pane.IsVisible || !edge.IsVisible || Math.Abs(content.ActualWidth - hiddenWidth) > 1)
-                throw new Exception("Dismissing a temporary sidebar must preserve the expanded content width.");
-            edge.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            if (!pane.IsVisible || pane.ActualWidth != 56 || !edge.IsVisible || Math.Abs(content.ActualWidth - compactWidth) > 1)
+                throw new Exception("Dismissing the preview must restore the icon rail.");
             toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             DrainDispatcher();
             window.UpdateLayout();
             if (!viewModel.IsSidebarPinned || !viewModel.IsSidebarVisible || !pane.IsVisible ||
                 Math.Abs(content.ActualWidth - expandedWidth) > 1 ||
                 !ReferenceEquals(selectedPage, pages.SelectedItem))
-                throw new Exception("Restoring the sidebar must preserve the selected page and restore its width.");
+                throw new Exception("Expanding the sidebar must preserve the selected page and restore its width.");
+            CheckHeaders(compact: false);
+        }
+        double originalHeight = window.Height;
+        try
+        {
+            window.Height = window.MinHeight;
+            foreach (bool compact in new[] { false, true })
+            {
+                if (compact)
+                    toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                DrainDispatcher();
+                window.UpdateLayout();
+                CheckHeaders(compact);
+                if (!sidebarScrollBar.IsVisible || scroll.ScrollableHeight <= 0)
+                    throw new Exception($"A shorter window must allow scrolling to the last navigation category, compact={compact}.");
+
+                scroll.ScrollToTop();
+                DrainDispatcher();
+                var footerPosition = github.TranslatePoint(new Point(), pane);
+                scroll.ScrollToBottom();
+                DrainDispatcher();
+                window.UpdateLayout();
+                if (scroll.VerticalOffset <= 0 || github.TranslatePoint(new Point(), pane) != footerPosition)
+                    throw new Exception($"Scrolling the categories must leave the GitHub link fixed, compact={compact}.");
+            }
+        }
+        finally
+        {
+            if (!viewModel.IsSidebarPinned)
+                toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            window.Height = originalHeight;
+            scroll.ScrollToTop();
+            DrainDispatcher();
+            window.UpdateLayout();
+        }
+        CheckHeaders(compact: false);
+
+        if (window.ActualWidth >= 1179)
+        {
+            string language = UiText.Language;
+            try
+            {
+                UiText.SetLanguage("zh-CN");
+                pages.SelectedItem = tabs[0];
+                DrainDispatcher();
+                window.UpdateLayout();
+                foreach (string name in new[] { "MinimalPresetDescription", "ConfigurationModeDescription" })
+                {
+                    var description = (TextBlock)window.FindName(name);
+                    if (!description.IsVisible || description.ActualHeight > description.LineHeight + 1)
+                        throw new Exception($"The Chinese description {name} must fit on one line at the default width.");
+                }
+                if (window.ActualHeight >= 849)
+                {
+                    var planScroll = (ScrollViewer)tabs[0].Content;
+                    planScroll.ScrollToTop();
+                    DrainDispatcher();
+                    window.UpdateLayout();
+                    foreach (string name in new[] { "SharedRecommendationDescription", "WindowsRecommendationDescription" })
+                    {
+                        var paragraph = (TextBlock)window.FindName(name);
+                        double bottom = paragraph.TranslatePoint(new Point(0, paragraph.ActualHeight), planScroll).Y;
+                        if (!paragraph.IsVisible || paragraph.ActualHeight <= 0 || paragraph.Opacity != 1 || bottom > planScroll.ViewportHeight)
+                            throw new Exception($"The Chinese recommendation paragraph {name} must be fully visible at the default size.");
+                    }
+
+                    var windowsRecommendation = (TextBlock)window.FindName("WindowsRecommendationDescription");
+                    var middle = new Point(0, windowsRecommendation.ActualHeight / 2);
+                    window.Height -= planScroll.ViewportHeight - windowsRecommendation.TranslatePoint(middle, planScroll).Y;
+                    try
+                    {
+                        DrainDispatcher();
+                        window.UpdateLayout();
+                        if (windowsRecommendation.Opacity != 0)
+                            throw new Exception("Resizing the opening view must hide a partial recommendation paragraph.");
+                        planScroll.ScrollToVerticalOffset(24);
+                        DrainDispatcher();
+                        window.UpdateLayout();
+                        if (planScroll.VerticalOffset <= 0 || windowsRecommendation.Opacity != 1)
+                            throw new Exception("Recommendation text must remain available during normal scrolling.");
+                    }
+                    finally
+                    {
+                        window.Height = originalHeight;
+                        planScroll.ScrollToTop();
+                        DrainDispatcher();
+                        window.UpdateLayout();
+                    }
+                }
+            }
+            finally
+            {
+                UiText.SetLanguage(language);
+                pages.SelectedItem = selectedPage;
+            }
         }
         if (PlanStore.Serialize(viewModel.Plan, includeSecrets: true) != savedPlan)
             throw new Exception("Changing sidebar visibility must preserve the installation plan.");
-        Console.WriteLine("PASS fixed, hidden, and overlay sidebars preserve the plan and selected page in both themes.");
+        Console.WriteLine("PASS sidebar overflow, fixed GitHub link, default page visibility, and navigation in both themes.");
     }
 }

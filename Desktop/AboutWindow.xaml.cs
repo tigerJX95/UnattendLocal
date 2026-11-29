@@ -1,5 +1,3 @@
-using System.ComponentModel;
-using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -20,6 +18,7 @@ public partial class AboutWindow : Window
         new("UnattendGenerator · MIT", "UnattendGenerator.txt"),
         new("Newtonsoft.Json 13.0.4 · MIT", "Newtonsoft.Json.txt"),
         new("DiscUtils 0.16.13 · MIT", "DiscUtils.txt"),
+        new("GitHub Octicons · MIT", "Octicons.txt"),
         new(".NET Runtime · MIT", "DotNetRuntime.txt"),
         new("Windows Desktop / WPF · MIT", "WindowsDesktop.txt"),
         new(global::UnattendLocal.Localization.UiText.Source("text.6ac0b322bfd3"), "DotNetThirdParty.txt"),
@@ -125,13 +124,6 @@ public partial class AboutWindow : Window
     private void RepositoryLinkNavigate(object sender, RequestNavigateEventArgs e)
     {
         e.Handled = true;
-        try
-        {
-            Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
-        }
-        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or System.Security.SecurityException)
-        {
-            LocalizedMessageBox.Show(this, global::UnattendLocal.Localization.UiText.Source("about.linkOpenError"), global::UnattendLocal.Localization.UiText.Source("text.4b9659ed544c"), image: MessageBoxImage.Information);
-        }
+        BrowserLink.Open(this, e.Uri, global::UnattendLocal.Localization.UiText.Source("text.4b9659ed544c"));
     }
 }

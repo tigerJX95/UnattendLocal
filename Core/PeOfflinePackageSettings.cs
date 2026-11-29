@@ -20,12 +20,12 @@ internal static partial class PeOfflinePackageSettings
     [GeneratedRegex(@"\A[0-9A-Fa-f]{64}\z", RegexOptions.CultureInvariant)]
     private static partial Regex Sha256();
 
-    private sealed record Package(string Name, string Hash);
-    internal static void Validate(InstallPlan plan) => ReadPackages(plan);
+    internal sealed record Package(string Name, string Hash);
+    internal static void Validate(InstallPlan plan) => ReadPackages(plan.PeOfflinePackageNames);
 
-    private static Package[] ReadPackages(InstallPlan plan)
+    internal static Package[] ReadPackages(string? packageList)
     {
-        var lines = (plan.PeOfflinePackageNames ?? "").ReplaceLineEndings("\n")
+        var lines = (packageList ?? "").ReplaceLineEndings("\n")
             .Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         if (lines.Length is < 1 or > 32) throw InvalidList();
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -48,7 +48,7 @@ internal static partial class PeOfflinePackageSettings
     internal static string Preflight(InstallPlan plan, bool legacyMedia)
     {
         var lines = new List<string> { """for %%I in ("%IMAGE_FILE%") do set "UL_PACKAGE_ROOT=%%~dI\WinPEUpdates" """ };
-        var packages = ReadPackages(plan);
+        var packages = ReadPackages(plan.PeOfflinePackageNames);
         if (!legacyMedia)
         {
             using var stream = typeof(PeOfflinePackageSettings).Assembly.GetManifestResourceStream("UnattendLocal.Core.Resources.PePackageCheck.vbs")!;
@@ -97,7 +97,7 @@ internal static partial class PeOfflinePackageSettings
             """if not exist W:\Windows\Temp\ call :fail "Could not create the offline servicing scratch directory." """
         };
         if (!legacyMedia) AddPackageCheck(servicing, "list");
-        foreach (var package in ReadPackages(plan))
+        foreach (var package in ReadPackages(plan.PeOfflinePackageNames))
         {
             servicing.Add($"""set "UL_PACKAGE_NAME={package.Name}" """);
             AddFileChecks(servicing);

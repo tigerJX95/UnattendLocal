@@ -31,7 +31,8 @@ public class GeneratorService {
  internal byte[] GeneratePrePagingPeBaseline(InstallPlan p)=>GenerateDocument(p,false,false,false,false,true);
  internal byte[] GenerateV134PeBaseline(InstallPlan p)=>GenerateDocument(p,true,false,false,false,false,true);
  internal byte[] GenerateV156PeBaseline(InstallPlan p)=>GenerateDocument(p,false,false,legacyMedia:true);
- private byte[] GenerateDocument(InstallPlan p,bool includeImport,bool checkDeployment=true,bool legacyTargetChain=false,bool unguardedSelector=false,bool legacyPePaging=false,bool previousFirmwareGuard=false,bool legacyMedia=false) {
+ internal byte[] GenerateV157PeBaseline(InstallPlan p)=>GenerateDocument(p,false,false,legacyAnswerCopy:true);
+ private byte[] GenerateDocument(InstallPlan p,bool includeImport,bool checkDeployment=true,bool legacyTargetChain=false,bool unguardedSelector=false,bool legacyPePaging=false,bool previousFirmwareGuard=false,bool legacyMedia=false,bool legacyAnswerCopy=false) {
   legacyMedia=legacyMedia||legacyTargetChain||unguardedSelector||legacyPePaging||previousFirmwareGuard;
   GeneratedPeSettings.Validate(p);
   NativePreferences.Validate(p);
@@ -109,7 +110,7 @@ public class GeneratorService {
    PESettings=GeneratedPeSettings.Build(p,CreateEdition(p),legacyTargetChain,unguardedSelector,legacyPePaging,legacyMedia),
    ProcessorArchitectures=ImmutableHashSet.Create(Enum.Parse<ProcessorArchitecture>(p.Architecture))
   };
-  var doc=GeneratedPeSettings.Generate(generator,config,p,legacyTargetChain,previousFirmwareGuard,legacyMedia);
+  var doc=GeneratedPeSettings.Generate(generator,config,p,legacyTargetChain,previousFirmwareGuard,legacyMedia,legacyAnswerCopy);
   var ns=new XmlNamespaceManager(doc.NameTable);ns.AddNamespace("u","urn:schemas-microsoft-com:unattend");
   foreach(XmlElement oobe in doc.SelectNodes("//u:OOBE",ns)!) {
    SetOobe(doc,ns,oobe,"HideEULAPage",p.HideEula);
@@ -136,7 +137,10 @@ public class GeneratorService {
    if(credentialErrors.Length>0)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Join("\n",credentialErrors,false));
    RedactedAnswerFile.FinishDeployment(doc);
   }
-  if(checkDeployment&&p.UseGeneratedPe)GeneratedPeSettings.ValidateCommandCount(p,doc);
+  if(checkDeployment){
+   if(p.UseGeneratedPe)GeneratedPeSettings.ValidateCommandCount(p,doc);
+   UnattendedCommandOrder.Validate(doc,p);
+  }
   using var schema=typeof(UnattendGenerator).Assembly.GetManifestResourceStream("Schneegans.Unattend.resource.autounattend.xsd")!;
   doc.Schemas.Add("urn:schemas-microsoft-com:unattend",XmlReader.Create(schema));
   doc.Validate((_,e)=>throw new ArgumentException(global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.f0a035a733c2"), global::UnattendLocal.Localization.UiText.DescribeError(e.Exception) },new bool[]{false,false}), e.Exception));

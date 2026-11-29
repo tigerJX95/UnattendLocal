@@ -2,6 +2,18 @@
 
 [Back to the README](README_EN.md) · [简体中文](CHANGELOG.md)
 
+## V1.58 Updates sidebar navigation, offline update review, and PE deployment · 2026-11-29
+
+- Sidebar categories use consistently sized vector icons. The folded sidebar retains clickable icons and the selected-page highlight, with category names shown on hover.
+- The main window opens wider and taller to make room for the recommendations. The opening view displays complete recommendation paragraphs. The sidebar shows a scrollbar only when categories overflow. A GitHub link sits directly below the category list, with a label and an external-link arrow when expanded and an icon when folded.
+- Review the update folder from the offline package list. The review checks for missing, empty, or unreadable files, verifies declared SHA-256 hashes in plan order, and reports unlisted updates.
+- PE stages the answer file on its RAM drive before wiping the target disk. Missing or empty files and failed copies stop setup.
+- After applying the image, PE installs the staged answer file into the target Windows installation before writing boot files.
+- Check and export validate the supported synchronous command lists in `windowsPE`, `specialize`, and `auditUser`, rejecting missing, out-of-range, or duplicate `Order` values.
+- V1.57 PE answer files remain editable on import and use the new copy procedure when exported again.
+
+[PE script installation](docs/GeneratedPe.md)
+
 ## V1.57 Strengthens PE media discovery and offline update checks · 2026-11-27
 
 - PE requires a unique installation image and stops before wiping the disk if multiple images are found. Split image segments and media support directories follow the selected image.

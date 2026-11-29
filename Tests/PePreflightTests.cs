@@ -27,6 +27,15 @@ static class PePreflightTests
    Check(script.Contains("Cannot read selected image."),"DISM failure remains distinct");
    int missingImage = script.IndexOf("if not exist \"%IMAGE_FILE%\" call :fail", StringComparison.Ordinal);
    Check(missingImage >= 0 && missingImage < dism, "missing installation image stops before DISM and disk selection");
+   int stageAnswer = script.IndexOf("rem UnattendLocal answer file preflight\n", StringComparison.Ordinal);
+   int apply = script.IndexOf("dism.exe /Apply-Image", StringComparison.Ordinal);
+   int installAnswer = script.IndexOf("rem UnattendLocal answer file install\n", StringComparison.Ordinal);
+   int boot = script.IndexOf("bcdboot.exe", StringComparison.Ordinal);
+   Check(stageAnswer > architecture && stageAnswer < target && disk < apply && apply < installAnswer && installAnswer < boot,
+      "stage the answer before disk selection and install it after image apply but before BCDBoot");
+   Check(script.Contains("""copy /y /b "%XML_FILE%" "X:\UL-answer.xml" >nul 2>&1 || call :fail""") &&
+      script.Contains("""copy /y /b "X:\UL-answer.xml" "W:\Windows\Panther\unattend.xml" >nul 2>&1 || call :fail"""),
+      "both binary copies stop on failure and do not prompt for overwrite");
    string diskpartPath = layout == PeDiskSafety.AutomaticLayout ? @"X:\%LAYOUT%.txt" : @"X:\diskpart.txt";
    Check(script.Contains("diskpart.exe /s " + diskpartPath + "\nset \"UL_DISKPART_EXIT=%errorlevel%\"", StringComparison.Ordinal),
       "DiskPart exact-exit check preserves the correct script path for " + layout);
@@ -42,6 +51,17 @@ static class PePreflightTests
    Check(p.Locale==locale&&p.Keyboard==keyboard,"installed locale and input method stay unchanged");
    var imported=XmlPlanImport.Import(Encoding.UTF8.GetString(bytes),generator);imported.ConfirmWipeDisk=true;imported.ConfirmImportedXmlRisk=true;
    Check(Script(generator.Generate(imported))==script,"updated pipeline restores and regenerates consistently");
+   p.PeDisablePageFile = layout == PeDiskSafety.AutomaticLayout;
+   p.ConfirmWipeDisk = true;
+   var oldDoc = XmlMerge.Read(Encoding.UTF8.GetString(generator.GenerateV157PeBaseline(p)));
+   XmlPlanImport.AddSnapshot(oldDoc, p);
+   var migrated = XmlPlanImport.Import(oldDoc.OuterXml, generator);
+   Check(GeneratedPeSettings.OwnsImported(migrated) && !migrated.ConfirmWipeDisk,
+      "V1.57 source remains editable and still requires explicit disk consent");
+   migrated.ConfirmWipeDisk = migrated.ConfirmImportedXmlRisk = true;
+   Check(Script(generator.Generate(migrated)).Contains("rem UnattendLocal answer file preflight"),
+      "V1.57 source re-exports with answer staging");
+
   }
   string ordinary="@echo off\r\nwpeutil.exe SetKeyboardLayout 0409:00000409\r\nrem end";
   string modified=PePreflight.Keyboard(ordinary);

@@ -9,11 +9,13 @@ using UnattendLocal.Localization;
 
 namespace UnattendLocal.Desktop;
 
-public enum DeploymentReviewKind { ConfigurationSet, AppLockerEvents }
+public enum DeploymentReviewKind { ConfigurationSet, AppLockerEvents, OfflinePackages }
 
 public partial class DeploymentReviewWindow : Window
 {
     private readonly DeploymentReviewKind kind;
+    private readonly string prefix;
+    private readonly string packageList;
     private CancellationTokenSource? pending;
     private bool closed;
 
@@ -21,7 +23,13 @@ public partial class DeploymentReviewWindow : Window
     {
         this.kind = kind;
         InitializeComponent();
-        string prefix = kind == DeploymentReviewKind.ConfigurationSet ? "oemReview" : "eventReview";
+        prefix = kind switch
+        {
+            DeploymentReviewKind.ConfigurationSet => "oemReview",
+            DeploymentReviewKind.OfflinePackages => "v158.packageReview",
+            _ => "eventReview"
+        };
+        packageList = plan?.PeOfflinePackageNames ?? "";
         Title = UiText.Get(prefix + ".title");
         OpenButton.Content = UiText.Get(prefix + ".choose");
         ScopeText.Text = UiText.Get(prefix + ".hint");
@@ -35,9 +43,9 @@ public partial class DeploymentReviewWindow : Window
     private async void OpenClick(object sender, RoutedEventArgs e)
     {
         string path;
-        if (kind == DeploymentReviewKind.ConfigurationSet)
+        if (kind is DeploymentReviewKind.ConfigurationSet or DeploymentReviewKind.OfflinePackages)
         {
-            var dialog = new OpenFolderDialog { Title = UiText.Get("oemReview.choose"), Multiselect = false };
+            var dialog = new OpenFolderDialog { Title = UiText.Get(prefix + ".choose"), Multiselect = false };
             if (dialog.ShowDialog(this) != true) return;
             path = dialog.FolderName;
         }
@@ -55,16 +63,30 @@ public partial class DeploymentReviewWindow : Window
         pending = cancellation;
         OpenButton.IsEnabled = false;
         StatusText.Text = UiText.Get("deploymentReview.loading");
+        ReportText.Clear();
+        SourceName.Text = "";
+        SourceName.ToolTip = null;
         try
         {
             // Only filesystem/XML analysis runs in the worker; translate on the UI thread.
-            object report = await Task.Run<object>(() => kind == DeploymentReviewKind.ConfigurationSet
-                ? ConfigurationSetReview.Read(path, cancellation.Token)
-                : AppLockerEventReview.Read(path, cancellation.Token), cancellation.Token);
+            object report = await Task.Run<object>(() => kind switch
+            {
+                DeploymentReviewKind.ConfigurationSet => ConfigurationSetReview.Read(path, cancellation.Token),
+                DeploymentReviewKind.OfflinePackages => OfflinePackageDirectoryReview.Read(path, packageList, cancellation.Token),
+                _ => AppLockerEventReview.Read(path, cancellation.Token)
+            }, cancellation.Token);
             if (closed) return;
-            string text = report is ConfigurationSetReview configuration ? configuration.Describe() : ((AppLockerEventReview)report).Describe();
+            string text = report switch
+            {
+                ConfigurationSetReview configuration => configuration.Describe(),
+                OfflinePackageDirectoryReview packages => packages.Describe(),
+                _ => ((AppLockerEventReview)report).Describe()
+            };
             ReportText.Text = UiText.Translate(text);
-            SourceName.Text = Path.GetFileName(Path.TrimEndingDirectorySeparator(path));
+            SourceName.Text = kind == DeploymentReviewKind.OfflinePackages
+                ? path
+                : Path.GetFileName(Path.TrimEndingDirectorySeparator(path));
+            if (kind == DeploymentReviewKind.OfflinePackages) SourceName.ToolTip = path;
             StatusText.Text = UiText.Get("deploymentReview.complete");
             ReportText.ScrollToHome();
         }
@@ -73,9 +95,6 @@ public partial class DeploymentReviewWindow : Window
         {
             if (!closed)
             {
-                // Clear the previous report so it cannot be mistaken for this selection.
-                ReportText.Clear();
-                SourceName.Text = "";
                 StatusText.Text = UiText.Get("deploymentReview.failed");
                 ErrorDialog.Show(this, error, UiText.Source("deploymentReview.failed"));
             }
