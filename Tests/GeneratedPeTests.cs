@@ -45,7 +45,7 @@ static class GeneratedPeTests
             script.Contains("""set "SWM_PARAM=" """.TrimEnd()), "ambiguous media stops before partitioning; SWM options bind to the image drive");
         Check(script.Contains("""set "OEM_FOLDER=%UL_IMAGE_DRIVE%\$OEM$" """.TrimEnd()) &&
             script.Contains("""set "PEDRIVERS_FOLDER=%UL_IMAGE_DRIVE%\$WinPEDriver$" """.TrimEnd()) &&
-            script.Contains("Several answer files found") && script.Contains("""copy "%XML_FILE%" """.TrimEnd()),
+            script.Contains("Several answer files found") && script.Contains("""copy /y /b "%XML_FILE%" """.TrimEnd()),
             "auxiliary folders follow image media; an unambiguous separate XML path stays supported");
         foreach (string check in new[] { "%PROCESSOR_ARCHITECTURE%", "UL_PE_FIRMWARE", "/Get-ImageInfo", "UL_IMAGE_CHECK_EXIT" })
             Check(script.IndexOf(check, StringComparison.Ordinal) >= 0 && script.IndexOf(check, StringComparison.Ordinal) < script.IndexOf("diskpart.exe /s", StringComparison.Ordinal), "preflight before DiskPart: " + check);

@@ -19,10 +19,9 @@ internal static class NativeScriptPipeline
             ? "//u:settings[@pass='oobeSystem']/u:component[@name='Microsoft-Windows-Shell-Setup']/u:FirstLogonCommands/u:SynchronousCommand"
             : "//u:settings[@pass='" + pass + "']/u:component[@name='Microsoft-Windows-Deployment']/u:RunSynchronous/u:RunSynchronousCommand";
         var nodes = doc.SelectNodes(query, ns)!.Cast<XmlElement>().ToArray();
-        var orders = nodes.Select(n => n.SelectNodes("u:Order", ns)!).ToArray();
-        if (orders.Any(n => n.Count != 1)) return [];
-        var values = orders.Select(n => int.TryParse(n[0]!.InnerText, NumberStyles.None, CultureInfo.InvariantCulture, out int order) ? order : 0).ToArray();
-        if (values.Any(v => v < 1 || (pass != "oobeSystem" && v > 500)) || values.Distinct().Count() != values.Length) return [];
+        var values = nodes.Select(n => UnattendedCommandOrder.TryRead(n, ns, NumberStyles.None, out int order) ? order : 0).ToArray();
+        if (values.Any(v => v < 1 || (pass != "oobeSystem" && v > UnattendedCommandOrder.Maximum)) ||
+            values.Distinct().Count() != values.Length) return [];
         return nodes.Zip(values).OrderBy(x => x.Second).Select(x => x.First).ToArray();
     }
     internal static string Text(XmlElement command) => command.ChildNodes.OfType<XmlElement>().FirstOrDefault(n => n.NamespaceURI == XmlMerge.Namespace && n.LocalName is "Path" or "CommandLine")?.InnerText ?? "";

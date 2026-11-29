@@ -7,12 +7,12 @@ namespace UnattendLocal.Desktop;
 
 public partial class MainWindow
 {
+    private static readonly Uri ProjectRepository = new("https://github.com/tigerJX95/UnattendLocal");
     private readonly DispatcherTimer sidebarRevealTimer = new() { Interval = TimeSpan.FromMilliseconds(200) };
     private readonly DispatcherTimer sidebarHideTimer = new() { Interval = TimeSpan.FromMilliseconds(350) };
     private Border sidebarPane = null!;
     private Button sidebarRevealEdge = null!;
     private Button sidebarToggle = null!;
-    private ContentPresenter sidebarContent = null!;
 
     private void InitializeSidebar()
     {
@@ -20,10 +20,11 @@ public partial class MainWindow
         sidebarPane = (Border)Pages.Template.FindName("NavigationPane", Pages);
         sidebarRevealEdge = (Button)Pages.Template.FindName("SidebarRevealEdge", Pages);
         sidebarToggle = (Button)Pages.Template.FindName("SidebarToggleButton", Pages);
-        sidebarContent = (ContentPresenter)Pages.Template.FindName("PART_SelectedContentHost", Pages);
+        var githubButton = (Button)Pages.Template.FindName("SidebarGitHubButton", Pages);
 
         sidebarToggle.Click += SidebarToggleClick;
         sidebarRevealEdge.Click += SidebarRevealClick;
+        githubButton.Click += (_, _) => BrowserLink.Open(this, ProjectRepository, "GitHub");
         sidebarRevealEdge.MouseEnter += SidebarEdgeEntered;
         sidebarRevealEdge.MouseLeave += (_, _) => sidebarRevealTimer.Stop();
         sidebarPane.MouseEnter += (_, _) => sidebarHideTimer.Stop();
@@ -41,7 +42,6 @@ public partial class MainWindow
     private void SidebarToggleClick(object sender, RoutedEventArgs e)
     {
         StopSidebarTimers();
-        if (vm.IsSidebarPinned) FocusSidebarContent();
         vm.ToggleSidebarPin();
     }
 
@@ -74,16 +74,7 @@ public partial class MainWindow
     {
         sidebarHideTimer.Stop();
         if (!vm.IsSidebarPinned && !sidebarPane.IsMouseOver)
-        {
-            FocusSidebarContent();
             vm.HideSidebarPreview();
-        }
-    }
-
-    private void FocusSidebarContent()
-    {
-        if (sidebarPane.IsKeyboardFocusWithin)
-            sidebarContent.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
     }
 
     private void StopSidebarTimers()

@@ -61,7 +61,65 @@ try {
             }
         }
     }
-    Write-Host ("PE command chain runtime: $checks checks passed; no disk operations were executed.")
+    $sourceFile = Join-Path $root 'answer source.xml'
+    $stagedFile = Join-Path $root 'staged answer.xml'
+    $panther = Join-Path $root 'target Panther'
+    $answer = Join-Path $panther 'unattend.xml'
+    $fixture = [byte[]]@(60, 120, 62, 26, 60, 47, 120, 62)
+    function Invoke-AnswerCopy([string]$Phase, [bool]$ShouldPass) {
+        $source = [IO.File]::ReadAllText((Join-Path $root ($Phase + '.cmd')))
+        if ($source -match '(?im)^diskpart|dism\.exe|bcdboot|wpeutil') {
+            throw 'Unexpected installation command in answer-copy fixture.'
+        }
+        $source = $source.Replace('X:\UL-answer.xml', $stagedFile).Replace('W:\Windows\Panther', $panther)
+        $lines = @(
+            '@echo off'
+            $source
+            'exit /b 0'
+            ':print'
+            'exit /b 0'
+            ':fail'
+            'echo %~1'
+            'exit 1'
+        )
+        [IO.File]::WriteAllLines($batch, $lines, [Text.Encoding]::ASCII)
+        $info = New-Object Diagnostics.ProcessStartInfo
+        $info.FileName = Join-Path $env:SystemRoot 'System32/cmd.exe'
+        $info.Arguments = '/d /v:off /c ""' + $batch + '""'
+        $info.UseShellExecute = $false
+        $info.RedirectStandardOutput = $true
+        $info.RedirectStandardError = $true
+        $info.EnvironmentVariables['XML_FILE'] = $sourceFile
+        $process = [Diagnostics.Process]::Start($info)
+        try {
+            if (-not $process.WaitForExit(10000)) { $process.Kill(); throw 'PE answer-copy test timed out.' }
+            if (($process.ExitCode -eq 0) -ne $ShouldPass) {
+                $detail = $process.StandardOutput.ReadToEnd() + $process.StandardError.ReadToEnd()
+                throw "Unexpected answer-copy result for $Phase ($($process.ExitCode)): $detail"
+            }
+        } finally { $process.Dispose() }
+    }
+
+    # A stale staged file cannot let a missing source pass preflight.
+    [IO.File]::WriteAllText($stagedFile, 'stale')
+    Invoke-AnswerCopy 'preflight' $false
+    [IO.File]::WriteAllBytes($sourceFile, [byte[]]@())
+    Invoke-AnswerCopy 'preflight' $false
+    Remove-Item -LiteralPath $sourceFile
+    $null = New-Item -Path $sourceFile -ItemType Directory
+    Invoke-AnswerCopy 'preflight' $false
+    Remove-Item -LiteralPath $sourceFile
+    [IO.File]::WriteAllBytes($sourceFile, $fixture)
+    Invoke-AnswerCopy 'preflight' $true
+    Remove-Item -LiteralPath $sourceFile
+    Invoke-AnswerCopy 'install' $true
+    if ([Convert]::ToBase64String([IO.File]::ReadAllBytes($answer)) -ne [Convert]::ToBase64String($fixture)) {
+        throw 'The installed copy differs from the staged binary file.'
+    }
+    Remove-Item -LiteralPath $answer
+    $null = New-Item -Path $answer -ItemType Directory
+    Invoke-AnswerCopy 'install' $false
+    Write-Host ("PE command chain runtime: $($checks + 6) checks passed; no disk operations were executed.")
 } finally {
     Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue
 }

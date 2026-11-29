@@ -52,13 +52,17 @@ public static class GeneratedPeSettings
     }
 
     public static XmlDocument Generate(Schneegans.Unattend.UnattendGenerator engine, Configuration config, InstallPlan p) => Generate(engine, config, p, false);
-    internal static XmlDocument Generate(Schneegans.Unattend.UnattendGenerator engine, Configuration config, InstallPlan p, bool legacyTargetChain, bool previousFirmwareGuard = false, bool legacyMedia = false)
+    internal static XmlDocument Generate(Schneegans.Unattend.UnattendGenerator engine, Configuration config, InstallPlan p, bool legacyTargetChain, bool previousFirmwareGuard = false, bool legacyMedia = false, bool legacyAnswerCopy = false)
     {
         var doc = engine.GenerateXml(config);
         if (!p.UseGeneratedPe) return doc;
         var script = doc.SelectSingleNode("//*[local-name()='PEScriptCopy']")?.InnerText ?? throw new InvalidOperationException("Missing PE installation script.");
         script = PePreflight.Keyboard(script);
-        if (!legacyMedia) script = PeMediaDiscovery.Bind(script, config.VirtIoGuestTools);
+        if (!legacyMedia)
+        {
+            script = PeMediaDiscovery.Bind(script, config.VirtIoGuestTools);
+            if (!legacyAnswerCopy) script = PeAnswerStaging.MoveBeforeBoot(script);
+        }
         if (p.PeApplyOfflinePackages) script = PeOfflinePackageSettings.InsertServicing(script, p, legacyMedia);
         const string anchor = "set \"OS_VERSION=11\"";
         int at = script.IndexOf(anchor, StringComparison.Ordinal);
@@ -96,6 +100,8 @@ public static class GeneratedPeSettings
         // This path is not exposed to user exports.
         if (previousFirmwareGuard)
             guard = RemoveKnownFirmwarePreflight(guard, FirmwareLayoutPreflight(p));
+        if (!legacyMedia && !legacyAnswerCopy)
+            guard += "\r\n" + PeAnswerStaging.Preflight.ReplaceLineEndings("\r\n") + "\r\n";
         if (p.PeApplyOfflinePackages)
             guard += "\r\n" + PeOfflinePackageSettings.Preflight(p, legacyMedia) + "\r\n";
         return engine.GenerateXml(config with { PESettings = new ScriptPESetttings(PeDiskSafety.Guard(script.Insert(at, guard + "\r\n"), p, legacyTargetChain)) });
@@ -104,7 +110,7 @@ public static class GeneratedPeSettings
     internal static void ValidateCommandCount(InstallPlan plan, XmlDocument doc)
     {
         const string peCommands = "/*[local-name()='unattend']/*[local-name()='settings'][@pass='windowsPE']/*[local-name()='component'][@name='Microsoft-Windows-Setup']/*[local-name()='RunSynchronous']/*[local-name()='RunSynchronousCommand']";
-        if (doc.SelectNodes(peCommands)!.Count <= 500) return;
+        if (doc.SelectNodes(peCommands)!.Count <= UnattendedCommandOrder.Maximum) return;
         if (plan.PeApplyOfflinePackages)
             Fail(nameof(plan.PeOfflinePackageNames), "v156.pePackages.commandLimit");
         Fail(plan.PeTargetMode == "script" ? nameof(plan.PeTargetScript) : nameof(plan.UseGeneratedPe), "v157.pe.commandLimit");
@@ -153,17 +159,18 @@ public static class GeneratedPeSettings
         var source = XmlMerge.Read(data.SourceXml);
         var sourcePipeline = Pipeline(source);
         XmlDocument? predecessor = null;
-        for (int revision = 0; revision < (p.PeDisablePageFile ? 1 : 5); revision++)
+        for (int revision = 0; revision < (p.PeDisablePageFile ? 2 : 6); revision++)
         {
             var candidate = XmlMerge.Read(System.Text.Encoding.UTF8.GetString(revision switch
             {
-                0 => service.GenerateV156PeBaseline(baselinePlan),
-                1 => service.GeneratePrePagingPeBaseline(baselinePlan),
-                2 => service.GeneratePreviousPeBaseline(baselinePlan),
-                3 => service.GenerateLegacyPeBaseline(baselinePlan),
+                0 => service.GenerateV157PeBaseline(baselinePlan),
+                1 => service.GenerateV156PeBaseline(baselinePlan),
+                2 => service.GeneratePrePagingPeBaseline(baselinePlan),
+                3 => service.GeneratePreviousPeBaseline(baselinePlan),
+                4 => service.GenerateLegacyPeBaseline(baselinePlan),
                 _ => service.GenerateV134PeBaseline(baselinePlan)
             }));
-            if (revision != 0 && p.UseCustomPageFile)
+            if (revision >= 2 && p.UseCustomPageFile)
             {
                 // Migration also removes the old System-phase paging payload.
                 // Require the whole known document before replacing that baseline.

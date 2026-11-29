@@ -91,7 +91,7 @@ static class NativeDeploymentTests
                 case "foreign": c.RemoveChild(n); var other = d.CreateElement("LogPath", "urn:unknown"); other.InnerText = @"D:\Logs"; c.AppendChild(other); break;
                 case "badValue": n.InnerText = @"\\server\share"; break;
                 case "componentMeta": c.SetAttribute("language", "wrong"); break;
-                case "customPe": var run = Add(c, "RunSynchronous"); var cmd = Add(run, "RunSynchronousCommand"); Add(cmd, "Order", "999"); Add(cmd, "Path", @"cmd.exe /c X:\custom-install.cmd"); break;
+                case "customPe": var run = Add(c, "RunSynchronous"); var cmd = Add(run, "RunSynchronousCommand"); Add(cmd, "Order", "499"); Add(cmd, "Path", @"cmd.exe /c X:\custom-install.cmd"); break;
                 case "duplicateSetup": c.ParentNode!.AppendChild(c.CloneNode(true)); break;
             }
             var p = XmlPlanImport.Import(d.OuterXml, g); Check(p.ImportedXml!.PeLogReadOnly && !p.UsePeLogPath && p.ImportedXml.Notices.Contains(PeLogSettings.ReadOnlyNotice), "PE log ambiguity explicit read-only: " + kind);

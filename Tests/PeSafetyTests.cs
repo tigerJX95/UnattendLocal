@@ -33,6 +33,13 @@ static class PeSafetyTests
         int diskpart = script.IndexOf("diskpart.exe /s ", verify, StringComparison.Ordinal);
         File.WriteAllText(Path.Combine(directory, "selection.cmd"), script[selection..selectionEnd], Encoding.ASCII);
         File.WriteAllText(Path.Combine(directory, "verify.cmd"), script[verify..diskpart], Encoding.ASCII);
+        foreach (string fixture in new[] { "preflight", "install" })
+        {
+            string marker = "rem UnattendLocal answer file " + fixture;
+            int start = script.IndexOf(marker + "\n", StringComparison.Ordinal);
+            int end = script.IndexOf(marker + " end", start, StringComparison.Ordinal);
+            File.WriteAllText(Path.Combine(directory, fixture + ".cmd"), script[start..end].ReplaceLineEndings("\r\n"), Encoding.ASCII);
+        }
     }
     public static int Run(GeneratorService generator)
     {

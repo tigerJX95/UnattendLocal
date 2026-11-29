@@ -110,7 +110,12 @@ static class SecurityAuditFixTests
         loadOrder.InnerText = "999";
         var outOfRange = XmlPlanImport.Import(doc.OuterXml, generator);
         Check(!outOfRange.DisableFastStartup && !outOfRange.ClassicContextMenu, "out-of-range numeric order invalidates native pipeline");
-        Check(XmlMerge.Equal(doc.DocumentElement, XmlMerge.Read(Output(outOfRange)).DocumentElement), "invalid order source remains unchanged when unedited");
+        Check(XmlMerge.Equal(doc.DocumentElement, XmlMerge.Read(outOfRange.ImportedXml!.SourceXml).DocumentElement),
+            "invalid order remains in the imported source for inspection");
+        bool badOrderBlocked = false;
+        try { Output(outOfRange); }
+        catch (ConfigurationValidationException error) when (error.Field == nameof(outOfRange.ImportedXml)) { badOrderBlocked = true; }
+        Check(badOrderBlocked, "invalid order cannot be exported for deployment");
 
         foreach (string name in new[] { "Audit\tUser", "Audit\nUser", "Audit\rUser", "Audit\u0001User" })
         {

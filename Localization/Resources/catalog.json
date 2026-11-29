@@ -38666,6 +38666,17 @@
     "SourceHash": "41207716dc24d33b250b3c6199dde662f3ca85782bcbbec8b697fd2031b5a409",
     "ProtectedTokens": []
   },
+  "navigation.openGitHub": {
+    "Source": "在浏览器中打开 GitHub 仓库",
+    "Contexts": [
+      "Desktop/Themes/Controls.xaml:SidebarGitHubButton"
+    ],
+    "RawArgs": [],
+    "SourceHash": "9651b859dd2782dc17ae97a5abe5dfef441ae0dcc4d8a066a9644de3c8addef3",
+    "ProtectedTokens": [
+      "GitHub"
+    ]
+  },
   "navigation.title": {
     "Source": "导航",
     "Contexts": [
@@ -39365,6 +39376,204 @@
       "Core/GeneratedPeSettings.cs"
     ],
     "RawArgs": [],
+    "ProtectedTokens": []
+  },
+  "v158.commandOrder.range": {
+    "Source": "{0} 的每条同步命令必须包含一个 1–500 的整数 Order。",
+    "SourceHash": "3c0a9dcabd6e4426ec5d6c83be74152f91e42f99968d50b07d099d55efe3c00a",
+    "Contexts": [
+      "Core/UnattendedCommandOrder.cs"
+    ],
+    "RawArgs": [
+      true
+    ],
+    "ProtectedTokens": [
+      "Order"
+    ]
+  },
+  "v158.commandOrder.duplicate": {
+    "Source": "{0} 中有多条同步命令使用顺序号 {1}。请为同一列表中的命令指定不同的 Order。",
+    "SourceHash": "22d2766e8f6257fca6615b359b35c7c7552ee86c1bf94a655c45fcb4a56afb11",
+    "Contexts": [
+      "Core/UnattendedCommandOrder.cs"
+    ],
+    "RawArgs": [
+      true,
+      true
+    ],
+    "ProtectedTokens": [
+      "Order"
+    ]
+  },
+  "v158.packageReview.open": {
+    "Source": "核对离线更新包目录…",
+    "SourceHash": "91931949485a324ff7fe4bbd68be2f638803dfbada5cfa6d2d3f10e9b42530b1",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": []
+  },
+  "v158.packageReview.title": {
+    "Source": "离线更新包目录核对",
+    "SourceHash": "a8a93e2bd48d0372d105d1012eed23609e5486f0bf0920c6564473547de3b53a",
+    "Contexts": [
+      "Desktop/DeploymentReviewWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": []
+  },
+  "v158.packageReview.choose": {
+    "Source": "选择更新包目录…",
+    "SourceHash": "4a38f4d2cbf6b028fac592e697f564865670492bf9f78da0a391b40b3f54f454",
+    "Contexts": [
+      "Desktop/DeploymentReviewWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": []
+  },
+  "v158.packageReview.hint": {
+    "Source": "选择 WinPEUpdates 目录。按方案顺序读取列出的包，并核对已填写的 SHA-256。检查范围为当前目录。更新适用性由 DISM 在安装时判断。",
+    "SourceHash": "f1622ed4e00bb07d0f5744484eb31087ce26358cbc6c4d3eeafec3b95bf8f77d",
+    "Contexts": [
+      "Desktop/DeploymentReviewWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": []
+  },
+  "v158.packageReview.invalidFolder": {
+    "Source": "请选择实际存放更新包的目录。",
+    "SourceHash": "5a8a6fff6ec236f25559f4f7568e8b1fcb1075812741351048687f430e8566af",
+    "Contexts": [
+      "Core/OfflinePackageDirectoryReview.cs"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": []
+  },
+  "v158.packageReview.tooMany": {
+    "Source": "目录中的文件超过 2000 个。请选择更新包所在的目录。",
+    "SourceHash": "c60f1a5aca04e9af61613c2c115d1f93f8f86a3cc31a0eb1d8ca6f94ec83bce5",
+    "Contexts": [
+      "Core/OfflinePackageDirectoryReview.cs"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": []
+  },
+  "v158.packageReview.pass": {
+    "Source": "目录核对通过",
+    "SourceHash": "eb2176c6b425919d62c3a6c464e849d717627632366e412b68d14897de749303",
+    "Contexts": [
+      "Core/OfflinePackageDirectoryReview.cs"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": []
+  },
+  "v158.packageReview.issues": {
+    "Source": "目录核对发现问题",
+    "SourceHash": "d5df7ab5245cda5503939fbe0bcf0bfb4a6fb3e785b5784fc701b4fbdc962716",
+    "Contexts": [
+      "Core/OfflinePackageDirectoryReview.cs"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": []
+  },
+  "v158.packageReview.readable": {
+    "Source": "可读取 · {0}",
+    "SourceHash": "7a3427c247b60c7a752356a9b48942c33f331b508af645872e60ffe222759ef2",
+    "Contexts": [
+      "Core/OfflinePackageDirectoryReview.cs"
+    ],
+    "RawArgs": [
+      true
+    ],
+    "ProtectedTokens": []
+  },
+  "v158.packageReview.hashVerified": {
+    "Source": "SHA-256 一致 · {0}",
+    "SourceHash": "a3d8adef0ed14239b5709d63e98dc084a6853d13be36154bfa9c2341bc0f70e7",
+    "Contexts": [
+      "Core/OfflinePackageDirectoryReview.cs"
+    ],
+    "RawArgs": [
+      true
+    ],
+    "ProtectedTokens": []
+  },
+  "v158.packageReview.missing": {
+    "Source": "缺少文件 · {0}",
+    "SourceHash": "ed6556799ce16f2c94da43f9bacc601c2bde649438fb60f8133421e284fc263f",
+    "Contexts": [
+      "Core/OfflinePackageDirectoryReview.cs"
+    ],
+    "RawArgs": [
+      true
+    ],
+    "ProtectedTokens": []
+  },
+  "v158.packageReview.empty": {
+    "Source": "空文件 · {0}",
+    "SourceHash": "599c64abacf77fd3e00ed01cf6a62b48f1de4df7b33f520b7882c0176c9a066b",
+    "Contexts": [
+      "Core/OfflinePackageDirectoryReview.cs"
+    ],
+    "RawArgs": [
+      true
+    ],
+    "ProtectedTokens": []
+  },
+  "v158.packageReview.unreadable": {
+    "Source": "无法读取常规文件 · {0}",
+    "SourceHash": "36acf98df3cf934ce9485a1772074c54f68a9363a854ce0b8cac2de084d8c493",
+    "Contexts": [
+      "Core/OfflinePackageDirectoryReview.cs"
+    ],
+    "RawArgs": [
+      true
+    ],
+    "ProtectedTokens": []
+  },
+  "v158.packageReview.hashMismatch": {
+    "Source": "SHA-256 不一致 · {0}",
+    "SourceHash": "f21a3c2992c2d49034c0d3b60e9704807f6c6f1bb032ca69eb1ddf53c4595e2a",
+    "Contexts": [
+      "Core/OfflinePackageDirectoryReview.cs"
+    ],
+    "RawArgs": [
+      true
+    ],
+    "ProtectedTokens": []
+  },
+  "v158.packageReview.ambiguous": {
+    "Source": "存在大小写冲突的文件名 · {0}",
+    "SourceHash": "bbfc7c74182eb4d40f6d32b95fc4c59e02946057b41eee1b65cc9093d2387b01",
+    "Contexts": [
+      "Core/OfflinePackageDirectoryReview.cs"
+    ],
+    "RawArgs": [
+      true
+    ],
+    "ProtectedTokens": []
+  },
+  "v158.packageReview.unlisted": {
+    "Source": "未列入清单 · {0}",
+    "SourceHash": "e1934e640074d02e191282b909e17a45c322b5a3c9558c3723fac5fd7302ef7a",
+    "Contexts": [
+      "Core/OfflinePackageDirectoryReview.cs"
+    ],
+    "RawArgs": [
+      true
+    ],
+    "ProtectedTokens": []
+  },
+  "v158.packageReview.more": {
+    "Source": "另外还有 {0} 个未列入清单的更新包。",
+    "SourceHash": "240a6f527239931da813e91533b4105a41abf580cd10836c54cb8b3f12770a0d",
+    "Contexts": [
+      "Core/OfflinePackageDirectoryReview.cs"
+    ],
+    "RawArgs": [
+      true
+    ],
     "ProtectedTokens": []
   }
 }

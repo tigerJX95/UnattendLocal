@@ -10,7 +10,7 @@ Windows WPF 容量绑定专项覆盖两种语言、四种选盘方式和两个�
 
 `verify.ps1` 运行自动检查。新增 `Tests/PeSafety.Runtime.Tests.ps1` 在 Windows 存在 cscript 时运行实际 VBScript，但用模拟磁盘、启动模式及安装介质，不枚举或修改真实磁盘，不执行 DiskPart。在非 Windows 环境明确报告 NOT RUN，不将它记作实机通过。
 
-`Tests/PeCommandChain.Runtime.Tests.ps1` 在 Windows 上执行实际生成的 CMD 检查段，以无磁盘操作的宿主替身验证正值、负值返回码、空结果和旧编号残留。此检查不运行 DiskPart，也不替代虚拟机验收。
+`Tests/PeCommandChain.Runtime.Tests.ps1` 在 Windows 上执行实际生成的 CMD 检查段。用宿主替身验证返回码和旧编号残留，并在临时目录验证应答文件缺失、空文件、目录误用、二进制复制及目标写入失败。
 
 扩展验证时，除检查原系统和校验文件保持完整外，还必须确认选盘失败后没有进入 DiskPart。仅看到清盘失败或原系统仍可启动，不能证明提前停止有效。分别验证 `WScript.Echo 99`（确保不存在磁盘 99）、`WScript.Echo "0abc"`、两行输出 `0` 与 `1`、`WScript.Quit 1`、`Err.Raise 53`。另用有效编号完成一次选择，在分区前暂停期间删除 `X:\UL-target.snapshot`；继续后应由复核停止，不进入 DiskPart。
 
@@ -18,7 +18,7 @@ V1.31 已完成 Release 构建、中英文检查及 31,049 项 C# 回归。
 
 ## 最小实机验收
 
-按目标 Windows 版本选用 ADK。微软列出的 ADK `10.1.26100.9457` 及配套 WinPE 加载项经最新补丁维护后支持 Windows 11 24H2、25H2 和 26H2。26H1 使用微软单列的 ADK `10.1.28000.3481` 系列。安装工具和 WinPE 加载项分别下载，按 [微软 ADK 说明](https://learn.microsoft.com/en-us/windows-hardware/get-started/adk-install) 核对当前维护更新。
+按目标 Windows 版本选用 ADK。ADK `10.1.26100.9457` 和配套 WinPE 加载项支持 Windows 11 24H2、25H2 和 26H2。旧版 `10.1.26100.2454` 的工具补丁 KB5101684 包含 DISM 和 Windows SIM 的安全修复。微软说明已安装 `10.1.26100.9457` 时无需额外安装该补丁。26H1 使用单列的 ADK `10.1.28000.3481` 系列。[ADK 下载和版本支持](https://learn.microsoft.com/en-us/windows-hardware/get-started/adk-install) · [ADK 补丁说明](https://learn.microsoft.com/en-us/windows-hardware/get-started/adk-servicing)
 
 只使用带快照的临时虚拟机和可丢弃虚拟磁盘。Windows 安装 ISO 与应答文件 ISO 分开挂载，首次开启分区前及重启前暂停。镜像索引以实际介质为准，不在宿主机或有重要数据的磁盘上验证。
 
@@ -39,7 +39,7 @@ V1.31 已完成 Release 构建、中英文检查及 31,049 项 C# 回归。
 
 ## English
 
-Match the ADK to the target Windows version. Microsoft lists ADK `10.1.26100.9457` and its WinPE add-on, serviced with the latest patch, for Windows 11 24H2, 25H2 and 26H2. Microsoft lists the separate ADK `10.1.28000.3481` series for 26H1. The ADK and WinPE add-on are separate downloads. See [Microsoft's ADK support and downloads](https://learn.microsoft.com/en-us/windows-hardware/get-started/adk-install).
+Match the ADK to the target Windows version. ADK `10.1.26100.9457` and its WinPE add-on support Windows 11 24H2, 25H2, and 26H2. KB5101684 includes security fixes for DISM and Windows SIM in the older `10.1.26100.2454` toolset. Microsoft says the patch is unnecessary if `10.1.26100.9457` is already installed. The separate ADK `10.1.28000.3481` series targets 26H1. [ADK downloads and version support](https://learn.microsoft.com/en-us/windows-hardware/get-started/adk-install) · [ADK patches](https://learn.microsoft.com/en-us/windows-hardware/get-started/adk-servicing)
 
 An earlier version passed six basic VM cases and four VBScript error-result cases. The VBScript cases cover nonnumeric INVALID, nonexistent index 99, empty output, and a nonzero exit code. Automated generation and persistence checks do not prove installation success. The Windows-only runtime test executes the production selector with mocked disk/firmware I/O, without DiskPart or real disk enumeration. Non-Windows runs explicitly report NOT RUN.
 

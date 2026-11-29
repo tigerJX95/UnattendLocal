@@ -7,7 +7,7 @@
 
 UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://github.com/cschneegans/unattend-generator) 开发的 Windows 桌面配置工具，支持简体中文与英语界面，用于在本地编辑、检查和生成 Windows 10 / 11 的 `autounattend.xml`。
 
-当前版本：**V1.57**。启用 PE 脚本安装后会自动切换为“按镜像索引”，须自行填写安装镜像中的实际索引；普通 Windows Setup 仍支持原有全部镜像选择方式。支持简体中文 / English 即时切换、独立语言包维护、静态 IPv4 / IPv6 双栈、子网掩码输入、设置搜索、安装驱动目录、动态更新、自动分区、OOBE 与账户配置，以及已有 XML 的导入编辑。
+当前版本：**V1.58**。启用 PE 脚本安装后会自动切换为“按镜像索引”，须自行填写安装镜像中的实际索引；普通 Windows Setup 仍支持原有全部镜像选择方式。支持简体中文 / English 即时切换、独立语言包维护、静态 IPv4 / IPv6 双栈、子网掩码输入、设置搜索、安装驱动目录、动态更新、自动分区、OOBE 与账户配置，以及已有 XML 的导入编辑。
 
 ## 💡 开发初衷
 
@@ -23,11 +23,12 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 ## 📸 运行截图
 
-以下为 **V1.23 Windows 实际运行截图**，分别展示简体中文浅色与深色界面；最新功能以本页更新说明为准。
+以下截图拍摄于 **V1.58** 的 Windows 实际运行界面，展示「配置方案」和「版本与密钥」在浅色与深色主题下的外观。
 
-| 简体中文 · 浅色主题 | 简体中文 · 深色主题 |
-| :---: | :---: |
-| ![V1.23 简体中文浅色界面](docs/images/v123-zh-cn-light.png) | ![V1.23 简体中文深色界面](docs/images/v123-zh-cn-dark.png) |
+| 页面 | 浅色主题 | 深色主题 |
+| :--- | :---: | :---: |
+| 配置方案 | ![V1.58 配置方案 · 浅色主题](docs/images/v158-zh-cn-overview-light.png) | ![V1.58 配置方案 · 深色主题](docs/images/v158-zh-cn-overview-dark.png) |
+| 版本与密钥 | ![V1.58 版本与密钥 · 浅色主题](docs/images/v158-zh-cn-edition-and-key-light.png) | ![V1.58 版本与密钥 · 深色主题](docs/images/v158-zh-cn-edition-and-key-dark.png) |
 
 图中的产品密钥为公开通用安装密钥，仅用于选择安装版本，不提供激活授权。
 
@@ -56,11 +57,15 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 - 保存和恢复 JSON 方案，提供配置摘要、推荐差异、检查、脱敏预览和 XML 导出。
 - 导入已有 XML 后编辑已支持设置，保留未知内容；遇到无法可靠合并的修改时停止导出并说明原因。
 
-## V1.57 加强 PE 安装介质识别和离线更新检查 · 2026-11-27
+## V1.58 更新侧边栏导航、离线更新核对与 PE 部署 · 2026-11-29
 
-- PE 只使用唯一匹配的安装镜像。发现多个镜像时在清盘前停止，分卷镜像和介质附带目录跟随所选镜像。
-- 清盘前读取清单中的离线更新包，拦截缺失、空文件和未列出的更新包；可为每个包指定 SHA-256。导出前按安装顺序显示包清单。
-- PE 安装统一检查 `RunSynchronous` 的 500 条命令上限，关闭离线更新时也会检查。
+- 分类导航增加等大的矢量图标。收起后保留图标和页面高亮，悬停可查看栏目名称。
+- 默认主窗口加宽加高，为首页推荐说明留出空间，初始视图按完整段落显示。侧栏空间不足时才出现滚动条，GitHub 入口紧接分类列表，展开时显示名称和外链箭头，收起时保留图标。
+- 在离线更新清单下方核对实际目录，按方案顺序检查缺失、空文件、不可读取的文件及已填写的 SHA-256，并列出目录中未登记的更新包。
+- PE 清盘前先将应答文件复制到内存盘，遇到缺失、空文件或复制失败时停止。
+- 应用系统镜像后，从内存盘将应答文件复制到目标 Windows。复制成功后才写入启动文件。
+- 检查及导出验证 `windowsPE`、`specialize` 和 `auditUser` 中受支持的同步命令列表，阻止缺失、越界或重复的 `Order`。
+- V1.57 生成的 PE 应答文件可继续导入和编辑，重新导出时应用新的复制流程。
 
 [PE 脚本安装](docs/GeneratedPe.md)
 
@@ -70,12 +75,12 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 ## 📦 下载与使用
 
-从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载并直接运行对应的 `UnattendLocal_V1.57_x64_SelfContained.exe` 或 `UnattendLocal_V1.57_x64_FrameworkDependent.exe`：
+从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载并直接运行对应的 `UnattendLocal_V1.58_x64_SelfContained.exe` 或 `UnattendLocal_V1.58_x64_FrameworkDependent.exe`：
 
 | 程序文件 | 运行要求 |
 | --- | --- |
-| `UnattendLocal_V1.57_x64_SelfContained.exe` | 集成 .NET 运行时，无需单独安装；通常选择此版。 |
-| `UnattendLocal_V1.57_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
+| `UnattendLocal_V1.58_x64_SelfContained.exe` | 集成 .NET 运行时，无需单独安装；通常选择此版。 |
+| `UnattendLocal_V1.58_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
 
 两版功能相同。首次安装测试建议使用虚拟机。
 

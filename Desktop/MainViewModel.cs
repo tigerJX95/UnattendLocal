@@ -12,7 +12,7 @@ public class MainViewModel : Observable {
  public bool IsSidebarPinned => isSidebarPinned;
  public bool IsSidebarVisible => isSidebarPinned || isSidebarPreviewVisible;
  public string SidebarToggleText => UnattendLocal.Localization.UiText.Source(
-  IsSidebarPinned ? "navigation.hideSidebar" : "navigation.pinSidebar");
+  IsSidebarPinned ? "navigation.hideSidebar" : IsSidebarVisible ? "navigation.pinSidebar" : "navigation.showSidebar");
  public void ToggleSidebarPin()
  {
   isSidebarPinned = !isSidebarPinned;
@@ -26,12 +26,14 @@ public class MainViewModel : Observable {
   if (isSidebarPinned || isSidebarPreviewVisible) return;
   isSidebarPreviewVisible = true;
   Notify(nameof(IsSidebarVisible));
+  Notify(nameof(SidebarToggleText));
  }
  public void HideSidebarPreview()
  {
   if (!isSidebarPreviewVisible) return;
   isSidebarPreviewVisible = false;
   Notify(nameof(IsSidebarVisible));
+  Notify(nameof(SidebarToggleText));
  }
  private System.Collections.ObjectModel.ObservableCollection<string>? observedApps;
  public List<AppRemovalChoice> AppRemovalChoices {get;private set;}=new();
