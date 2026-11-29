@@ -439,7 +439,13 @@ internal static class Program
                     var text = (TextBox)review.FindName("ReportText");
                     var open = (Button)review.FindName("OpenButton");
                     var close = (Button)review.FindName("CloseButton");
-                    string prefix = kind == DeploymentReviewKind.ConfigurationSet ? "oemReview" : "eventReview";
+                    string prefix = kind switch
+                    {
+                        DeploymentReviewKind.ConfigurationSet => "oemReview",
+                        DeploymentReviewKind.AppLockerEvents => "eventReview",
+                        DeploymentReviewKind.OfflinePackages => "v158.packageReview",
+                        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unexpected deployment review kind.")
+                    };
                     CheckDialogTextButton(open, UiText.Get(prefix + ".choose"), context);
                     CheckDialogTextButton(close, UiText.Get("text.3fd47edce45b"), context);
                     if (review.Title != UiText.Get(prefix + ".title") || !Equals(open.Content, UiText.Get(prefix + ".choose")) ||
