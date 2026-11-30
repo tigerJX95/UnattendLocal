@@ -79,7 +79,8 @@ public static class XmlMerge {
    if(Normalize(before.InnerText)==Normalize(after.InnerText))return;
    if(actual.Count!=0)throw Conflict(path);
    if(Normalize(target.InnerText)==Normalize(after.InnerText))return;
-   if(Normalize(target.InnerText)==Normalize(before.InnerText)){target.InnerText=after.InnerText;return;}
+   string current=Normalize(target.InnerText),previous=Normalize(before.InnerText);
+   if(current==previous||LanguagePreferences.MatchesImportedBaseline(target,current,previous)){target.InnerText=after.InnerText;return;}
    if(target.LocalName=="File"&&target.GetAttribute("path").EndsWith(".ps1",StringComparison.OrdinalIgnoreCase)){
     target.InnerText=scriptMerge?.Invoke(target.GetAttribute("path"),target.InnerText,before.InnerText,after.InnerText) ?? MergeScript(target.InnerText,before.InnerText,after.InnerText,path);return;
    }

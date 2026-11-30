@@ -22,6 +22,13 @@ internal static class BooleanScriptSettings
         [nameof(InstallPlan.TurnOffSystemSounds)]="AppEvents\\Schemes", [nameof(InstallPlan.PreventDeviceEncryption)]="PreventDeviceEncryption"
     };
     private static readonly string[] Stages = ["Specialize.ps1", "DefaultUser.ps1", "FirstLogon.ps1", "UserOnce.ps1"];
+    internal static string Notice(string property) =>
+        Localization.UiText.Concat([Recommendations.SettingLabel(property), Localization.UiText.Source("text.2fc0c1cc1a56")], [false, false]);
+
+    internal static IEnumerable<string> ReviewOverlappingEdits(InstallPlan plan, IReadOnlySet<string> notes) =>
+        Markers.Keys.Where(property => !ImportedRegistryEdits.Handles(property) && (bool)typeof(InstallPlan).GetProperty(property)!.GetValue(plan)!)
+            .Select(Notice).Where(notes.Contains);
+
     private const string Root = @"C:\Windows\Setup\Scripts\";
     private const string Pattern = @"(?m)^\t\{\n(?<body>(?:\t\t[^\n]*\n)*)\t\};\n";
     private static string Normal(string text) => global::UnattendLocal.Localization.UiText.Join('\n', text.Replace("-WindowStyle \"Hidden\"", "-WindowStyle \"Normal\"", StringComparison.OrdinalIgnoreCase).Replace("-WindowStyle \\\"\"Hidden\\\"\"", "-WindowStyle \\\"\"Normal\\\"\"", StringComparison.OrdinalIgnoreCase).Replace("\r\n", "\n").Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0), false);
@@ -61,7 +68,7 @@ internal static class BooleanScriptSettings
             var actualLines = text.SelectMany(t => Normal(t).Split('\n')).Where(l => l.Contains(marker, StringComparison.OrdinalIgnoreCase)).ToArray();
             enabled &= actualLines.Length == expectedLines.Length && expectedLines.All(l => actualLines.Count(a => a == l) == expectedLines.Count(a => a == l));
             typeof(InstallPlan).GetProperty(property)!.SetValue(plan, enabled);
-            if (!enabled && actualLines.Length > 0) notes.Add(global::UnattendLocal.Localization.UiText.Concat(new object?[] { Recommendations.SettingLabel(property), global::UnattendLocal.Localization.UiText.Source("text.2fc0c1cc1a56") },new bool[]{false,false}));
+            if (!enabled && actualLines.Length > 0) notes.Add(Notice(property));
         }
     }
 }

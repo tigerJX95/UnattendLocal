@@ -15,9 +15,8 @@ public static class FirstLogonSettings
     public static void Validate(InstallPlan p)
     {
         if(!IsBuiltin(p))return;
-        if(p.NeedsBuiltinAdministratorPassword&&!(p.AllowEmptyBuiltinAdministratorPassword&&string.IsNullOrEmpty(p.BuiltinAdministratorPassword)))throw new ConfigurationValidationException(nameof(InstallPlan.BuiltinAdministratorPassword), global::UnattendLocal.Localization.UiText.Source("text.04bab1e44cc8"));
-        if(string.IsNullOrEmpty(p.BuiltinAdministratorPassword)&&!p.AllowEmptyBuiltinAdministratorPassword)throw new ConfigurationValidationException(nameof(InstallPlan.BuiltinAdministratorPassword), global::UnattendLocal.Localization.UiText.Source("text.0ff711822b89"));
-        if(p.AllowEmptyBuiltinAdministratorPassword&&!string.IsNullOrEmpty(p.BuiltinAdministratorPassword))throw new ConfigurationValidationException(nameof(InstallPlan.BuiltinAdministratorPassword), global::UnattendLocal.Localization.UiText.Source("text.7ae435730e23"));
+        if(ImportedCredentialReview.BuiltinPasswordIssue(p) is {} issue)
+            throw new ConfigurationValidationException(nameof(InstallPlan.BuiltinAdministratorPassword), issue);
         if(p.ComputerNameMode==ComputerNamingSettings.Existing&&string.Equals(p.ComputerName,"Administrator",StringComparison.OrdinalIgnoreCase))throw new ConfigurationValidationException(nameof(InstallPlan.ComputerName), global::UnattendLocal.Localization.UiText.Source("text.1b741b254d57"));
     }
     public static IAutoLogonSettings Build(InstallPlan p)=>!p.AutoLogon?new NoneAutoLogonSettings():p.UseBuiltinAdministrator?new BuiltinAutoLogonSettings(p.BuiltinAdministratorPassword):new OwnAutoLogonSettings();

@@ -121,6 +121,7 @@ public static partial class AppRemovalSettings
         var source=StaticIPv4Settings.PrepareMergeSource(XmlMerge.Read(imported.SourceXml),baseline,updated);
         ComputerNamingSettings.UpgradeLegacyPrompt(source);
         ComputerNamingSettings.UpgradeLegacyPrompt(baseline);
+        ImportedRegistryEdits.Apply(p,source,baseline,updated);
         bool retainedShell = RegisteredInformationSettings.RetainSpecializeContainer(baseline, updated, p.Architecture);
         var normalized=NormalizeLegacy(source, preserveOriginal: true);
         var merged = normalized==null || InspectCurrent(XmlImportPaths.Inspection(normalized)).Selected.Order().SequenceEqual(p.RemovedApps.Order())

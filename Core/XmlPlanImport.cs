@@ -9,6 +9,11 @@ using Schneegans.Unattend;
 namespace UnattendLocal.Core;
 
 public static class XmlPlanImport {
+ public sealed record Review(string[] Errors,string[] Warnings,string[] Notices)
+ {
+  public IReadOnlyDictionary<string,string> RegistryEdits { get; init; } = ImportedRegistryEdits.EmptyMessages;
+ }
+ public static bool TryUndoRegistryEdit(InstallPlan plan,string property) => ImportedRegistryEdits.TryUndo(plan,property);
  private const string Marker="UnattendLocal:v1 ";
  private static Match Match(string s,string pattern)=>Regex.Match(s,pattern,RegexOptions.IgnoreCase|RegexOptions.Singleline,TimeSpan.FromSeconds(1));
  private static string? Text(XmlNode node,string path,XmlNamespaceManager ns)=>node.SelectSingleNode(path,ns)?.InnerText;
@@ -57,6 +62,7 @@ public static class XmlPlanImport {
   SystemMaintenanceSettings.ReadIntoPlan(doc,p,notes);
   ProcessAuditSettings.ReadIntoPlan(doc,p,notes);
   ProtectionSettings.ReadIntoPlan(doc,p,notes);
+  ImportedRegistryEdits.ReadIntoPlan(original,p,notes);
   LegacyUpgradeSettings.ReadIntoPlan(doc,p,notes);
   VmGuestToolsSettings.ReadIntoPlan(doc,p,notes);
   AdditionalSetupSettings.ReadIntoPlan(doc,p,notes);
@@ -86,8 +92,6 @@ public static class XmlPlanImport {
    blockers.Add(global::UnattendLocal.Localization.UiText.Source("text.2ceb5ddfec91"));
   var credentialErrors=ImportedCredentialReview.FindErrors(doc,ns);
   blockers.AddRange(credentialErrors);
-  if(p.Users.Any(u=>u.NeedsPassword)||p.NeedsBuiltinAdministratorPassword)
-   notes.Add(UnattendLocal.Localization.UiText.Source("import.credentials.empty"));
   bool disk=NeedsDiskReview(doc);
   // Generate an editable baseline without granting the user's risk consent.
   var clone=PlanStore.Deserialize(PlanStore.Serialize(p,true));clone.ImportedXml=null;
@@ -102,7 +106,7 @@ public static class XmlPlanImport {
   }
   catch(Exception e)when(e is ArgumentException or ConfigurationException or XmlException){
    if(credentialErrors.Length==0)
-    blockers.Add(global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.7ce37087b03b"), SafeReason(global::UnattendLocal.Localization.UiText.DescribeError(e)) },new bool[]{false,false}));
+    blockers.Add(BaselineFailure(SafeReason(Localization.UiText.DescribeError(e))));
   }
   XmlImportParameters.Reconcile(doc,p,appRemovalState,notes);
   if(baseline.Length>0)DescribeRemainder(doc,XmlMerge.Read(baseline),notes);
@@ -124,6 +128,29 @@ public static class XmlPlanImport {
  }
  private static string DescribeBlocker(string message)=>global::UnattendLocal.Localization.UiText.IsKnownSource(message)?message:global::UnattendLocal.Localization.UiText.Source("text.b80caac11032");
  private static string SafeReason(string message)=>message.Contains("'")?global::UnattendLocal.Localization.UiText.Source("text.b80caac11032"):message;
+ private static string BaselineFailure(string reason)=>Localization.UiText.Concat(
+  [Localization.UiText.Source("text.7ce37087b03b"),reason],[false,false]);
+
+ internal static void RecoverLanguageBaseline(InstallPlan plan,XmlDocument? source){
+  if(source==null||plan.ImportedXml is not {BaselineXml.Length:0,Blockers.Length:1} data)return;
+  if(data.Blockers[0]!=BaselineFailure(LanguagePreferences.PairError(Localization.UiText.Source("text.ed8e490189b7"))))return;
+  var ns=NamespaceManager(source);
+  const string international="//u:component[@name='Microsoft-Windows-International-Core']";
+  string sourceLocale=Text(source,international+"/u:UserLocale",ns)??"";
+  string sourceKeyboard=(Text(source,international+"/u:InputLocale",ns)??"").Split(';',2)[0];
+  if(!sourceLocale.Equals("zh-CN",StringComparison.OrdinalIgnoreCase)&&
+     LanguagePreferences.ResolveInputProfile(sourceKeyboard)==null)return;
+
+  // Rebuild from the saved original so changes in the current plan remain edits.
+  InstallPlan recovered;
+  try{recovered=Import(data.SourceXml,new GeneratorService());}
+  catch(Exception error)when(error is ArgumentException or ConfigurationException or XmlException){return;}
+  if(recovered.ImportedXml is not {Blockers.Length:0,BaselineXml.Length:>0} original)return;
+  if(plan.Locale==sourceLocale)plan.Locale=recovered.Locale;
+  if(plan.Keyboard==sourceKeyboard)plan.Keyboard=recovered.Keyboard;
+  data.BaselineXml=original.BaselineXml;
+  data.Blockers=[];
+ }
  internal static void ReconcileNativeSnapshot(XmlDocument doc,XmlNamespaceManager ns,InstallPlan p,List<string> notes){
   const string shell="/u:unattend/u:settings";
   const string component="/u:component[@name='Microsoft-Windows-Shell-Setup']";
@@ -156,10 +183,13 @@ public static class XmlPlanImport {
   var computer=Text(doc,"//u:settings[@pass='specialize']/u:component[@name='Microsoft-Windows-Shell-Setup']/u:ComputerName",ns);p.ComputerName=computer is null or "*"?"":computer;
   var language=Text(doc,"//u:component[@name='Microsoft-Windows-International-Core']/u:UILanguage",ns);p.InteractiveLanguage=language==null;
   if(language!=null){
-   p.ImageLanguage=language;p.Locale=Text(doc,"//u:component[@name='Microsoft-Windows-International-Core']/u:UserLocale",ns)??"";
-   string input=Text(doc,"//u:component[@name='Microsoft-Windows-International-Core']/u:InputLocale",ns)??"";var first=input.Split(';')[0];
-   p.Keyboard=service.Keyboards.Any(k=>k.Id==first)?first:first.Contains(':')?first[(first.IndexOf(':')+1)..]:first;
-   var generator=new UnattendGenerator();p.GeoId=generator.UserLocales.TryGetValue(p.Locale,out var locale)?locale.GeoLocation?.Id??"45":"45";
+   var generator=new UnattendGenerator();
+   string sourceLocale=Text(doc,"//u:component[@name='Microsoft-Windows-International-Core']/u:UserLocale",ns)??"";
+   string input=Text(doc,"//u:component[@name='Microsoft-Windows-International-Core']/u:InputLocale",ns)??"";
+   var locale=LanguagePreferences.ImportedLocale(generator,sourceLocale);
+   p.ImageLanguage=language;p.Locale=locale?.Id??sourceLocale;
+   p.Keyboard=LanguagePreferences.ImportedKeyboard(generator,input.Split(';',2)[0]);
+   p.GeoId=locale?.GeoLocation?.Id??"45";
    var geo=Match(doc.InnerText,@"Set-WinHomeLocation -GeoId (\d+)");if(geo.Success)p.GeoId=geo.Groups[1].Value;
   }
   var timezone=Text(doc,"//u:component[@name='Microsoft-Windows-Shell-Setup']/u:TimeZone",ns);p.TimeZoneMode=timezone==null?global::UnattendLocal.Localization.UiText.Source("text.499ff33c1078"):global::UnattendLocal.Localization.UiText.Source("text.980f34c4425d");p.TimeZone=timezone??"";
@@ -334,6 +364,10 @@ public static class XmlPlanImport {
   try{return PlanStore.Deserialize(Encoding.UTF8.GetString(Convert.FromBase64String(parts[1])));}catch(Exception e)when(e is FormatException or JsonException or ArgumentException){throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.f35cf19b6579"));}
  }
  private static string Digest(XmlDocument doc)=>Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(XmlMerge.Canonical(doc.DocumentElement!))));
+ internal static void RemoveSnapshot(XmlDocument doc){
+  foreach(XmlComment comment in doc.SelectNodes("//comment()")!.Cast<XmlComment>().ToArray())
+   if(comment.Value?.StartsWith(Marker,StringComparison.Ordinal)==true)comment.ParentNode!.RemoveChild(comment);
+ }
  public static void AddSnapshot(XmlDocument doc,InstallPlan plan){
   foreach(XmlComment c in doc.SelectNodes("//comment()")!.Cast<XmlComment>().ToArray())if(c.Value?.StartsWith(Marker)==true||c.Value?.TrimStart().StartsWith("https://schneegans.de/windows/unattend-generator/?")==true)c.ParentNode!.RemoveChild(c);
   // Clone the current in-memory model without applying untrusted-file import validation.
@@ -372,7 +406,47 @@ public static class XmlPlanImport {
   var payload=Convert.ToBase64String(Encoding.UTF8.GetBytes(snapshot.ToJsonString()));
   doc.DocumentElement!.PrependChild(doc.CreateComment(Marker+Digest(doc)+" "+payload));
  }
- public static string Summary(InstallPlan p)=>p.ImportedXml is not {} data?global::UnattendLocal.Localization.UiText.Source("text.b1b7a712ae60"):data.OriginalOmitted?global::UnattendLocal.Localization.UiText.Source("text.ef4099095cee"):data.Blockers.Length>0?global::UnattendLocal.Localization.UiText.Source("text.c82661157026"):data.Notices.Length>0?global::UnattendLocal.Localization.UiText.Source("text.f064ecdd0c81"):global::UnattendLocal.Localization.UiText.Source("text.efa080329876");
+ internal static Review ReviewCurrent(InstallPlan plan,UnattendGenerator generator){
+  if(plan.ImportedXml is not {} data)return new([],[],[]);
+  var errors=new List<string>(data.Blockers);
+  if(data.OriginalOmitted)errors.Insert(0,Localization.UiText.Source("text.7872b0c5f6cf"));
+  else if(errors.Count==0&&(data.SourceXml.Length==0||data.BaselineXml.Length==0))
+   errors.Add(Localization.UiText.Source("text.76fd34fad718"));
+  if(plan.AccountMode==Localization.UiText.Source("text.cdaa9a6700f6")){
+   foreach(var user in plan.Users)
+    if(ImportedCredentialReview.LocalPasswordIssue(user) is {} issue)errors.Add(issue);
+   if(ImportedCredentialReview.BuiltinPasswordIssue(plan) is {} builtinIssue)errors.Add(builtinIssue);
+  }
+  try{
+   LanguagePreferences.ValidateRequired(plan);
+   _=LanguagePreferences.Build(generator,plan);
+  }
+  catch(Exception error)when(error is ArgumentException or ConfigurationException){
+   errors.Add(SafeReason(Localization.UiText.DescribeError(error)));
+  }
+  if(data.RequiresDiskReview&&!plan.ConfirmImportedXmlRisk)errors.Add(Localization.UiText.Source("text.abbc406ea006"));
+  // Older JSON plans stored this editable condition as an import-time notice.
+  string stalePasswordNote=Localization.UiText.Source("import.credentials.empty");
+  var notices=data.Notices.Where(note=>note!=stalePasswordNote).ToArray();
+  try{
+   notices=ImportedRegistryEdits.RefreshNotices(plan,notices).ToArray();
+   string[] warnings=BooleanScriptSettings.ReviewOverlappingEdits(plan,notices.ToHashSet(StringComparer.Ordinal)).ToArray();
+   errors.AddRange(ImportedRegistryEdits.CurrentConflicts(plan));
+   return new(errors.Distinct().ToArray(),warnings,notices.Except(warnings,StringComparer.Ordinal).ToArray())
+    {RegistryEdits=ImportedRegistryEdits.Review(plan)};
+  }
+  catch(Exception error)when(error is ArgumentException or XmlException or RegexMatchTimeoutException){
+   errors.Add(Localization.UiText.Source("text.76fd34fad718"));
+   return new(errors.Distinct().ToArray(),[],notices);
+  }
+ }
+ public static string Summary(InstallPlan plan,Review? review=null){
+  if(plan.ImportedXml is not {} data)return Localization.UiText.Source("text.b1b7a712ae60");
+  if(data.OriginalOmitted)return Localization.UiText.Source("text.ef4099095cee");
+  if((review?.Errors.Length??data.Blockers.Length)>0)return Localization.UiText.Source("text.c82661157026");
+  bool hasNotices=review==null?data.Notices.Length>0:review.Notices.Length+review.Warnings.Length>0;
+  return Localization.UiText.Source(hasNotices?"text.f064ecdd0c81":"text.efa080329876");
+ }
  public static void ValidateImported(InstallPlan p){
   if(p.ImportedXml is not {} data)return;
   if(data.OriginalOmitted||data.SourceXml.Length==0)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.76fd34fad718"));
@@ -401,7 +475,7 @@ public static class XmlPlanImport {
   AdvancedSystemSettings.ValidateImported(p,source);
   SystemMaintenanceSettings.ValidateImported(p,source);
   ProcessAuditSettings.ValidateImported(p,source);
-  ProtectionSettings.ValidateImported(p,source);
+  ImportedRegistryEdits.Validate(p);
   LegacyUpgradeSettings.ValidateImported(p,source);
   VmGuestToolsSettings.ValidateImported(p,source);
   AdditionalSetupSettings.ValidateImported(p,source);

@@ -7,7 +7,7 @@
 
 UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://github.com/cschneegans/unattend-generator) 开发的 Windows 桌面配置工具，支持简体中文与英语界面，用于在本地编辑、检查和生成 Windows 10 / 11 的 `autounattend.xml`。
 
-当前版本：**V1.58**。启用 PE 脚本安装后会自动切换为“按镜像索引”，须自行填写安装镜像中的实际索引；普通 Windows Setup 仍支持原有全部镜像选择方式。支持简体中文 / English 即时切换、独立语言包维护、静态 IPv4 / IPv6 双栈、子网掩码输入、设置搜索、安装驱动目录、动态更新、自动分区、OOBE 与账户配置，以及已有 XML 的导入编辑。
+当前版本：**V1.58.1**。启用 PE 脚本安装后会自动切换为“按镜像索引”，须自行填写安装镜像中的实际索引；普通 Windows Setup 仍支持原有全部镜像选择方式。支持简体中文 / English 即时切换、独立语言包维护、静态 IPv4 / IPv6 双栈、子网掩码输入、设置搜索、安装驱动目录、动态更新、自动分区、OOBE 与账户配置，以及已有 XML 的导入编辑。
 
 ## 💡 开发初衷
 
@@ -57,30 +57,26 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 - 保存和恢复 JSON 方案，提供配置摘要、推荐差异、检查、脱敏预览和 XML 导出。
 - 导入已有 XML 后编辑已支持设置，保留未知内容；遇到无法可靠合并的修改时停止导出并说明原因。
 
-## V1.58 更新侧边栏导航、离线更新核对与 PE 部署 · 2026-11-29
+## V1.58.1 修复 XML 导入和导出前复核
 
-- 分类导航增加等大的矢量图标。收起后保留图标和页面高亮，悬停可查看栏目名称。
-- 默认主窗口加宽加高，为首页推荐说明留出空间，初始视图按完整段落显示。侧栏空间不足时才出现滚动条，GitHub 入口紧接分类列表，展开时显示名称和外链箭头，收起时保留图标。
-- 在离线更新清单下方核对实际目录，按方案顺序检查缺失、空文件、不可读取的文件及已填写的 SHA-256，并列出目录中未登记的更新包。
-- PE 清盘前先将应答文件复制到内存盘，遇到缺失、空文件或复制失败时停止。
-- 应用系统镜像后，从内存盘将应答文件复制到目标 Windows。复制成功后才写入启动文件。
-- 检查及导出验证 `windowsPE`、`specialize` 和 `auditUser` 中受支持的同步命令列表，阻止缺失、越界或重复的 `Order`。
-- V1.57 生成的 PE 应答文件可继续导入和编辑，重新导出时应用新的复制流程。
+- 支持第一组区域格式的 `zh-CN` 写法，并识别 `zh-CN`、`en-US` 和 `en-GB` 输入法简写。未编辑时保留原 XML 的写法。
+- 导入复核随配置编辑更新，逐项清除已解决的提示。预览和导出时校验当前配置及合并后的 XML。
+- 导入 XML 后可修改能单独确认的 BitLocker 自动加密、Edge 首次运行与后台运行、UAC 和 WPBT 命令。导出时更新对应命令，保留同段的其他设置。无法拆分时在选项旁提示脚本和行号。撤销本项修改可保留原命令并继续导出其他改动。
+- 导入的 XML 即使存在配置错误，也可导出草稿供手工编辑。草稿写入可合并的修改，并注明保留的原命令。无法生成合并结果时，可导出原文副本。
+- 生成前复核会提示无效的镜像索引。PE 按条件匹配、运行时选择或通过脚本选择磁盘时，复核按所选模式检查。
 
-[PE 脚本安装](docs/GeneratedPe.md)
-
-[Windows 安装日志](docs/SetupLogs.md)
+[XML 导入](docs/XmlImport.md) · [PE 脚本安装](docs/GeneratedPe.md)
 
 [历史版本](CHANGELOG.md)
 
 ## 📦 下载与使用
 
-从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载并直接运行对应的 `UnattendLocal_V1.58_x64_SelfContained.exe` 或 `UnattendLocal_V1.58_x64_FrameworkDependent.exe`：
+从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载并直接运行对应的 `UnattendLocal_V1.58.1_x64_SelfContained.exe` 或 `UnattendLocal_V1.58.1_x64_FrameworkDependent.exe`：
 
 | 程序文件 | 运行要求 |
 | --- | --- |
-| `UnattendLocal_V1.58_x64_SelfContained.exe` | 集成 .NET 运行时，无需单独安装；通常选择此版。 |
-| `UnattendLocal_V1.58_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
+| `UnattendLocal_V1.58.1_x64_SelfContained.exe` | 集成 .NET 运行时，无需单独安装；通常选择此版。 |
+| `UnattendLocal_V1.58.1_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
 
 两版功能相同。首次安装测试建议使用虚拟机。
 

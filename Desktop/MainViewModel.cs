@@ -69,7 +69,7 @@ public class MainViewModel : Observable {
  public bool ImportXml(string xml,Func<bool> confirm){
   InstallPlan candidate;try{candidate=XmlPlanImport.Import(xml,Service);PlanFileImport.ValidateForDisplay(candidate);}catch{Status=global::UnattendLocal.Localization.UiText.Source("text.96325785aa0d");throw;}
   if(!confirm()){Status=global::UnattendLocal.Localization.UiText.Source("text.90c07a228f7e");return false;}
-  Plan=candidate;Status=candidate.ImportedXml!.Blockers.Length>0?global::UnattendLocal.Localization.UiText.Source("text.b27d37e9013c"):global::UnattendLocal.Localization.UiText.Source("text.f4804d7eaefb");return true;
+  Plan=candidate;Status=HasXmlImportErrors?global::UnattendLocal.Localization.UiText.Source("text.b27d37e9013c"):global::UnattendLocal.Localization.UiText.Source("text.f4804d7eaefb");return true;
  }
  private InstallPlan plan=InstallPlan.New();
  private readonly HashSet<UserEntry> observedUsers=new();
@@ -297,7 +297,7 @@ public class MainViewModel : Observable {
   }finally{updating=false;}
   RefreshAll();InvalidatePreview();
  }
- private void RefreshAll(){foreach(var name in new[]{nameof(IsFixedComputerName),nameof(IsPromptComputerName),nameof(IsScriptComputerName),nameof(IsMacComputerName),nameof(IsIpv4ComputerName),nameof(ComputerNameSummary),nameof(LanguagePreferencesSummary),nameof(IsSecondLanguage),nameof(IsThirdLanguage)})Notify(name);Notify(nameof(IsAuditCommandLine));RefreshRecommendations();Notify(nameof(ShowCanadianTimeZoneUpdateHint));RefreshEdition();RefreshNetwork();RefreshShell();RefreshDesktop();RefreshVisualEffects();RefreshColors();RefreshWallpaper();RefreshLockKeys();RefreshStickyKeys();RefreshAccountLockout();RefreshXmlImport();RefreshCompactOs();RefreshHelp();}
+ private void RefreshAll(){foreach(var name in new[]{nameof(IsFixedComputerName),nameof(IsPromptComputerName),nameof(IsScriptComputerName),nameof(IsMacComputerName),nameof(IsIpv4ComputerName),nameof(ComputerNameSummary),nameof(LanguagePreferencesSummary),nameof(IsSecondLanguage),nameof(IsThirdLanguage)})Notify(name);Notify(nameof(IsAuditCommandLine));RefreshXmlImport();RefreshRecommendations();Notify(nameof(ShowCanadianTimeZoneUpdateHint));RefreshEdition();RefreshNetwork();RefreshShell();RefreshDesktop();RefreshVisualEffects();RefreshColors();RefreshWallpaper();RefreshLockKeys();RefreshStickyKeys();RefreshAccountLockout();RefreshCompactOs();RefreshHelp();}
  public bool IsCustomAccountLockout=>Plan.AccountLockoutMode==AccountLockoutPolicy.Custom;
  public bool IsAccountLockoutDisabled=>AccountLockoutPolicy.IsDisabled(Plan);
  public string AccountLockoutSummary=>AccountLockoutPolicy.ModeSummary(Plan);
@@ -312,13 +312,25 @@ public class MainViewModel : Observable {
  public string PageFileStatus=>DeploymentTuningSettings.PageFileStatus(Plan);
  private void RefreshCompactOs(){Notify(nameof(PeCompactOsStatus));Notify(nameof(PageFileStatus));Notify(nameof(CanEditCompactOs));Notify(nameof(CompactOsSummary));}
  public bool HasImportedXml=>Plan.ImportedXml!=null;
+ public bool CanExportImportedDraft=>Plan.ImportedXml is {OriginalOmitted:false,SourceXml.Length:>0};
  public bool HasImportedXmlRisk=>Plan.ImportedXml?.RequiresDiskReview==true;
- public string XmlImportSummary=>XmlPlanImport.Summary(Plan);
- public string XmlImportErrors=>Plan.ImportedXml is {} data?global::UnattendLocal.Localization.UiText.Join("\n", (data.OriginalOmitted?new[]{global::UnattendLocal.Localization.UiText.Source("text.7872b0c5f6cf")}:Array.Empty<string>()).Concat(data.Blockers), false):"";
- public string XmlImportNotices=>Plan.ImportedXml is {} data?global::UnattendLocal.Localization.UiText.Join("\n", data.Notices, false):"";
- public bool HasXmlImportErrors=>XmlImportErrors.Length>0;
- public string XmlImportDetails=>Plan.ImportedXml is {} data?global::UnattendLocal.Localization.UiText.Join("\n", data.Blockers.Concat(data.Notices), false):"";
- private void RefreshXmlImport(){Notify(nameof(CanEditLegacyUpgrade));Notify(nameof(HasReadonlyLegacyUpgrade));Notify(nameof(CanEditAppRemoval));Notify(nameof(HasImportedXml));Notify(nameof(HasImportedXmlRisk));Notify(nameof(XmlImportSummary));Notify(nameof(XmlImportDetails));Notify(nameof(XmlImportErrors));Notify(nameof(XmlImportNotices));Notify(nameof(HasXmlImportErrors));}
+ private XmlPlanImport.Review xmlImportReview=new([],[],[]);
+ public string XmlImportSummary=>XmlPlanImport.Summary(Plan,xmlImportReview);
+ public string XmlImportErrors=>global::UnattendLocal.Localization.UiText.Join("\n",xmlImportReview.Errors,false);
+ public string XmlImportWarnings=>global::UnattendLocal.Localization.UiText.Join("\n",xmlImportReview.Warnings,false);
+ public string XmlImportNotices=>global::UnattendLocal.Localization.UiText.Join("\n",xmlImportReview.Notices,false);
+ public string XmlImportDetails=>global::UnattendLocal.Localization.UiText.Join("\n",xmlImportReview.Errors.Concat(xmlImportReview.Warnings).Concat(xmlImportReview.Notices),false);
+ public bool HasXmlImportErrors=>xmlImportReview.Errors.Length>0;
+ public bool HasXmlImportWarnings=>xmlImportReview.Warnings.Length>0;
+ public bool HasXmlImportNotices=>xmlImportReview.Notices.Length>0;
+ public IReadOnlyDictionary<string,string> XmlRegistryEdits=>xmlImportReview.RegistryEdits;
+ private void RefreshXmlImport(){
+  xmlImportReview=Service.ReviewImportedXml(Plan);
+  foreach(string property in new[]{nameof(CanEditLegacyUpgrade),nameof(HasReadonlyLegacyUpgrade),nameof(CanEditAppRemoval),
+   nameof(HasImportedXml),nameof(CanExportImportedDraft),nameof(HasImportedXmlRisk),nameof(XmlImportSummary),nameof(XmlImportDetails),nameof(XmlImportErrors),nameof(XmlImportWarnings),
+   nameof(XmlImportNotices),nameof(HasXmlImportErrors),nameof(HasXmlImportWarnings),nameof(HasXmlImportNotices),nameof(XmlRegistryEdits)})
+   Notify(property);
+ }
  public bool IsCustomStickyKeys=>Plan.StickyKeysMode==StickyKeySettings.Custom;
  public bool IsStickyKeysDisabled=>Plan.StickyKeysMode==StickyKeySettings.Disabled;
  public string StickyKeysSummary=>StickyKeySettings.ModeSummary(Plan);
@@ -409,6 +421,6 @@ public class MainViewModel : Observable {
  private List<Recommendations.Difference> differences=new();
  public List<Recommendations.Difference> RecommendationDifferences {get=>differences;private set=>Set(ref differences,value);}
  private void UsersChanged(object? sender,System.Collections.Specialized.NotifyCollectionChangedEventArgs e){ObserveUsers();if(SelectedUser==null||!Plan.Users.Contains(SelectedUser))SelectedUser=Plan.Users.FirstOrDefault();RefreshAll();InvalidatePreview();}
- private void RefreshRecommendations(){if(Recommendations.Known(Plan.RecommendationId))Set(ref pendingRecommendation,Plan.RecommendationId,nameof(PendingRecommendation));RefreshInstallation();IsRecommended=Plan.ConfigurationMode==global::UnattendLocal.Localization.UiText.Source("text.933c2fd10345");RecommendationState=Recommendations.State(Plan);ConfigurationSummary=global::UnattendLocal.Localization.UiText.Concat(new object?[] { Recommendations.Summary(Plan), "\n", NativePreferences.Summary(Plan,NativePreferences.Power), "\n", NativePreferences.Summary(Plan,NativePreferences.Wer), (Plan.XmlComponents.Count>0?global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.08f742fd610d"), Plan.XmlComponents.Count(row=>row.Enabled), global::UnattendLocal.Localization.UiText.Source("text.e4abb182302b"), Plan.XmlComponents.Count(row=>!row.Enabled), global::UnattendLocal.Localization.UiText.Source("text.a2ecf815b7fb") },new bool[]{false,false,false,false,false}):"") },new bool[]{false,false,false,false,false,false});ConfigurationSummary+="\n"+DeploymentTuningSettings.Summary(Plan);RecommendationDifferences=Recommendations.Differences(Plan);DifferenceHint=!Recommendations.HasBaseline(Plan)?global::UnattendLocal.Localization.UiText.Source("text.a5bb13ae2448"):RecommendationDifferences.Count==0?global::UnattendLocal.Localization.UiText.Source("text.33c3799476bd"):global::UnattendLocal.Localization.UiText.Format("message.ae77a50e4a60", new string[] { global::UnattendLocal.Localization.UiText.Arg((RecommendationDifferences.Count), 0, null) });}
+ private void RefreshRecommendations(){if(Recommendations.Known(Plan.RecommendationId))Set(ref pendingRecommendation,Plan.RecommendationId,nameof(PendingRecommendation));RefreshInstallation();IsRecommended=Plan.ConfigurationMode==global::UnattendLocal.Localization.UiText.Source("text.933c2fd10345");RecommendationState=Recommendations.State(Plan);ConfigurationSummary=global::UnattendLocal.Localization.UiText.Concat(new object?[] { Recommendations.Summary(Plan,xmlImportReview), "\n", NativePreferences.Summary(Plan,NativePreferences.Power), "\n", NativePreferences.Summary(Plan,NativePreferences.Wer), (Plan.XmlComponents.Count>0?global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.08f742fd610d"), Plan.XmlComponents.Count(row=>row.Enabled), global::UnattendLocal.Localization.UiText.Source("text.e4abb182302b"), Plan.XmlComponents.Count(row=>!row.Enabled), global::UnattendLocal.Localization.UiText.Source("text.a2ecf815b7fb") },new bool[]{false,false,false,false,false}):"") },new bool[]{false,false,false,false,false,false});ConfigurationSummary+="\n"+DeploymentTuningSettings.Summary(Plan);RecommendationDifferences=Recommendations.Differences(Plan);DifferenceHint=!Recommendations.HasBaseline(Plan)?global::UnattendLocal.Localization.UiText.Source("text.a5bb13ae2448"):RecommendationDifferences.Count==0?global::UnattendLocal.Localization.UiText.Source("text.33c3799476bd"):global::UnattendLocal.Localization.UiText.Format("message.ae77a50e4a60", new string[] { global::UnattendLocal.Localization.UiText.Arg((RecommendationDifferences.Count), 0, null) });}
  public MainViewModel(){Plan.XmlComponents.CollectionChanged+=XmlComponentsChanged;ObserveXmlComponents();AppRemovalChoices=AppRemovalSettings.Items.Select(i=>new AppRemovalChoice(i,()=>Plan)).ToList();ObserveApps();Plan.Scripts.CollectionChanged+=ScriptsChanged;ObserveScripts();Plan.PropertyChanged+=HelpSettingChanged;Plan.Users.CollectionChanged+=UsersChanged;ObserveUsers();SelectedUser=Plan.Users.FirstOrDefault();RefreshAll();}
 }

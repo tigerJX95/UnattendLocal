@@ -16,6 +16,12 @@ public static class ProtectionSettings
     public static readonly string WpbtDescription = global::UnattendLocal.Localization.UiText.Source("text.d3893a765a65");
     private static string Normal(string body) => global::UnattendLocal.Localization.UiText.Join('\n', body.Replace("\r\n", "\n").Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0), false);
     public record State(bool Enabled, bool Ambiguous);
+    internal static string Notice(Item item) =>
+        Localization.UiText.Concat([item.Label, Localization.UiText.Source("text.2286b6e20992")], [false, false]);
+    private static string Conflict(Item item) =>
+        Localization.UiText.Concat([item.Label, Localization.UiText.Source("text.3f1e7bc717a9")], [false, false]);
+    private static bool IsSelected(InstallPlan plan, Item item) =>
+        (bool)typeof(InstallPlan).GetProperty(item.Property)!.GetValue(plan)!;
     public static Dictionary<string, State> Inspect(XmlDocument doc)
     {
         var blocks = SystemMaintenanceSettings.KnownSpecializeBlocks(doc);
@@ -38,15 +44,15 @@ public static class ProtectionSettings
         foreach (var item in Items)
         {
             typeof(InstallPlan).GetProperty(item.Property)!.SetValue(p, states[item.Property].Enabled);
-            if (states[item.Property].Ambiguous) notes.Add(global::UnattendLocal.Localization.UiText.Concat(new object?[] { item.Label, global::UnattendLocal.Localization.UiText.Source("text.2286b6e20992") },new bool[]{false,false}));
+            if (states[item.Property].Ambiguous) notes.Add(Notice(item));
         }
     }
     public static void ValidateImported(InstallPlan p, XmlDocument doc)
     {
         var states = Inspect(doc);
         foreach (var item in Items)
-            if (states[item.Property].Ambiguous && (bool)typeof(InstallPlan).GetProperty(item.Property)!.GetValue(p)!)
-                throw new ArgumentException(global::UnattendLocal.Localization.UiText.Concat(new object?[] { item.Label, global::UnattendLocal.Localization.UiText.Source("text.3f1e7bc717a9") },new bool[]{false,false}));
+            if (states[item.Property].Ambiguous && IsSelected(p, item))
+                throw new ConfigurationValidationException(item.Property, Conflict(item));
     }
     public static string Summary(InstallPlan p) => global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.45b430124b7e"), (p.DisableUac ? global::UnattendLocal.Localization.UiText.Source("text.007cf5896cb6") : global::UnattendLocal.Localization.UiText.Source("text.76e08c70fb95")), global::UnattendLocal.Localization.UiText.Source("text.2af64899969d"), (p.DisableWpbt ? global::UnattendLocal.Localization.UiText.Source("text.c2024b7f5fc4") : global::UnattendLocal.Localization.UiText.Source("text.4e9901953ce4")) },new bool[]{false,false,false,false});
     public static void NormalizeLoaded(InstallPlan p, JsonElement json)

@@ -14,7 +14,7 @@ public static class GeneratedPeSettings
         if (!p.UseGeneratedPe) return;
         if (p.ImageSelection != UiText.Source("text.9cbbdbe44e5d"))
             Fail(nameof(p.ImageSelection), "v125.pe.image");
-        if (p.ImageIndex is null or < 1)
+        if (InstallationSettings.MissingImageIndex(p))
             Fail(nameof(p.ImageIndex), "text.02ec7f74b065");
         if (p.Architecture != "amd64")
             Fail(nameof(p.Architecture), "v156.peValidation.architecture");

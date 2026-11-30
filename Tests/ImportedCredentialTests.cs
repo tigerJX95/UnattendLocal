@@ -1,6 +1,7 @@
 using System.Text;
 using System.Xml;
 using UnattendLocal.Core;
+using UnattendLocal.Desktop;
 using UnattendLocal.Localization;
 
 static class ImportedCredentialTests
@@ -148,6 +149,81 @@ static class ImportedCredentialTests
             badPlan.ImportedXml.Blockers.Contains(UiText.Source("import.credentials.installKey")) &&
             badPlan.ImportedXml.Blockers.Contains(UiText.Source("import.credentials.wifi")), "bad key and WLAN material are preserved with field-specific errors");
         RejectExport(badPlan, "invalid key and WLAN fields block export");
+
+        // Exercise the view model's refresh path as well as the final XML export.
+        var settings = InstallPlan.New();
+        settings.Users[0].Name = "FixtureFirst";
+        settings.Users[0].AllowEmptyPassword = true;
+        settings.Users.Add(new() { Name = "FixtureSecond", AllowEmptyPassword = true });
+        settings.ImageLanguage = "zh-CN";
+        settings.Locale = "zh-Hans-CN";
+        const string pinyin = "0804:{81d4e9c9-1d3b-41bc-9e6c-4b40bf79e35e}{fa550b04-5ad7-411f-a5ac-ca038ec515d7}";
+        settings.Keyboard = pinyin;
+        var shorthand = XmlMerge.Read(Encoding.UTF8.GetString(generator.Generate(settings)));
+        foreach (XmlNode comment in shorthand.SelectNodes("//comment()")!.Cast<XmlNode>().ToArray())
+            comment.ParentNode!.RemoveChild(comment);
+        const string language = "//u:component[@name='Microsoft-Windows-International-Core']";
+        foreach (string name in new[] { "InputLocale", "UserLocale", "SystemLocale" })
+            Node(shorthand, language + "/u:" + name).InnerText = "zh-CN";
+
+        var view = new MainViewModel();
+        Check(view.ImportXml(shorthand.OuterXml, () => true) && view.Plan.Locale == "zh-Hans-CN" &&
+            view.Plan.Keyboard == pinyin && view.Plan.ImportedXml is { Blockers.Length: 0, BaselineXml.Length: > 0 },
+            "the Windows zh-CN input profile and regional format map to editable choices");
+        string blockedSummary = UiText.Source("text.c82661157026");
+        Check(view.XmlImportErrors.Contains("FixtureFirst") && view.XmlImportErrors.Contains("FixtureSecond") &&
+            view.ConfigurationSummary.Contains(blockedSummary),
+            "both accounts show independently in the current issues");
+        view.Plan.Users[0].AllowEmptyPassword = true;
+        Check(view.HasXmlImportErrors && !view.XmlImportErrors.Contains("FixtureFirst") && view.XmlImportErrors.Contains("FixtureSecond"),
+            "editing one account clears only its own issue");
+        RejectExport(view.Plan, "a second unsolved issue still blocks export after the first repair");
+        view.Plan.Users[1].AllowEmptyPassword = true;
+        Check(!view.HasXmlImportErrors && !view.ConfigurationSummary.Contains(blockedSummary) &&
+            Node(XmlMerge.Read(Encoding.UTF8.GetString(generator.Generate(view.Plan))), language + "/u:InputLocale").InnerText == "zh-CN",
+            "export rechecks current settings and preserves the untouched shorthand");
+        view.Plan.Users[0].AllowEmptyPassword = false;
+        Check(view.HasXmlImportErrors && view.XmlImportErrors.Contains("FixtureFirst"), "undoing the repair restores the issue");
+        view.Plan.Users[0].AllowEmptyPassword = true;
+        view.Plan.Keyboard = "00000409";
+        Check(Node(XmlMerge.Read(Encoding.UTF8.GetString(generator.Generate(view.Plan))), language + "/u:InputLocale").InnerText.EndsWith(":00000409", StringComparison.Ordinal),
+            "the equivalent original value allows an explicit keyboard edit");
+
+        var saved = XmlPlanImport.Import(shorthand.OuterXml, generator);
+        saved.Locale = "zh-CN";
+        saved.Keyboard = "zh-CN";
+        saved.ComputerName = "FIXTUREPC";
+        saved.ImportedXml!.BaselineXml = "";
+        saved.ImportedXml.Blockers = [UiText.Source("text.7ce37087b03b") + UiText.Source("text.c3448bc65e54") +
+            UiText.Source("text.ed8e490189b7") + UiText.Source("text.d10bc8df9c4c")];
+        saved.ImportedXml.Notices = [UiText.Source("import.credentials.empty")];
+        saved.Users[0].AllowEmptyPassword = saved.Users[1].AllowEmptyPassword = true;
+        var restored = PlanStore.Deserialize(PlanStore.Serialize(saved, true));
+        Check(restored.ImportedXml is { Blockers.Length: 0, BaselineXml.Length: > 0 } &&
+            restored.Locale == "zh-Hans-CN" && restored.Keyboard == pinyin && restored.ComputerName == "FIXTUREPC" &&
+            !generator.ReviewImportedXml(restored).Notices.Contains(UiText.Source("import.credentials.empty")),
+            "recovering an old saved plan retains user edits and removes the old password notice");
+
+        foreach (var (tag, keyboard) in new[] { ("en-US", "00000409"), ("en-GB", "00000809") })
+        {
+            const string inputPath = language + "/u:InputLocale";
+            settings.ImageLanguage = settings.Locale = tag;
+            settings.Keyboard = keyboard;
+            settings.GeoId = tag == "en-US" ? "244" : "242";
+            var english = XmlMerge.Read(Encoding.UTF8.GetString(generator.Generate(settings)));
+            foreach (XmlNode comment in english.SelectNodes("//comment()")!.Cast<XmlNode>().ToArray())
+                comment.ParentNode!.RemoveChild(comment);
+            Node(english, inputPath).InnerText = tag;
+            var imported = XmlPlanImport.Import(english.OuterXml, generator);
+            Check(imported.Keyboard == keyboard && imported.ImportedXml is { Blockers.Length: 0, BaselineXml.Length: > 0 },
+                tag + " resolves to its default Windows keyboard");
+            foreach (var account in imported.Users) account.AllowEmptyPassword = true;
+            Check(Node(XmlMerge.Read(Encoding.UTF8.GetString(generator.Generate(imported))), inputPath).InnerText == tag,
+                tag + " is preserved on export when its input profile is unchanged");
+            imported.Keyboard = "00000407";
+            Check(Node(XmlMerge.Read(Encoding.UTF8.GetString(generator.Generate(imported))), inputPath).InnerText.EndsWith(":00000407", StringComparison.Ordinal),
+                tag + " allows an explicit keyboard edit");
+        }
         return count;
     }
 }

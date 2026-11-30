@@ -80,6 +80,73 @@ static class SecurityAuditFixTests
             Check((bool)typeof(InstallPlan).GetProperty(property)!.GetValue(result)!, "complete native flag recognized " + property);
         }
 
+        plan = Seed();
+        plan.PreventDeviceEncryption = plan.DisableEdgeStartupBoost = plan.DisableWpbt = true;
+        var legacyRegistry = Plain(Output(plan));
+        const string unrelated = """    reg.exe add "HKLM\Software\UnattendLocalFixture" /v KeepMe /t REG_DWORD /d 1 /f;""";
+        var legacyStage = Stage(legacyRegistry);
+        string initialRegistryStage = legacyStage.InnerText;
+        string wpbtLine = initialRegistryStage.Split('\n').Single(line => line.Contains("DisableWpbtExecution"));
+        legacyStage.InnerText = initialRegistryStage.Replace(wpbtLine, "    " + wpbtLine.Trim() + "\n" + unrelated);
+        string legacyBody = legacyStage.InnerText;
+        var editableRegistry = XmlPlanImport.Import(legacyRegistry.OuterXml, generator);
+        Check(editableRegistry.PreventDeviceEncryption && editableRegistry.DisableEdgeStartupBoost && editableRegistry.DisableWpbt,
+            "verified legacy registry choices are restored");
+        Check(Stage(XmlMerge.Read(Output(editableRegistry))).InnerText == legacyBody, "leaving options alone retains the legacy script");
+        editableRegistry.DisableWpbt = false;
+        Check(generator.ReviewImportedXml(editableRegistry).RegistryEdits[nameof(InstallPlan.DisableWpbt)].Contains("Specialize.ps1") &&
+            Stage(XmlMerge.Read(Output(editableRegistry))).InnerText == legacyBody.Replace("    " + wpbtLine.Trim() + "\n", ""),
+            "selective edit removes the WPBT command alone from a shared block");
+        Check(XmlPlanImport.TryUndoRegistryEdit(editableRegistry, nameof(InstallPlan.DisableWpbt)) && editableRegistry.DisableWpbt &&
+            Stage(XmlMerge.Read(Output(editableRegistry))).InnerText == legacyBody,
+            "undo restores a checked baseline and preserves its original command");
+        string bitlocker = legacyBody.Split('\n').Single(line => line.Contains("PreventDeviceEncryption"));
+        legacyStage.InnerText = legacyBody.Replace(bitlocker, bitlocker.Replace("/d 1", "/d 0"));
+        editableRegistry = XmlPlanImport.Import(legacyRegistry.OuterXml, generator);
+        Check(!editableRegistry.PreventDeviceEncryption, "an opposite value remains off initially");
+        editableRegistry.PreventDeviceEncryption = true;
+        Check(Stage(XmlMerge.Read(Output(editableRegistry))).InnerText == legacyBody, "reselecting replaces only the exact registry write");
+        legacyStage.InnerText = legacyBody.Replace(bitlocker, "\t\tif ($false) { " + bitlocker.Trim() + " }");
+        editableRegistry = XmlPlanImport.Import(legacyRegistry.OuterXml, generator);
+        editableRegistry.PreventDeviceEncryption = true;
+        var conflicts = generator.ReviewImportedXml(editableRegistry);
+        Check(conflicts.Errors.Any(error => error.Contains("Specialize.ps1")) &&
+            conflicts.RegistryEdits[nameof(InstallPlan.PreventDeviceEncryption)].Contains("Specialize.ps1"),
+            "an unsafe edit reports the source location during editing");
+        try { _ = Output(editableRegistry); throw new InvalidOperationException("Conditional registry write was overwritten."); }
+        catch (ConfigurationValidationException error)
+        {
+            Check(error.Field == nameof(InstallPlan.PreventDeviceEncryption), "unsafe export points to the affected setting");
+        }
+        editableRegistry.ComputerName = "RegistryEdit";
+        string beforeDraft = PlanStore.Serialize(editableRegistry,true);
+        var draft = generator.GenerateImportedDraft(editableRegistry,hasUnappliedInput:true);
+        var draftXml = XmlMerge.Read(Encoding.UTF8.GetString(draft.Bytes));
+        Check(!draft.OriginalOnly && draft.RetainedSettings.Length == 1 &&
+            Stage(draftXml).InnerText == legacyStage.InnerText &&
+            draftXml.SelectSingleNode("//u:ComputerName", Ns(draftXml))?.InnerText == "RegistryEdit",
+            "draft retains a conflicting command and exports independent changes");
+        Check(PlanStore.Serialize(editableRegistry,true) == beforeDraft && generator.ReviewImportedXml(editableRegistry).Errors.Length == 1 &&
+            draftXml.SelectSingleNode("/u:unattend/comment()",Ns(draftXml))?.Value?.Contains("未能应用") == true,
+            "draft export preserves the live conflict and records unapplied input in a UTF-8 comment");
+        var invalidPlan = XmlPlanImport.Import(legacyRegistry.OuterXml, generator);
+        invalidPlan.ImageSelection = "按镜像索引";
+        invalidPlan.ImageIndex = null;
+        var originalDraft = generator.GenerateImportedDraft(invalidPlan);
+        Check(originalDraft.OriginalOnly &&
+            Stage(XmlMerge.Read(Encoding.UTF8.GetString(originalDraft.Bytes))).InnerText == legacyStage.InnerText,
+            "draft still exports original XML if the current settings cannot generate a merge");
+
+        Check(!XmlPlanImport.TryUndoRegistryEdit(editableRegistry, nameof(InstallPlan.ComputerName)) &&
+            XmlPlanImport.TryUndoRegistryEdit(editableRegistry, nameof(InstallPlan.PreventDeviceEncryption)) &&
+            !editableRegistry.PreventDeviceEncryption && generator.ReviewImportedXml(editableRegistry).Errors.Length == 0 &&
+            !XmlPlanImport.TryUndoRegistryEdit(editableRegistry, nameof(InstallPlan.PreventDeviceEncryption)),
+            "undo clears only the pending registry conflict");
+        var recoveredExport = XmlMerge.Read(Output(editableRegistry));
+        Check(Stage(recoveredExport).InnerText == legacyStage.InnerText &&
+            recoveredExport.SelectSingleNode("//u:ComputerName", Ns(recoveredExport))?.InnerText == "RegistryEdit",
+            "export after undo preserves the conflicting source command and other edits");
+
         plan = Seed(); plan.AllowUnsupportedUpgrade = true; plan.RemovedApps.Add("RemoveCalculator");
         doc = Plain(Output(plan)); ns = Ns(doc);
         var commands = doc.SelectNodes("//u:settings[@pass='specialize']//u:RunSynchronousCommand", ns)!.Cast<XmlElement>().ToArray();

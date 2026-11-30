@@ -250,11 +250,13 @@ public partial class MainWindow : Window {
   for(int i=0;i<VisualTreeHelper.GetChildrenCount(root);i++){var invalid=Invalid(VisualTreeHelper.GetChild(root,i));if(invalid is not null)return invalid;}
   return null;
  }
- private byte[] Generate(){
+ private FrameworkElement? FindInvalidConfigurationInput(){
   // Named controls retain binding errors even when their tab is not in the visual tree.
-  var invalid=SettingsSearchCatalog.All.Select(setting=>FindName(setting.Target)).OfType<FrameworkElement>()
+  return SettingsSearchCatalog.All.Select(setting=>FindName(setting.Target)).OfType<FrameworkElement>()
    .FirstOrDefault(field=>field.IsEnabled&&System.Windows.Controls.Validation.GetHasError(field))??Invalid(this);
-  if(invalid is not null)throw new ConfigurationValidationException(invalid.Name,global::UnattendLocal.Localization.UiText.Source("text.4f7678afdc63"));return vm.Service.Generate(vm.Plan);}
+ }
+ private byte[] Generate(){
+  if(FindInvalidConfigurationInput() is {} invalid)throw new ConfigurationValidationException(invalid.Name,global::UnattendLocal.Localization.UiText.Source("text.4f7678afdc63"));return vm.Service.Generate(vm.Plan);}
  private void PreviewClick(object s,RoutedEventArgs e)=>Run(()=>{var review=vm.ShowXmlPreview(Generate());vm.Status=global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.66c560c48e92"), review.Target },new bool[]{false,false});ExportPage.IsSelected=true;}, locateConfiguration:true);
  private void ApplyRecommendationClick(object s,RoutedEventArgs e)=>Run(()=>{
   if(LocalizedMessageBox.Show(this,global::UnattendLocal.Localization.UiText.Source("text.e99546b2272a"),global::UnattendLocal.Localization.UiText.Source("text.a9087ee41397"),MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
@@ -351,6 +353,10 @@ public partial class MainWindow : Window {
  });
  private void ExportClick(object s,RoutedEventArgs e)=>ExportAnswerFile(false);
  private void ExportIsoClick(object s,RoutedEventArgs e)=>ExportAnswerFile(true);
+ private void UndoImportedRegistryEditClick(object sender, RoutedEventArgs e)
+ {
+  if (sender is Button { Tag: string property }) Run(() => XmlPlanImport.TryUndoRegistryEdit(vm.Plan, property));
+ }
  private void ComparePlanClick(object sender, RoutedEventArgs e) => Run(() =>
  {
   var dialog = new OpenFileDialog
@@ -432,6 +438,25 @@ public partial class MainWindow : Window {
   else AnswerFileExport.WriteXml(dialog.FileName, bytes, overwrite);
   vm.Status = UiText.Concat([UiText.Source(iso ? "text.c1b71c21eff7" : "text.bc67c530f6df"), review.Target], [false, false]);
  }, locateConfiguration: true);
+
+ private void ExportImportedDraftClick(object sender, RoutedEventArgs e) => Run(() =>
+ {
+  bool unapplied = FindInvalidConfigurationInput() != null;
+  var draft = vm.Service.GenerateImportedDraft(vm.Plan, unapplied);
+  var dialog = new SaveFileDialog
+  {
+   Title = UiText.Get(draft.OriginalOnly ? "import.draft.exportOriginal" : "import.draft.export"),
+   Filter = UiText.Get("text.d5d85641e8a3"),
+   DefaultExt = ".xml",
+   AddExtension = true,
+   FileName = draft.OriginalOnly ? "unattend-original-draft.xml" : "unattend-draft.xml"
+  };
+  if (dialog.ConfirmSave(this) is not bool overwrite) return;
+  AnswerFileExport.WriteXml(dialog.FileName,draft.Bytes,overwrite);
+  vm.Status = draft.OriginalOnly ? UiText.Source("import.draft.original")
+   : draft.RetainedSettings.Length > 0 || unapplied ? UiText.Source("import.draft.savedReview")
+   : UiText.Source("import.draft.saved");
+ });
 
  private bool ExportRedactedAnswerFile(Window owner, byte[] bytes)
  {

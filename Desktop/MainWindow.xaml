@@ -43,6 +43,28 @@
         </Setter.Value>
       </Setter>
     </Style>
+    <Style x:Key="ImportedRegistryEdit" TargetType="ContentControl">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ContentControl">
+            <StackPanel>
+              <TextBlock Style="{StaticResource ExplanationText}" Foreground="{DynamicResource WarningBrush}"
+                         Text="{loc:Display Value={Binding Content,RelativeSource={RelativeSource TemplatedParent}}}"/>
+              <Button Content="{loc:Source import.registry.undo}" Tag="{TemplateBinding Tag}" Click="UndoImportedRegistryEditClick"
+                      HorizontalAlignment="Left" Margin="0,0,0,8"/>
+            </StackPanel>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <Trigger Property="Content" Value="">
+          <Setter Property="Visibility" Value="Collapsed"/>
+        </Trigger>
+        <Trigger Property="Content" Value="{x:Null}">
+          <Setter Property="Visibility" Value="Collapsed"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
   </Window.Resources>
   <DockPanel>
     <Border DockPanel.Dock="Top" Background="{DynamicResource SurfaceBrush}" Padding="24,16">
@@ -200,8 +222,11 @@
             <TextBlock Text="{loc:Text text.64b5adb43bcf}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16"/>
             <TextBlock Text="{loc:Display Value={Binding XmlImportSummary}}" FontWeight="SemiBold" TextWrapping="Wrap"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/><Style.Triggers><DataTrigger Binding="{Binding HasXmlImportErrors}" Value="True"><Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.e7b6f6103127}" Foreground="{DynamicResource SecondaryBrush}"/>
-            <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Display Value={Binding XmlImportNotices}}" Foreground="{DynamicResource WarningBrush}"/>
             <TextBlock Text="{loc:Display Value={Binding XmlImportErrors}}" Style="{StaticResource ExplanationText}" Foreground="{DynamicResource ErrorBrush}" Visibility="{Binding HasXmlImportErrors,Converter={StaticResource VisibleWhen}}"/>
+            <TextBlock Text="{loc:Display Value={Binding XmlImportWarnings}}" Style="{StaticResource ExplanationText}" Foreground="{DynamicResource WarningBrush}" Visibility="{Binding HasXmlImportWarnings,Converter={StaticResource VisibleWhen}}"/>
+            <Expander Header="{loc:Text import.review.original}" Style="{StaticResource XmlFormExpander}" Margin="0,6" Visibility="{Binding HasXmlImportNotices,Converter={StaticResource VisibleWhen}}">
+              <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Display Value={Binding XmlImportNotices}}" Foreground="{DynamicResource SecondaryBrush}"/>
+            </Expander>
             <StackPanel Visibility="{Binding HasImportedXmlRisk,Converter={StaticResource VisibleWhen}}">
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.5c1738334ad0}" Foreground="{DynamicResource WarningBrush}"/>
               <CheckBox x:Name="ConfirmImportedXmlRiskCheck" Content="{loc:Source text.7b890b5e4e75}" IsChecked="{Binding Plan.ConfirmImportedXmlRisk}"><CheckBox.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text text.3aa05e14a1ff}" TextWrapping="Wrap"/></ToolTip></CheckBox.ToolTip></CheckBox>
@@ -757,9 +782,13 @@
                       <Style TargetType="TextBlock">
                         <Setter Property="Visibility" Value="Collapsed" />
                         <Style.Triggers>
-                          <DataTrigger Binding="{Binding NeedsPassword}" Value="True">
+                          <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                              <Condition Binding="{Binding NeedsPassword}" Value="True" />
+                              <Condition Binding="{Binding AllowEmptyPassword}" Value="False" />
+                            </MultiDataTrigger.Conditions>
                             <Setter Property="Visibility" Value="Visible" />
-                          </DataTrigger>
+                          </MultiDataTrigger>
                         </Style.Triggers>
                       </Style>
                     </TextBlock.Style>
@@ -777,7 +806,22 @@
                   <TextBlock Text="{loc:Text text.90a3fd09305f}" Foreground="{DynamicResource SecondaryBrush}"/>
                   <PasswordBox x:Name="BuiltinAdministratorPassword" PasswordChanged="BuiltinPasswordChanged" Loaded="BuiltinPasswordLoaded" ToolTip="{Binding DataContext.HelpTips[builtinlogon],RelativeSource={RelativeSource AncestorType=Window}}"/>
                   <CheckBox x:Name="AllowEmptyBuiltinPassword" Content="{loc:Source text.2214ec963302}" IsChecked="{Binding Plan.AllowEmptyBuiltinAdministratorPassword}"/>
-                  <TextBlock Text="{loc:Text text.2fb2ba10e9c1}" Foreground="{DynamicResource ErrorBrush}" Visibility="{Binding Plan.NeedsBuiltinAdministratorPassword,Converter={StaticResource VisibleWhen}}"/>
+                  <TextBlock Text="{loc:Text text.2fb2ba10e9c1}" Foreground="{DynamicResource ErrorBrush}">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                          <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                              <Condition Binding="{Binding Plan.NeedsBuiltinAdministratorPassword}" Value="True" />
+                              <Condition Binding="{Binding Plan.AllowEmptyBuiltinAdministratorPassword}" Value="False" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible" />
+                          </MultiDataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
                   <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.bbf5cbacb9ec}" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}"/>
                 </StackPanel>
                 <TextBlock Text="{loc:Text text.1e32beb5fd21}" Foreground="{DynamicResource SecondaryBrush}" ToolTip="{Binding DataContext.HelpTips[expiration],RelativeSource={RelativeSource AncestorType=Window}}" />
@@ -1047,6 +1091,7 @@
               <StackPanel>
                 <TextBlock x:Name="SettingAnchor095" Text="{loc:Text text.39e91d87bb2d}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" />
                 <CheckBox x:Name="SettingAnchor096" Content="{loc:Source text.3dd6efa9eecd}" IsChecked="{Binding Plan.PreventDeviceEncryption}" ToolTip="{Binding DataContext.HelpTips[deviceencryption],RelativeSource={RelativeSource AncestorType=Window}}" />
+                <ContentControl Style="{StaticResource ImportedRegistryEdit}" Content="{Binding XmlRegistryEdits[PreventDeviceEncryption]}" Tag="PreventDeviceEncryption"/>
                 <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.82daf36fc22e}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" />
               </StackPanel>
             </Border>
@@ -1066,9 +1111,11 @@
             <Border Style="{StaticResource Card}"><StackPanel x:Name="SettingAnchor102">
               <TextBlock Text="{loc:Text text.a2621a15ccaa}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16"/>
               <CheckBox x:Name="SettingAnchor103" Content="{loc:Source text.8b7255e34e81}" IsChecked="{Binding Plan.DisableUac}" ToolTip="{Binding DataContext.HelpTips[uac],RelativeSource={RelativeSource AncestorType=Window}}"/>
+              <ContentControl Style="{StaticResource ImportedRegistryEdit}" Content="{Binding XmlRegistryEdits[DisableUac]}" Tag="DisableUac"/>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.6a5e5b8a4f1e}" Foreground="{DynamicResource SecondaryBrush}"/>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.6e1e2c144725}" Foreground="{DynamicResource WarningBrush}" Visibility="{Binding Plan.DisableUac,Converter={StaticResource VisibleWhen}}"/>
               <CheckBox x:Name="SettingAnchor104" Content="{loc:Source text.e6d14b2373a0}" IsChecked="{Binding Plan.DisableWpbt}" Margin="0,14,0,0" ToolTip="{Binding DataContext.HelpTips[wpbt],RelativeSource={RelativeSource AncestorType=Window}}"/>
+              <ContentControl Style="{StaticResource ImportedRegistryEdit}" Content="{Binding XmlRegistryEdits[DisableWpbt]}" Tag="DisableWpbt"/>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.b60cac6fc8a1}" Foreground="{DynamicResource SecondaryBrush}"/>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.a3ce7107ba45}" Foreground="{DynamicResource WarningBrush}" Visibility="{Binding Plan.DisableWpbt,Converter={StaticResource VisibleWhen}}"/>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.22195cd1cf9c}" Foreground="{DynamicResource SecondaryBrush}"/>
@@ -1185,10 +1232,12 @@
             <Border Style="{StaticResource Card}"><StackPanel x:Name="SettingAnchor131">
               <TextBlock Text="Microsoft Edge" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16"/>
               <CheckBox x:Name="SettingAnchor132" Content="{loc:Source text.b056a04e2c72}" IsChecked="{Binding Plan.HideEdgeFre}" ToolTip="{Binding DataContext.HelpTips[edgefre],RelativeSource={RelativeSource AncestorType=Window}}"/>
+              <ContentControl Style="{StaticResource ImportedRegistryEdit}" Content="{Binding XmlRegistryEdits[HideEdgeFre]}" Tag="HideEdgeFre"/>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.e15d817d2643}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
               <CheckBox x:Name="SettingAnchor133" Content="{loc:Source text.dadba0a9d42d}" IsChecked="{Binding Plan.MakeEdgeUninstallable}" ToolTip="{Binding DataContext.HelpTips[edgeuninstall],RelativeSource={RelativeSource AncestorType=Window}}"/>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.79e93d2acc71}" Foreground="{DynamicResource SecondaryBrush}"/>
               <CheckBox x:Name="SettingAnchor134" Content="{loc:Source text.ba38fe793667}" IsChecked="{Binding Plan.DisableEdgeStartupBoost}" Margin="0,14,0,0" ToolTip="{Binding DataContext.HelpTips[edgebackground],RelativeSource={RelativeSource AncestorType=Window}}"/>
+              <ContentControl Style="{StaticResource ImportedRegistryEdit}" Content="{Binding XmlRegistryEdits[DisableEdgeStartupBoost]}" Tag="DisableEdgeStartupBoost"/>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.f068bbbc4c2e}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
             </StackPanel></Border>
             <Border Style="{StaticResource Card}"><StackPanel x:Name="SettingAnchor135">
@@ -1684,7 +1733,11 @@
                 <WrapPanel>
                   <Button Content="{Binding ExportXmlButtonText}" Click="ExportClick" Margin="0,0,12,8" />
                   <Button x:Name="ExportIsoButton" Content="{loc:Source text.c6c90fe1aedd}" Click="ExportIsoClick" Margin="0,0,0,8" ToolTip="{Binding HelpTips[exportiso]}" />
+                  <Button Content="{loc:Source import.draft.export}" Click="ExportImportedDraftClick" Margin="12,0,0,8"
+                          Visibility="{Binding CanExportImportedDraft,Converter={StaticResource VisibleWhen}}"/>
                 </WrapPanel>
+                <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text import.draft.help}" Foreground="{DynamicResource SecondaryBrush}"
+                           Visibility="{Binding CanExportImportedDraft,Converter={StaticResource VisibleWhen}}"/>
                 <TextBlock Text="{loc:Display Value={Binding ExportIsoDescription}}" Margin="0,4,0,8" LineHeight="24" LineStackingStrategy="BlockLineHeight" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" />
               </StackPanel>
             </Border>

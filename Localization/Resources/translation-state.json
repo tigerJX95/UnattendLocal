@@ -4192,6 +4192,20 @@
     "v158.packageReview.hashMismatch": "f21a3c2992c2d49034c0d3b60e9704807f6c6f1bb032ca69eb1ddf53c4595e2a",
     "v158.packageReview.ambiguous": "bbfc7c74182eb4d40f6d32b95fc4c59e02946057b41eee1b65cc9093d2387b01",
     "v158.packageReview.unlisted": "e1934e640074d02e191282b909e17a45c322b5a3c9558c3723fac5fd7302ef7a",
-    "v158.packageReview.more": "240a6f527239931da813e91533b4105a41abf580cd10836c54cb8b3f12770a0d"
+    "v158.packageReview.more": "240a6f527239931da813e91533b4105a41abf580cd10836c54cb8b3f12770a0d",
+    "import.review.original": "53d2a2216b388df8d73083c01acbea72cdbe02fa376e64c804e54f08f400b6b3",
+    "message.import.credentials.masked": "f206000ba18d3ab49714b764f1c40c702c18f6c6d86683c278e7e2d575ada165",
+    "message.import.registry.replace": "f793aafc2a7bb487a717921dde690ce6b35bfd66b60f73637154d2999cf63887",
+    "message.import.registry.conflict": "c4178584a9ac4f5565b13e29004e33b2ef75a6548ab97a1d57bbd319d35b3746",
+    "import.registry.undo": "531f491408bdd9b81ed2e4c95d6743eb6cb31372f4f9b81f67d2c6b7da8063ea",
+    "import.draft.export": "6ae6be0ff07f56c0191d161645d62d63d220df31d1559b4642c94e476d42d538",
+    "import.draft.exportOriginal": "982a799e6e1365185db346260d22a821754482a3b657f74d833a3886e43ecccc",
+    "import.draft.help": "5f42441c3b484a6715bb354e0976f904c68126b3b03bae1e9b1a66a77d91f301",
+    "import.draft.header": "c8320abe7dd286db2be1709aaff4d514ea33c7ea643e76c2fb5cda5828a58855",
+    "import.draft.original": "c3e67c99e80a98871737d247faf30f10447a86ac513518a70a91f915074c4d32",
+    "import.draft.retained": "b935a6b266be7de107914ae4c50457a2185c0ebbb5a2b196097dd69fc3c63ba5",
+    "import.draft.unapplied": "d1e91fa207f1d62de01100d1a833a0d5193d66bb16afa56279d66a6b1bcd4514",
+    "import.draft.savedReview": "bacd5ffc65e25b82c34d8d38d2eaa18f094bba8397441984ba39ada7a9732e03",
+    "import.draft.saved": "8c7b9802ba38fc642667c9361273e6d491073a3938145d9ba7a228f86ddfa79e"
   }
 }
