@@ -39575,5 +39575,137 @@
       true
     ],
     "ProtectedTokens": []
+  },
+  "import.review.original": {
+    "Source": "原 XML 保留内容",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "53d2a2216b388df8d73083c01acbea72cdbe02fa376e64c804e54f08f400b6b3",
+    "ProtectedTokens": []
+  },
+  "message.import.credentials.masked": {
+    "Source": "账户 {0} 的密码仍是脱敏占位符，请输入实际密码或明确允许空密码。",
+    "Contexts": [
+      "Core/ImportedCredentialReview.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "f206000ba18d3ab49714b764f1c40c702c18f6c6d86683c278e7e2d575ada165",
+    "ProtectedTokens": []
+  },
+  "message.import.registry.replace": {
+    "Source": "导出时会按当前选择更新 {0} 第 {1} 行附近的对应命令。",
+    "Contexts": [
+      "Core/ImportedRegistryEdits.cs"
+    ],
+    "RawArgs": [
+      true,
+      true
+    ],
+    "SourceHash": "f793aafc2a7bb487a717921dde690ce6b35bfd66b60f73637154d2999cf63887",
+    "ProtectedTokens": []
+  },
+  "message.import.registry.conflict": {
+    "Source": "无法安全单独修改 {0} 第 {1} 行附近的命令。撤销本项修改后会保留原命令，可以继续导出其他修改。",
+    "Contexts": [
+      "Core/ImportedRegistryEdits.cs"
+    ],
+    "RawArgs": [
+      true,
+      true
+    ],
+    "SourceHash": "c4178584a9ac4f5565b13e29004e33b2ef75a6548ab97a1d57bbd319d35b3746",
+    "ProtectedTokens": []
+  },
+  "import.registry.undo": {
+    "Source": "撤销本项修改",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "531f491408bdd9b81ed2e4c95d6743eb6cb31372f4f9b81f67d2c6b7da8063ea",
+    "ProtectedTokens": []
+  },
+  "import.draft.export": {
+    "Source": "导出 XML 草稿",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "6ae6be0ff07f56c0191d161645d62d63d220df31d1559b4642c94e476d42d538",
+    "ProtectedTokens": []
+  },
+  "import.draft.exportOriginal": {
+    "Source": "导出原文草稿（未合并本次编辑）",
+    "Contexts": [
+      "Desktop/MainWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "982a799e6e1365185db346260d22a821754482a3b657f74d833a3886e43ecccc",
+    "ProtectedTokens": []
+  },
+  "import.draft.help": {
+    "Source": "草稿用于手工编辑，会保留可合并的修改及无法拆分的原命令。若当前配置无法生成合并结果，可以导出原文副本。草稿可能含有凭据。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "5f42441c3b484a6715bb354e0976f904c68126b3b03bae1e9b1a66a77d91f301",
+    "ProtectedTokens": []
+  },
+  "import.draft.header": {
+    "Source": "这是可手工编辑的 XML 草稿。用于安装前，请完成检查。",
+    "Contexts": [
+      "Core/GeneratorService.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "c8320abe7dd286db2be1709aaff4d514ea33c7ea643e76c2fb5cda5828a58855",
+    "ProtectedTokens": []
+  },
+  "import.draft.original": {
+    "Source": "已保留原 XML，本次编辑未能合并。",
+    "Contexts": [
+      "Core/GeneratorService.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "c3e67c99e80a98871737d247faf30f10447a86ac513518a70a91f915074c4d32",
+    "ProtectedTokens": []
+  },
+  "import.draft.retained": {
+    "Source": "以下设置存在冲突，草稿保留其原命令。",
+    "Contexts": [
+      "Core/GeneratorService.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "b935a6b266be7de107914ae4c50457a2185c0ebbb5a2b196097dd69fc3c63ba5",
+    "ProtectedTokens": []
+  },
+  "import.draft.unapplied": {
+    "Source": "界面中有未能应用的输入，该输入未写入草稿。",
+    "Contexts": [
+      "Core/GeneratorService.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "d1e91fa207f1d62de01100d1a833a0d5193d66bb16afa56279d66a6b1bcd4514",
+    "ProtectedTokens": []
+  },
+  "import.draft.savedReview": {
+    "Source": "已导出 XML 草稿，请查看文件开头的说明。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "bacd5ffc65e25b82c34d8d38d2eaa18f094bba8397441984ba39ada7a9732e03",
+    "ProtectedTokens": []
+  },
+  "import.draft.saved": {
+    "Source": "已导出 XML 草稿。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "8c7b9802ba38fc642667c9361273e6d491073a3938145d9ba7a228f86ddfa79e",
+    "ProtectedTokens": []
   }
 }

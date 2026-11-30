@@ -4191,5 +4191,19 @@
   "v158.packageReview.hashMismatch": "SHA-256 不一致 · {0}",
   "v158.packageReview.ambiguous": "存在大小写冲突的文件名 · {0}",
   "v158.packageReview.unlisted": "未列入清单 · {0}",
-  "v158.packageReview.more": "另外还有 {0} 个未列入清单的更新包。"
+  "v158.packageReview.more": "另外还有 {0} 个未列入清单的更新包。",
+  "import.review.original": "原 XML 保留内容",
+  "message.import.credentials.masked": "账户 {0} 的密码仍是脱敏占位符，请输入实际密码或明确允许空密码。",
+  "message.import.registry.replace": "导出时会按当前选择更新 {0} 第 {1} 行附近的对应命令。",
+  "message.import.registry.conflict": "无法安全单独修改 {0} 第 {1} 行附近的命令。撤销本项修改后会保留原命令，可以继续导出其他修改。",
+  "import.registry.undo": "撤销本项修改",
+  "import.draft.export": "导出 XML 草稿",
+  "import.draft.exportOriginal": "导出原文草稿（未合并本次编辑）",
+  "import.draft.help": "草稿用于手工编辑，会保留可合并的修改及无法拆分的原命令。若当前配置无法生成合并结果，可以导出原文副本。草稿可能含有凭据。",
+  "import.draft.header": "这是可手工编辑的 XML 草稿。用于安装前，请完成检查。",
+  "import.draft.original": "已保留原 XML，本次编辑未能合并。",
+  "import.draft.retained": "以下设置存在冲突，草稿保留其原命令。",
+  "import.draft.unapplied": "界面中有未能应用的输入，该输入未写入草稿。",
+  "import.draft.savedReview": "已导出 XML 草稿，请查看文件开头的说明。",
+  "import.draft.saved": "已导出 XML 草稿。"
 }

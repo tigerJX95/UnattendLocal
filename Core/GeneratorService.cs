@@ -22,6 +22,7 @@ public class GeneratorService {
  };
  public byte[] GenerateStandalone(InstallPlan p)=>GenerateDocument(p,false);
  public byte[] Generate(InstallPlan p)=>GenerateDocument(p,true);
+ public XmlPlanImport.Review ReviewImportedXml(InstallPlan plan)=>XmlPlanImport.ReviewCurrent(plan,generator);
  // Import baselines must retain editable source values, including a /0 awaiting correction.
  // This internal path never writes a user export; public generation always checks deployment.
  internal byte[] GenerateImportBaseline(InstallPlan p)=>GenerateDocument(p,false,false);
@@ -32,7 +33,9 @@ public class GeneratorService {
  internal byte[] GenerateV134PeBaseline(InstallPlan p)=>GenerateDocument(p,true,false,false,false,false,true);
  internal byte[] GenerateV156PeBaseline(InstallPlan p)=>GenerateDocument(p,false,false,legacyMedia:true);
  internal byte[] GenerateV157PeBaseline(InstallPlan p)=>GenerateDocument(p,false,false,legacyAnswerCopy:true);
- private byte[] GenerateDocument(InstallPlan p,bool includeImport,bool checkDeployment=true,bool legacyTargetChain=false,bool unguardedSelector=false,bool legacyPePaging=false,bool previousFirmwareGuard=false,bool legacyMedia=false,bool legacyAnswerCopy=false) {
+ private byte[] GenerateDocument(InstallPlan p,bool includeImport,bool checkDeployment=true,bool legacyTargetChain=false,bool unguardedSelector=false,bool legacyPePaging=false,bool previousFirmwareGuard=false,bool legacyMedia=false,bool legacyAnswerCopy=false) =>
+  UnattendGenerator.Serialize(BuildDocument(p,includeImport,checkDeployment,legacyTargetChain,unguardedSelector,legacyPePaging,previousFirmwareGuard,legacyMedia,legacyAnswerCopy));
+ private XmlDocument BuildDocument(InstallPlan p,bool includeImport,bool checkDeployment=true,bool legacyTargetChain=false,bool unguardedSelector=false,bool legacyPePaging=false,bool previousFirmwareGuard=false,bool legacyMedia=false,bool legacyAnswerCopy=false,bool editableDraft=false) {
   legacyMedia=legacyMedia||legacyTargetChain||unguardedSelector||legacyPePaging||previousFirmwareGuard;
   GeneratedPeSettings.Validate(p);
   NativePreferences.Validate(p);
@@ -50,7 +53,7 @@ public class GeneratorService {
   PeLogSettings.Validate(p);
   InstallationSettings.Validate(p);
   ShellSettings.Validate(p);
-  if(!p.InteractiveLanguage&&new[]{p.ImageLanguage,p.Locale,p.Keyboard,p.GeoId}.Any(string.IsNullOrWhiteSpace))throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.dd5498e8054d"));
+  LanguagePreferences.ValidateRequired(p);
   if(p.TimeZoneMode==global::UnattendLocal.Localization.UiText.Source("text.980f34c4425d")&&string.IsNullOrWhiteSpace(p.TimeZone))throw new ConfigurationValidationException(nameof(InstallPlan.TimeZone), global::UnattendLocal.Localization.UiText.Source("text.826962f4d5ab"));
   if(p.Architecture is not ("amd64" or "arm64" or "x86"))throw new ConfigurationValidationException(nameof(InstallPlan.Architecture), global::UnattendLocal.Localization.UiText.Source("text.ec7600c951f5"));
   IAccountSettings accounts=p.AccountMode switch {
@@ -132,21 +135,77 @@ public class GeneratorService {
   AdditionalXmlSettings.Apply(doc,p);
   if(includeImport&&p.ImportedXml!=null){
    FirstLogonSettings.ValidateGenerated(p,doc);doc=AppRemovalSettings.MergeImported(p,doc);WorkgroupSettings.FinishImported(doc,p);NativePreferences.FinishImported(doc,p);
-   var finalNamespaces=new XmlNamespaceManager(doc.NameTable);finalNamespaces.AddNamespace("u",XmlMerge.Namespace);
-   var credentialErrors=ImportedCredentialReview.FindErrors(doc,finalNamespaces);
-   if(credentialErrors.Length>0)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Join("\n",credentialErrors,false));
-   RedactedAnswerFile.FinishDeployment(doc);
+   if(!editableDraft){
+    var finalNamespaces=new XmlNamespaceManager(doc.NameTable);finalNamespaces.AddNamespace("u",XmlMerge.Namespace);
+    var credentialErrors=ImportedCredentialReview.FindErrors(doc,finalNamespaces);
+    if(credentialErrors.Length>0)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Join("\n",credentialErrors,false));
+    RedactedAnswerFile.FinishDeployment(doc);
+   }
   }
   if(checkDeployment){
    if(p.UseGeneratedPe)GeneratedPeSettings.ValidateCommandCount(p,doc);
    UnattendedCommandOrder.Validate(doc,p);
   }
-  using var schema=typeof(UnattendGenerator).Assembly.GetManifestResourceStream("Schneegans.Unattend.resource.autounattend.xsd")!;
-  doc.Schemas.Add("urn:schemas-microsoft-com:unattend",XmlReader.Create(schema));
-  doc.Validate((_,e)=>throw new ArgumentException(global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.f0a035a733c2"), global::UnattendLocal.Localization.UiText.DescribeError(e.Exception) },new bool[]{false,false}), e.Exception));
-  if(checkDeployment)StaticIPv4Settings.ValidateDeployment(doc);
-  if(includeImport)XmlPlanImport.AddSnapshot(doc,p);
-  return UnattendGenerator.Serialize(doc);
+  if(!editableDraft){
+   using var schema=typeof(UnattendGenerator).Assembly.GetManifestResourceStream("Schneegans.Unattend.resource.autounattend.xsd")!;
+   doc.Schemas.Add("urn:schemas-microsoft-com:unattend",XmlReader.Create(schema));
+   doc.Validate((_,e)=>throw new ArgumentException(global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.f0a035a733c2"), global::UnattendLocal.Localization.UiText.DescribeError(e.Exception) },new bool[]{false,false}), e.Exception));
+   if(checkDeployment)StaticIPv4Settings.ValidateDeployment(doc);
+   if(includeImport)XmlPlanImport.AddSnapshot(doc,p);
+  }
+  return doc;
+ }
+
+ public record EditableXmlDraft(byte[] Bytes, bool OriginalOnly, string[] RetainedSettings);
+
+ public EditableXmlDraft GenerateImportedDraft(InstallPlan plan,bool hasUnappliedInput=false)
+ {
+  if(plan.ImportedXml is not {OriginalOmitted:false, SourceXml.Length:>0} imported)
+   throw new ArgumentException(Localization.UiText.Source("text.76fd34fad718"));
+  var original=XmlMerge.Read(imported.SourceXml);
+  var copy=System.Text.Json.JsonSerializer.Deserialize<InstallPlan>(System.Text.Json.JsonSerializer.Serialize(plan))!;
+  var retained=new List<string>();
+  try{
+   foreach(var field in ImportedRegistryEdits.GetConflictingFields(copy)){
+    if(XmlPlanImport.TryUndoRegistryEdit(copy,field))retained.Add(ImportedRegistryEdits.Label(field));
+   }
+   // Empty credentials and installation consent stay unresolved in the live plan.
+   foreach(var user in copy.Users.Where(user=>string.IsNullOrEmpty(user.Password)))user.AllowEmptyPassword=true;
+   if(string.IsNullOrEmpty(copy.BuiltinAdministratorPassword))copy.AllowEmptyBuiltinAdministratorPassword=true;
+   copy.ConfirmImportedXmlRisk=copy.ConfirmWipeDisk=copy.ConfirmFormatPartition=copy.ConfirmDiskScript=true;
+   while(true){
+    try{
+     var doc=BuildDocument(copy,includeImport:true,checkDeployment:false,editableDraft:true);
+     XmlPlanImport.RemoveSnapshot(doc);
+     return FinishDraft(doc,false,retained.ToArray(),hasUnappliedInput);
+    }
+    catch(ConfigurationValidationException error){
+     if(!XmlPlanImport.TryUndoRegistryEdit(copy,error.Field))throw;
+     retained.Add(ImportedRegistryEdits.Label(error.Field));
+    }
+   }
+  }
+  catch(Exception error)when(error is ArgumentException or ConfigurationException or XmlException or RegexMatchTimeoutException){
+   return FinishDraft(original,true,[],hasUnappliedInput);
+  }
+ }
+
+ private static EditableXmlDraft FinishDraft(XmlDocument doc,bool originalOnly,string[] retained,bool hasUnappliedInput)
+ {
+  const string marker="UnattendLocal editable draft";
+  string Text(string key)=>Localization.UiText.Get(key);
+  var notes=new List<string> {marker, Text("import.draft.header")};
+  if(originalOnly)notes.Add(Text("import.draft.original"));
+  else if(retained.Length>0)notes.Add(Text("import.draft.retained")+" "+string.Join(", ",retained.Select(Localization.UiText.Translate)));
+  if(hasUnappliedInput&&!originalOnly)notes.Add(Text("import.draft.unapplied"));
+  foreach(var comment in doc.DocumentElement!.ChildNodes.OfType<XmlComment>()
+      .Where(comment=>comment.Value?.StartsWith(marker,StringComparison.Ordinal)==true).ToArray())
+   doc.DocumentElement.RemoveChild(comment);
+  doc.DocumentElement.PrependChild(doc.CreateComment(string.Join("\n",notes).Replace("--","—",StringComparison.Ordinal)+"\n"));
+  using var stream=new MemoryStream();
+  using(var writer=XmlWriter.Create(stream,new XmlWriterSettings{Encoding=new UTF8Encoding(false),Indent=true,NewLineHandling=NewLineHandling.Entitize}))
+   doc.Save(writer);
+  return new(stream.ToArray(),originalOnly,retained);
  }
  public static string Preview(byte[] bytes,InstallPlan? plan=null,bool english=false) {
   string Label(string key)=>english?global::UnattendLocal.Localization.UiText.EnglishText(global::UnattendLocal.Localization.UiText.Source(key)):global::UnattendLocal.Localization.UiText.Source(key);
@@ -190,9 +249,8 @@ public class GeneratorService {
    var u=p.Users[i];
    if(string.IsNullOrWhiteSpace(u.Name))throw new ConfigurationValidationException("Users.Name", global::UnattendLocal.Localization.UiText.Source("text.7721c8d84613"), userIndex:i);
    if(u.Name.Any(char.IsControl))throw new ConfigurationValidationException("Users.Name", global::UnattendLocal.Localization.UiText.Source("text.a5f5cfc58972"), userIndex:i);
-   if(u.NeedsPassword&&!(u.AllowEmptyPassword&&string.IsNullOrEmpty(u.Password)))throw new ConfigurationValidationException("Users.Password", global::UnattendLocal.Localization.UiText.Format("message.281ae7fd2c2b", new string[] { global::UnattendLocal.Localization.UiText.Arg((u.Name), 0, null) }), userIndex:i);
-   if(string.IsNullOrEmpty(u.Password)&&!u.AllowEmptyPassword)throw new ConfigurationValidationException("Users.Password", global::UnattendLocal.Localization.UiText.Format("message.d0e561967ca1", new string[] { global::UnattendLocal.Localization.UiText.Arg((u.Name), 0, null) }), userIndex:i);
-   if(u.AllowEmptyPassword&&!string.IsNullOrEmpty(u.Password))throw new ConfigurationValidationException("Users.Password", global::UnattendLocal.Localization.UiText.Format("message.38acde427f2b", new string[] { global::UnattendLocal.Localization.UiText.Arg((u.Name), 0, null) }), userIndex:i);
+   if(ImportedCredentialReview.LocalPasswordIssue(u) is {} issue)
+    throw new ConfigurationValidationException("Users.Password", issue, userIndex:i);
   }
   var accounts = ImmutableList.CreateBuilder<Account>();
   for (int i = 0; i < p.Users.Count; i++)

@@ -6,13 +6,68 @@ namespace UnattendLocal.Core;
 
 public static class LanguagePreferences
 {
+    private const string SimplifiedChineseTag = "zh-CN";
+    private const string SimplifiedChineseLocale = "zh-Hans-CN";
+    private const string MicrosoftPinyin = "0804:{81d4e9c9-1d3b-41bc-9e6c-4b40bf79e35e}{fa550b04-5ad7-411f-a5ac-ca038ec515d7}";
+    private static readonly Dictionary<string, string> InputProfiles = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [SimplifiedChineseTag] = MicrosoftPinyin,
+        ["en-US"] = "0409:00000409",
+        ["en-GB"] = "0809:00000809"
+    };
     public static readonly string Description = global::UnattendLocal.Localization.UiText.Source("text.6cbe94253268");
+    private static bool IsSimplifiedChineseTag(string value) =>
+        value.Equals(SimplifiedChineseTag, StringComparison.OrdinalIgnoreCase);
+
+    internal static UserLocale? ImportedLocale(UnattendGenerator generator, string value) =>
+        generator.UserLocales.GetValueOrDefault(
+            IsSimplifiedChineseTag(value) ? SimplifiedChineseLocale : value);
+
+    internal static string? ResolveInputProfile(string value) => InputProfiles.GetValueOrDefault(value);
+
+    internal static string ImportedKeyboard(UnattendGenerator generator, string value)
+    {
+        value = ResolveInputProfile(value) ?? value;
+        if (generator.KeyboardIdentifiers.ContainsKey(value)) return value;
+        int separator = value.IndexOf(':');
+        return separator < 0 ? value : value[(separator + 1)..];
+    }
+
+    internal static bool MatchesImportedBaseline(XmlElement source, string actual, string baseline)
+    {
+        if (source.NamespaceURI != XmlMerge.Namespace || source.ParentNode is not XmlElement component ||
+            component.NamespaceURI != XmlMerge.Namespace || component.LocalName != "component" ||
+            component.GetAttribute("name") != "Microsoft-Windows-International-Core" ||
+            component.ParentNode is not XmlElement settings || settings.NamespaceURI != XmlMerge.Namespace ||
+            settings.LocalName != "settings" || settings.GetAttribute("pass") != "oobeSystem")
+            return false;
+        if (source.LocalName is "UserLocale" or "SystemLocale")
+            return IsSimplifiedChineseTag(actual) && baseline == SimplifiedChineseLocale;
+        if (source.LocalName != "InputLocale") return false;
+
+        string[] tokens = actual.Split(';', 2);
+        if (ResolveInputProfile(tokens[0]) is not {} profile) return false;
+        tokens[0] = profile;
+        return string.Join(';', tokens) == baseline;
+    }
+
+    internal static string PairError(string label) => Localization.UiText.Concat(
+        [Localization.UiText.Source("text.c3448bc65e54"), label, Localization.UiText.Source("text.d10bc8df9c4c")],
+        [false, false, false]);
+
+    internal static void ValidateRequired(InstallPlan plan)
+    {
+        if (!plan.InteractiveLanguage && new[] { plan.ImageLanguage, plan.Locale, plan.Keyboard, plan.GeoId }.Any(string.IsNullOrWhiteSpace))
+            throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.dd5498e8054d"));
+    }
+
     public static ILanguageSettings Build(UnattendGenerator g, InstallPlan p)
     {
         if (p.InteractiveLanguage) return new InteractiveLanguageSettings();
         LocaleAndKeyboard Pair(string locale, string keyboard, string label)
         {
-            if (!g.UserLocales.ContainsKey(locale ?? "") || !g.KeyboardIdentifiers.ContainsKey(keyboard ?? "")) throw new ArgumentException(global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.c3448bc65e54"), label, global::UnattendLocal.Localization.UiText.Source("text.d10bc8df9c4c") },new bool[]{false,false,false}));
+            if (!g.UserLocales.ContainsKey(locale ?? "") || !g.KeyboardIdentifiers.ContainsKey(keyboard ?? ""))
+                throw new ArgumentException(PairError(label));
             return new(g.Lookup<UserLocale>(locale!), g.Lookup<KeyboardIdentifier>(keyboard!));
         }
         return new UnattendedLanguageSettings(g.Lookup<ImageLanguage>(p.ImageLanguage), Pair(p.Locale, p.Keyboard, global::UnattendLocal.Localization.UiText.Source("text.ed8e490189b7")),

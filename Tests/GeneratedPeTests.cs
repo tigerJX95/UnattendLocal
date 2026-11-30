@@ -147,6 +147,28 @@ static class GeneratedPeTests
             }
             var missingTarget = Plan(); missingTarget.TargetDiskId = null;
             Check(InstallationReview.ForPlan(missingTarget).MayNeedSelection, "missing fixed PE target remains a caution");
+            string diskNumber = UiText.Source("text.897aea379b8f");
+            string invalidImageIndex = UiText.Source("text.02ec7f74b065");
+            Check(Recommendations.MissingInputs(missingTarget).Contains(diskNumber), "review reports missing fixed disk");
+            foreach (string mode in new[] { "match", "interactive", "script" })
+            {
+                var dynamicTarget = Plan();
+                dynamicTarget.PeTargetMode = mode;
+                dynamicTarget.TargetDiskId = null;
+                Check(!Recommendations.MissingInputs(dynamicTarget).Contains(diskNumber), "review does not require a fixed disk for " + mode);
+            }
+            foreach (bool usePe in new[] { false, true })
+            {
+                var missingIndex = Plan();
+                missingIndex.UseGeneratedPe = usePe;
+                missingIndex.ImageIndex = 0;
+                Check(Recommendations.MissingInputs(missingIndex).Contains(invalidImageIndex), "review reports an invalid active image index for " + usePe);
+                missingIndex.ImageIndex = 2;
+                Check(!Recommendations.MissingInputs(missingIndex).Contains(invalidImageIndex), "review clears the image-index issue for " + usePe);
+                missingIndex.ImageIndex = 0;
+                missingIndex.ImageSelection = UiText.Source("text.cc65b6582544");
+                Check(!Recommendations.MissingInputs(missingIndex).Contains(invalidImageIndex), "review ignores an inactive index for " + usePe);
+            }
             var unknownMode = Plan(); unknownMode.PeTargetMode = "unknown";
             Check(InstallationReview.ForPlan(unknownMode).MayNeedSelection, "unknown PE selector remains a caution");
             var invalidDiskMode = Plan(); invalidDiskMode.DiskMode = InstallationSettings.Manual;

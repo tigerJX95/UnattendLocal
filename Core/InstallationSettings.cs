@@ -5,6 +5,10 @@ public static class InstallationSettings {
  public const string Manual="手动选择磁盘与分区", Existing="使用已有分区", Wipe="清空指定磁盘后自动分区";
  private const string Ns="urn:schemas-microsoft-com:unattend",Wcm="http://schemas.microsoft.com/WMIConfig/2002/State";
  public static bool Destructive(InstallPlan p)=>p.DiskMode==DiskScriptSettings.Mode||p.DiskMode==Wipe||(p.DiskMode==Existing&&p.FormatExistingPartition);
+ internal static bool MissingImageIndex(InstallPlan p)=>
+  p.ImageSelection==Localization.UiText.Source("text.9cbbdbe44e5d")&&(p.ImageIndex is null or <1);
+ internal static bool MissingDiskNumber(InstallPlan p)=>
+  p.DiskMode!=Manual&&(!p.UseGeneratedPe||p.PeTargetMode=="fixed")&&(p.TargetDiskId is null or <0);
  internal static bool ValidRecoverySize(int size)=>size is >=1024 and <=65536;
  public static string ImageSummary(InstallPlan p)=>p.ImageSelection switch{"按镜像名称"=>global::UnattendLocal.Localization.UiText.Format("message.fe34f7d7e8a1", new string[] { global::UnattendLocal.Localization.UiText.Arg((p.ImageName), 0, null) }),"按镜像索引"=>global::UnattendLocal.Localization.UiText.Format("message.7d589eb1b750", new string[] { global::UnattendLocal.Localization.UiText.Arg((p.ImageIndex), 0, null) }),_=>global::UnattendLocal.Localization.UiText.Source("text.30e0abc2d5fa")};
  public static string DiskSummary(InstallPlan p)=>p.UseGeneratedPe?GeneratedPeSettings.Summary(p):p.ImportedXml?.AutoPartitionReadOnly==true?global::UnattendLocal.Localization.UiText.Source("text.f9a7957eefb2"):p.DiskMode switch{
@@ -15,11 +19,11 @@ public static class InstallationSettings {
  public static void Validate(InstallPlan p){
   if(p.ImageSelection is not ("由安装程序决定" or "按镜像名称" or "按镜像索引"))throw new ConfigurationValidationException(nameof(p.ImageSelection),global::UnattendLocal.Localization.UiText.Source("text.952b481ef960"));
   if(p.ImageSelection==global::UnattendLocal.Localization.UiText.Source("text.5965e61aee4c")&&!ImageSelectionXml.IsEditableName(p.ImageName))throw new ConfigurationValidationException(nameof(p.ImageName),global::UnattendLocal.Localization.UiText.Source("text.b5fc6be12e60"));
-  if(p.ImageSelection==global::UnattendLocal.Localization.UiText.Source("text.9cbbdbe44e5d")&&(p.ImageIndex is null or <1))throw new ConfigurationValidationException(nameof(p.ImageIndex),global::UnattendLocal.Localization.UiText.Source("text.02ec7f74b065"));
+  if(MissingImageIndex(p))throw new ConfigurationValidationException(nameof(p.ImageIndex),global::UnattendLocal.Localization.UiText.Source("text.02ec7f74b065"));
   if(p.DiskMode is not (Manual or Existing or Wipe or DiskScriptSettings.Mode))throw new ConfigurationValidationException(nameof(p.DiskMode),global::UnattendLocal.Localization.UiText.Source("text.a99d66c2bc1b"));
   AutoPartitionSettings.Validate(p);
   if(p.DiskMode==Manual)return;
-  if((!p.UseGeneratedPe||p.PeTargetMode=="fixed")&&p.TargetDiskId is null or <0)throw new ConfigurationValidationException(nameof(p.TargetDiskId),global::UnattendLocal.Localization.UiText.Source("text.100b513995e2"));
+  if(MissingDiskNumber(p))throw new ConfigurationValidationException(nameof(p.TargetDiskId),global::UnattendLocal.Localization.UiText.Source("text.100b513995e2"));
   if(p.DiskMode==DiskScriptSettings.Mode){_=ConfigurationValidationException.Read(nameof(p.DiskPartScript),()=>DiskScriptSettings.Commands(p.DiskPartScript));if(p.TargetPartitionId is null or <1)throw new ConfigurationValidationException(nameof(p.TargetPartitionId),global::UnattendLocal.Localization.UiText.Source("text.91a517af2517"));if(!p.ConfirmDiskScript)throw new ConfigurationValidationException(nameof(p.ConfirmDiskScript),global::UnattendLocal.Localization.UiText.Source("text.0aff66257286"));}
   else if(p.DiskMode==Existing){if(p.TargetPartitionId is null or <1)throw new ConfigurationValidationException(nameof(p.TargetPartitionId),global::UnattendLocal.Localization.UiText.Source("text.1a0a3842b624"));if(p.FormatExistingPartition&&!p.ConfirmFormatPartition)throw new ConfigurationValidationException(nameof(p.ConfirmFormatPartition),global::UnattendLocal.Localization.UiText.Source("text.b7d2a16f1004"));}
   else{if((!p.UseGeneratedPe||p.PeCreateRecoveryPartition)&&!ValidRecoverySize(p.RecoverySizeMB))throw new ConfigurationValidationException(nameof(p.RecoverySizeMB),global::UnattendLocal.Localization.UiText.Source("text.917fb84d9bab"));if(p.Architecture=="arm64"&&p.DiskLayout=="BIOS / MBR")throw new ConfigurationValidationException(nameof(p.DiskLayout),global::UnattendLocal.Localization.UiText.Source("text.a30b550e7619"));if(p.DiskLayout is not ("UEFI / GPT" or "BIOS / MBR")&&!(p.UseGeneratedPe&&p.DiskLayout==PeDiskSafety.AutomaticLayout))throw new ConfigurationValidationException(nameof(p.DiskLayout),global::UnattendLocal.Localization.UiText.Source("text.c701cb471f61"));if(!p.ConfirmWipeDisk)throw new ConfigurationValidationException(nameof(p.ConfirmWipeDisk),global::UnattendLocal.Localization.UiText.Source("text.7fc02b9199fe"));}

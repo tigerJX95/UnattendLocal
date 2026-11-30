@@ -13,6 +13,28 @@ internal static class ImportedCredentialReview
         "text.abf82a99491a", "text.838cc513a5e2", "text.c67ed423c4cf"];
 
     private static string? Text(XmlNode node, string path, XmlNamespaceManager ns) => node.SelectSingleNode(path, ns)?.InnerText;
+
+    internal static string? LocalPasswordIssue(UserEntry user)
+    {
+        bool empty = string.IsNullOrEmpty(user.Password);
+        string? key = user.NeedsPassword && !(empty && user.AllowEmptyPassword) ? "message.281ae7fd2c2b"
+            : empty && !user.AllowEmptyPassword ? "message.d0e561967ca1"
+            : !empty && user.AllowEmptyPassword ? "message.38acde427f2b"
+            : IsRedacted(user.Password) ? "message.import.credentials.masked" : null;
+        return key == null ? null : UiText.Format(key, [UiText.Arg(user.Name, 0, null)]);
+    }
+
+    internal static string? BuiltinPasswordIssue(InstallPlan plan)
+    {
+        if (!FirstLogonSettings.IsBuiltin(plan)) return null;
+        bool empty = string.IsNullOrEmpty(plan.BuiltinAdministratorPassword);
+        if (plan.NeedsBuiltinAdministratorPassword && !(empty && plan.AllowEmptyBuiltinAdministratorPassword))
+            return UiText.Source("text.04bab1e44cc8");
+        if (empty && !plan.AllowEmptyBuiltinAdministratorPassword) return UiText.Source("text.0ff711822b89");
+        if (!empty && plan.AllowEmptyBuiltinAdministratorPassword) return UiText.Source("text.7ae435730e23");
+        return IsRedacted(plan.BuiltinAdministratorPassword) ? UiText.Source("import.credentials.administrator") : null;
+    }
+
     internal static bool IsRedacted(string text)
     {
         string value = text.Trim();

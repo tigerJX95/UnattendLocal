@@ -4191,5 +4191,19 @@
   "v158.packageReview.hashMismatch": "SHA-256 mismatch · {0}",
   "v158.packageReview.ambiguous": "Conflicting filename case · {0}",
   "v158.packageReview.unlisted": "Unlisted update · {0}",
-  "v158.packageReview.more": "{0} more unlisted update packages."
+  "v158.packageReview.more": "{0} more unlisted update packages.",
+  "import.review.original": "Preserved XML content",
+  "message.import.credentials.masked": "The password for account {0} is still a redaction placeholder. Enter the actual password or explicitly allow an empty one.",
+  "message.import.registry.replace": "Export will update the matching commands around line {1} of {0} according to your selection.",
+  "message.import.registry.conflict": "The command near line {1} of {0} cannot be changed safely. Undo this edit to keep the original command and continue exporting your other changes.",
+  "import.registry.undo": "Undo this edit",
+  "import.draft.export": "Export XML draft",
+  "import.draft.exportOriginal": "Export source draft (current edits were not merged)",
+  "import.draft.help": "Use the draft for manual editing. It keeps mergeable edits and preserves original commands that cannot be isolated. If the current configuration cannot be merged, you can export a copy of the source. The draft may contain credentials.",
+  "import.draft.header": "This XML draft is for manual editing. Review it before using it for installation.",
+  "import.draft.original": "The original XML was preserved. The current edits could not be merged.",
+  "import.draft.retained": "The draft keeps the original commands for the following conflicting settings.",
+  "import.draft.unapplied": "Some input could not be applied in the editor and is absent from the draft.",
+  "import.draft.savedReview": "The XML draft was exported. See the notes at the top of the file.",
+  "import.draft.saved": "The XML draft was exported."
 }

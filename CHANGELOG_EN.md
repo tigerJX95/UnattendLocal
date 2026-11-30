@@ -2,6 +2,16 @@
 
 [Back to the README](README_EN.md) · [简体中文](CHANGELOG.md)
 
+## V1.58.1 Fixes XML import and pre-export review
+
+- Recognize `zh-CN` as a first-group regional format and `zh-CN`, `en-US`, and `en-GB` as input-profile shorthand. Preserve their original spelling on export when left unchanged.
+- Refresh imported XML review as settings change and clear issues individually as they are resolved. Preview and export validate the current plan and the merged XML.
+- Edit verifiable BitLocker automatic encryption, Edge first-run and background behavior, UAC, and WPBT commands after importing an XML. Export updates the matching commands and preserves other settings in the same block. If a command cannot be isolated, the option shows its script and line number. Undoing the edit keeps the original command and allows the other edits to be exported.
+- Export imported XML as a draft for manual editing even when settings are invalid. The draft includes mergeable edits and identifies original commands kept because of conflicts. If generation cannot produce a merge, export a copy of the source.
+- Flag invalid image indexes before generation. For PE disk selection by matching criteria, at runtime, or by script, the review follows the selected mode.
+
+[XML import](docs/XmlImport.md) · [PE script installation](docs/GeneratedPe.md)
+
 ## V1.58 Updates sidebar navigation, offline update review, and PE deployment · 2026-11-29
 
 - Sidebar categories use consistently sized vector icons. The folded sidebar retains clickable icons and the selected-page highlight, with category names shown on hover.

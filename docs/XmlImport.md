@@ -10,6 +10,24 @@
 - Generate a Windows answer XML from Check and export. Reopen the exported XML to continue editing its installation settings.
 - To keep an unfinished configuration, disabled scripts, or additional XML drafts, open the two-document icon on the Configuration plans page and choose Save plan (JSON). If the imported source XML was omitted from the saved plan, keep the original file so you can import it again.
 
+## 复核导入的 XML / Review imported XML
+
+「配置方案」页的「已导入的 XML」会随编辑更新待处理事项。补填账户密码、明确允许空密码或纠正语言选择后，对应提示会消失。撤销修正后，提示会重新出现。「原 XML 保留内容」可展开查看未完整映射到界面的命令和设置。预览和导出时会重新检查当前配置，并验证合并后的 XML。
+
+Windows 应答文件第一组区域格式为 `zh-CN` 时，界面显示简体中文（中国）。第一组输入配置使用 `zh-CN`、`en-US` 或 `en-GB` 简写时，分别显示微软拼音、美式键盘或英式键盘。未修改的原值仍随导出保留。
+
+对于 BitLocker 自动加密、Edge 首次运行与后台运行、UAC 和 WPBT，程序会识别可单独确认的注册表命令。更改开关后，导出时只更新对应命令，同一脚本块中的其他设置会保留。如果命令有条件限制、重复出现、执行位置有歧义或无法安全拆分，选项旁会显示冲突脚本与行号。点击「撤销本项修改」可保留对应原命令，再导出其他改动。
+
+在「检查与导出」中选择「导出 XML 草稿」，可把导入的应答文件带到外部编辑器继续修改。草稿会写入可合并的修改，保留冲突设置的原命令，并在文件开头注明。如果当前配置无法生成合并结果，保存窗口会说明本次编辑未合并，并提供原文副本。草稿可能含有凭据。安装用 XML 和 ISO 仍执行完整校验。
+
+The Imported XML section on Configuration plans updates its current issues as you edit. An issue clears once you enter a password, explicitly allow an empty one, or correct the language selection. Undoing the correction brings the issue back. Expand Preserved XML content to inspect commands and settings that the interface could not fully map. Preview and export recheck the current plan and validate the merged XML.
+
+The app displays Simplified Chinese (China) for the first-group `zh-CN` regional format. First-group input profiles written as `zh-CN`, `en-US`, or `en-GB` appear as Microsoft Pinyin, the US keyboard, or the UK keyboard, respectively. Export retains the original values when you leave them untouched.
+
+The app recognizes isolated registry writes for BitLocker automatic encryption, Edge first-run and background behavior, UAC, and WPBT. If you change an option, export updates its commands and preserves other settings in the same script block. For conditional, duplicate, ambiguous, or inseparable commands, the option shows the script and line number. Choose Undo this edit to keep the original commands for the setting and export your other edits.
+
+Choose Export XML draft on Check and export to continue editing an imported answer file externally. The draft includes mergeable edits, preserves original commands for conflicting settings, and lists them at the top of the file. If generation cannot produce a merge, the save dialog identifies the draft as a source copy without the current edits. The draft may contain credentials. Installation XML and ISO exports still perform full validation.
+
 ## 对比已保存的配置 / Compare a saved configuration
 
 在「配置方案」页点击双文档图标，选择「对比已保存的配置」。悬停时可查看「方案工具」说明。对比时继续保留当前配置，结果仅显示差异位置。
