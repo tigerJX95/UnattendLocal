@@ -2,11 +2,17 @@
 
 [Back to the README](README_EN.md) · [简体中文](CHANGELOG.md)
 
+## V1.58.2 fixes XML import and password merging
+
+- Fix XML export retaining the old plaintext account password when only leading or trailing spaces were changed. The matching automatic logon password is updated as well.
+- Preserve legacy account lockout, keyboard lock, and Sticky Keys commands with out-of-range numeric values. Other recognized settings remain editable and exportable.
+- Widen Help and About and fit the initial height to the About content. When space is limited, the page scrolls and keeps partially visible text out of the opening view.
+
 ## V1.58.1 Fixes XML import and pre-export review
 
 - Recognize `zh-CN` as a first-group regional format and `zh-CN`, `en-US`, and `en-GB` as input-profile shorthand. Preserve their original spelling on export when left unchanged.
 - Refresh imported XML review as settings change and clear issues individually as they are resolved. Preview and export validate the current plan and the merged XML.
-- Edit verifiable BitLocker automatic encryption, Edge first-run and background behavior, UAC, and WPBT commands after importing an XML. Export updates the matching commands and preserves other settings in the same block. If a command cannot be isolated, the option shows its script and line number. Undoing the edit keeps the original command and allows the other edits to be exported.
+- Improve editing and merging after importing XML. Export applies edits that can be merged safely and preserves untouched content in the source. For supported legacy script commands, the option shows the script and line number when an edit cannot be isolated. Undo that edit to keep the original command and export the other changes.
 - Export imported XML as a draft for manual editing even when settings are invalid. The draft includes mergeable edits and identifies original commands kept because of conflicts. If generation cannot produce a merge, export a copy of the source.
 - Flag invalid image indexes before generation. For PE disk selection by matching criteria, at runtime, or by script, the review follows the selected mode.
 

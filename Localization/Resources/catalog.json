@@ -23479,12 +23479,12 @@
     "ProtectedTokens": []
   },
   "text.bf9d3bf450fd": {
-    "Source": "在本地离线编辑、保存和生成 Windows 10 / 11 的 autounattend.xml，方便复用安装方案。\n\n本工具用于准备配置，不在当前电脑执行生成的安装脚本。",
+    "Source": "在本地离线编辑、保存和生成 Windows 10 / 11 的 autounattend.xml，方便复用安\u2060装\u2060方\u2060案。\n\n本工具用于准备配置，不在当前电脑执行生成的安装脚本。",
     "Contexts": [
       "Desktop/AboutWindow.xaml:Text"
     ],
     "RawArgs": [],
-    "SourceHash": "acd61d0db0871e1241425617c6a74bb96d6f77559399fd36bcd2abe2df7238f6",
+    "SourceHash": "eddc8aa11780d6d36d6435bd0d83244c38ad1acabed90473439859025e5c22df",
     "ProtectedTokens": []
   },
   "text.ef4b1999984a": {

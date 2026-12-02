@@ -52,6 +52,42 @@ static class SecurityAuditFixTests
         Check(!GeneratorService.Preview(exported).Contains("FAKE_NATIVE_SECRET_1121"), "native deployment credential redacted from preview");
         Check(GeneratorService.Preview(exported).Contains("自定义脚本"), "preview states custom script redaction boundary");
 
+        var numericPlan = Seed();
+        numericPlan.AccountLockoutMode = AccountLockoutPolicy.Custom;
+        numericPlan.LockoutThreshold = 5;
+        numericPlan.LockoutDurationMinutes = 12;
+        numericPlan.LockoutResetMinutes = 8;
+        numericPlan.LockKeyMode = KeyboardLockSettings.Custom;
+        numericPlan.InitialCapsLockOn = numericPlan.InitialScrollLockOn = false;
+        numericPlan.InitialNumLockOn = true;
+        numericPlan.StickyKeysMode = StickyKeySettings.Disabled;
+        string numericSource = Output(numericPlan);
+        var supported = XmlPlanImport.Import(Plain(numericSource).OuterXml, generator);
+        Check(supported.AccountLockoutMode == AccountLockoutPolicy.Custom && supported.LockoutResetMinutes == 8 &&
+            supported.LockKeyMode == KeyboardLockSettings.Custom && supported.InitialNumLockOn &&
+            supported.StickyKeysMode == StickyKeySettings.Disabled, "supported legacy numeric settings still map correctly");
+        const string lockoutCommand = "/lockoutthreshold:5 /lockoutduration:12 /lockoutwindow:8";
+        foreach (string unexpectedLockout in new[] { "/lockoutthreshold:99999999999999999999 /lockoutduration:12 /lockoutwindow:8",
+            "/lockoutthreshold:5 /lockoutduration:99999999999999999999 /lockoutwindow:8", "/lockoutthreshold:5" })
+        {
+            var numeric = Plain(numericSource);
+            var specialize = Stage(numeric);
+            var defaultUser = (XmlElement)numeric.SelectSingleNode("//*[local-name()='File' and contains(@path,'DefaultUser.ps1')]")!;
+            specialize.InnerText = specialize.InnerText.Replace(lockoutCommand, unexpectedLockout);
+            defaultUser.InnerText = defaultUser.InnerText.Replace("'InitialKeyboardIndicators' -Type 'String' -Value 2",
+                "'InitialKeyboardIndicators' -Type 'String' -Value 2147483650").Replace("Flags /t REG_SZ /d 10", "Flags /t REG_SZ /d 4294967295");
+            var imported = XmlPlanImport.Import(numeric.OuterXml, generator);
+            Check(imported.AccountLockoutMode == AccountLockoutPolicy.Default && imported.LockKeyMode == KeyboardLockSettings.Default &&
+                imported.StickyKeysMode == StickyKeySettings.Default && imported.ImportedXml!.Notices.Length > 0,
+                "unrecognized numeric commands remain in the source instead of failing import");
+            imported.ComputerName = "NumericReview";
+            var edited = XmlMerge.Read(Output(imported));
+            Check(Stage(edited).InnerText == specialize.InnerText &&
+                edited.SelectSingleNode("//*[local-name()='File' and contains(@path,'DefaultUser.ps1')]")!.InnerText == defaultUser.InnerText &&
+                edited.SelectSingleNode("//u:ComputerName", Ns(edited))?.InnerText == "NumericReview",
+                "editing another setting preserves unrecognized numeric commands in the exported XML");
+        }
+
         var plan = Seed(); plan.RemovedApps = new(["RemoveOneDrive", "RemoveCalculator"]);
         foreach (string newline in new[] { "\n", "\r\n" })
         {

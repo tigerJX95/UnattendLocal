@@ -20,9 +20,21 @@ public static class XmlMerge {
      throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.ae59f5f618b6"));
    }
   }
-  var doc=new XmlDocument{XmlResolver=null};
+  var doc=new XmlDocument{XmlResolver=null,PreserveWhitespace=true};
   using(var reader=XmlReader.Create(new StringReader(text),settings))doc.Load(reader);
+  // Keep literal spaces in password values while continuing to discard XML indentation.
+  RemoveFormattingWhitespace(doc);
+  foreach(XmlElement element in doc.SelectNodes("//*")!.Cast<XmlElement>().ToArray())
+   if(!IsPasswordValue(element))RemoveFormattingWhitespace(element);
+  doc.PreserveWhitespace=false;
   return doc;
+ }
+ private static void RemoveFormattingWhitespace(XmlNode parent){
+  for(var child=parent.LastChild;child!=null;){
+   var previous=child.PreviousSibling;
+   if(child.NodeType==XmlNodeType.Whitespace)parent.RemoveChild(child);
+   child=previous;
+  }
  }
  internal static bool IsAnswerFile(XmlElement? root)=>root is {LocalName:"unattend",NamespaceURI:Namespace};
  internal static XmlDocument RequireAnswerFile(XmlDocument doc){
@@ -49,16 +61,21 @@ public static class XmlMerge {
   return result;
  }
  private static Dictionary<string,string> Attributes(XmlElement e)=>e.Attributes.Cast<XmlAttribute>().Where(a=>a.NamespaceURI!="http://www.w3.org/2000/xmlns/").ToDictionary(a=>a.NamespaceURI+"|"+a.LocalName,a=>a.Value);
- public static string Canonical(XmlElement e){
+ // Keep canonical fingerprints compatible with existing editable XML snapshots.
+ public static string Canonical(XmlElement e)=>Canonical(e,false);
+ private static string Canonical(XmlElement e,bool exactPasswords){
   var sb=new StringBuilder();sb.Append('{').Append(e.NamespaceURI).Append('}').Append(e.LocalName).Append('[');
   foreach(var a in Attributes(e).OrderBy(a=>a.Key))sb.Append(a.Key.Length).Append(':').Append(a.Key).Append('=').Append(a.Value.Length).Append(':').Append(a.Value);
   sb.Append(']');
   var children=e.ChildNodes.OfType<XmlElement>().ToArray();
-  if(children.Length==0)sb.Append(Normalize(e.InnerText).Length).Append(':').Append(Normalize(e.InnerText));
-  else foreach(var child in children)sb.Append(Canonical(child));
+  if(children.Length==0){string value=exactPasswords?ComparableText(e):Normalize(e.InnerText);sb.Append(value.Length).Append(':').Append(value);}
+  else foreach(var child in children)sb.Append(Canonical(child,exactPasswords));
   return sb.Append("</>").ToString();
  }
- public static bool Equal(XmlElement? a,XmlElement? b)=>a==null?b==null:b!=null&&Canonical(a)==Canonical(b);
+ public static bool Equal(XmlElement? a,XmlElement? b)=>a==null?b==null:b!=null&&Canonical(a,true)==Canonical(b,true);
+ private static bool IsPasswordValue(XmlElement e)=>e.LocalName=="Value"&&e.NamespaceURI==Namespace&&
+  e.ParentNode is XmlElement {NamespaceURI:Namespace,LocalName:"Password" or "AdministratorPassword"};
+ private static string ComparableText(XmlElement e)=>IsPasswordValue(e)?e.InnerText:Normalize(e.InnerText);
  private static string Normalize(string text)=>text.Replace("\r\n","\n").Replace('\r','\n').Trim();
  private static Exception Conflict(string path)=>new ArgumentException(global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.3d67795104d8"), path, global::UnattendLocal.Localization.UiText.Source("text.8be88ce22898") },new bool[]{false,true,false}));
  public static XmlDocument Apply(string source,string baseline,XmlDocument updated)=>Apply(Read(source),Read(baseline),updated);
@@ -76,10 +93,11 @@ public static class XmlMerge {
   }
   var old=Children(before);var next=Children(after);var actual=Children(target);
   if(old.Count==0&&next.Count==0){
-   if(Normalize(before.InnerText)==Normalize(after.InnerText))return;
+   string previous=ComparableText(before),replacement=ComparableText(after);
+   if(previous==replacement)return;
    if(actual.Count!=0)throw Conflict(path);
-   if(Normalize(target.InnerText)==Normalize(after.InnerText))return;
-   string current=Normalize(target.InnerText),previous=Normalize(before.InnerText);
+   string current=ComparableText(target);
+   if(current==replacement)return;
    if(current==previous||LanguagePreferences.MatchesImportedBaseline(target,current,previous)){target.InnerText=after.InnerText;return;}
    if(target.LocalName=="File"&&target.GetAttribute("path").EndsWith(".ps1",StringComparison.OrdinalIgnoreCase)){
     target.InnerText=scriptMerge?.Invoke(target.GetAttribute("path"),target.InnerText,before.InnerText,after.InnerText) ?? MergeScript(target.InnerText,before.InnerText,after.InnerText,path);return;

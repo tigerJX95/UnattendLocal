@@ -71,6 +71,33 @@ static class ImportedCredentialTests
             RejectExport(imported, "invalid account password blocks export");
         }
 
+        foreach (bool builtin in new[] { false, true })
+        {
+            var spaces = InstallPlan.New();
+            spaces.ObscurePasswords = false;
+            spaces.UseBuiltinAdministrator = builtin;
+            spaces.Users[0].Password = spaces.BuiltinAdministratorPassword = " FixtureSpacePassword! ";
+            var imported = XmlPlanImport.Import(Encoding.UTF8.GetString(generator.Generate(spaces)), generator);
+            Check(!imported.ImportedXml!.Notices.Contains(UiText.Source("text.44f795ad4b14")),
+                "the existing snapshot digest remains valid for plaintext credentials with spaces");
+            string passwordPath = builtin ? "//u:UserAccounts/u:AdministratorPassword/u:Value" : "//u:LocalAccount/u:Password/u:Value";
+            foreach (string replacement in new[] { "FixtureSpacePassword!", "  ", "  FixtureSpacePassword!" })
+            {
+                if (builtin) imported.BuiltinAdministratorPassword = replacement;
+                else imported.Users[0].Password = replacement;
+                byte[] edited = generator.Generate(imported);
+                var exported = XmlMerge.Read(Encoding.UTF8.GetString(edited));
+                Check(Node(exported, passwordPath).InnerText == replacement &&
+                    Node(exported, "//u:AutoLogon/u:Password/u:Value").InnerText == replacement,
+                    "whitespace remains significant in the account and its automatic logon");
+                Check(!GeneratorService.Preview(edited).Contains("FixtureSpacePassword!", StringComparison.Ordinal),
+                    "edited plaintext credentials are still masked in the preview");
+                var reopened = XmlPlanImport.Import(Encoding.UTF8.GetString(edited), generator);
+                Check((builtin ? reopened.BuiltinAdministratorPassword : reopened.Users[0].Password) == replacement,
+                    "whitespace survives reopening the exported XML");
+            }
+        }
+
         var diagnosticPlan = InstallPlan.New();
         diagnosticPlan.DiskMode = InstallationSettings.Existing;
         diagnosticPlan.TargetDiskId = 1;

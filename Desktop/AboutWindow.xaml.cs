@@ -36,8 +36,42 @@ public partial class AboutWindow : Window
         LicensePicker.ItemsSource = Documents;
         LicensePicker.SelectedIndex = 0;
         Sections.SelectedIndex = Math.Clamp(section, 0, 2);
+        Rect workArea = SystemParameters.WorkArea;
+        Width = Math.Clamp(workArea.Width - 24, MinWidth, Width);
+        double availableHeight = Math.Max(MinHeight, workArea.Height - 24);
+        Height = Math.Min(Height, availableHeight);
+        if (Sections.SelectedIndex == 0)
+        {
+            MaxHeight = availableHeight;
+            SizeToContent = SizeToContent.Height;
+            ContentRendered += FinishInitialSizing;
+        }
         SourceInitialized += (_, _) => UiTheme.UpdateTitleBar(this);
         PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Escape) { e.Handled = true; Close(); } };
+    }
+
+    private void FinishInitialSizing(object? sender, EventArgs e)
+    {
+        ContentRendered -= FinishInitialSizing;
+        // Keep the measured height when users switch to the legal or licence tab.
+        Height = ActualHeight;
+        SizeToContent = SizeToContent.Manual;
+        ClearValue(MaxHeightProperty);
+    }
+
+    private void AboutScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        if (!ReferenceEquals(e.OriginalSource, AboutScroll) || !AboutScroll.IsVisible || AboutScroll.ViewportHeight <= 0)
+            return;
+
+        // At the top, hide a partly visible block without shrinking the scrollable content.
+        foreach (FrameworkElement block in AboutContent.Children)
+        {
+            if (block == ProductCard) continue;
+            double top = block.TranslatePoint(new Point(), AboutScroll).Y;
+            bool clipped = top < AboutScroll.ViewportHeight && top + block.ActualHeight > AboutScroll.ViewportHeight;
+            block.Opacity = AboutScroll.VerticalOffset == 0 && clipped ? 0 : 1;
+        }
     }
 
     private static BitmapFrame LoadLargeIcon()

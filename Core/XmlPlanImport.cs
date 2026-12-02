@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
@@ -250,10 +251,20 @@ public static class XmlPlanImport {
   p.HideFilesMode=body.Contains("ShowSuperHidden")?ExplorerSettings.ShowAll:Match(body,@"/v ""?Hidden""? /t REG_DWORD /d 1").Success?ExplorerSettings.ProtectedOnly:ExplorerSettings.Default;
   var search=Match(body,@"-Name 'SearchboxTaskbarMode' -Type 'DWord' -Value (\d+)");if(search.Success)p.TaskbarSearch=search.Groups[1].Value switch {"0"=>global::UnattendLocal.Localization.UiText.Source("text.145219e726b8"),"1"=>global::UnattendLocal.Localization.UiText.Source("text.aa7a29114a77"),"3"=>global::UnattendLocal.Localization.UiText.Source("text.f849cf64210f"),_=>global::UnattendLocal.Localization.UiText.Source("text.f2e4f338f5b2")};
   var age=Match(File("Specialize.ps1"),@"/maxpwage:(UNLIMITED|\d+)");p.PasswordExpiration=age.Success?age.Groups[1].Value.Equals("UNLIMITED",StringComparison.OrdinalIgnoreCase)?global::UnattendLocal.Localization.UiText.Source("text.2c60316d5ea6"):global::UnattendLocal.Localization.UiText.Source("text.5fb01e314f6b"):global::UnattendLocal.Localization.UiText.Source("text.1823400b7251");if(age.Success&&int.TryParse(age.Groups[1].Value,out int days))p.PasswordDays=days;
-  var lockout=Match(File("Specialize.ps1"),@"/lockoutthreshold:(\d+)(?: /lockoutduration:(\d+) /lockoutwindow:(\d+))?");
-  if(lockout.Success){p.AccountLockoutMode=lockout.Groups[2].Success?AccountLockoutPolicy.Custom:AccountLockoutPolicy.Disabled;p.LockoutThreshold=int.Parse(lockout.Groups[1].Value);if(lockout.Groups[2].Success){p.LockoutDurationMinutes=int.Parse(lockout.Groups[2].Value);p.LockoutResetMinutes=int.Parse(lockout.Groups[3].Value);}}
+  var lockout=Match(File("Specialize.ps1"),@"(?m)^[ \t]*net(?:\.exe)? accounts /lockoutthreshold:([0-9]+)(?: /lockoutduration:([0-9]+) /lockoutwindow:([0-9]+))?;?[ \t]*\r?$");
+  if(TryReadNumber(lockout.Groups[1],0,999,out int threshold)){
+   if(!lockout.Groups[2].Success&&threshold==0){
+    p.AccountLockoutMode=AccountLockoutPolicy.Disabled;
+    p.LockoutThreshold=0;
+   }else if(TryReadNumber(lockout.Groups[2],1,99999,out int duration)&&TryReadNumber(lockout.Groups[3],1,duration,out int reset)){
+    p.AccountLockoutMode=AccountLockoutPolicy.Custom;
+    p.LockoutThreshold=threshold;p.LockoutDurationMinutes=duration;p.LockoutResetMinutes=reset;
+   }
+  }
   var indicators=Match(File("DefaultUser.ps1"),@"-Name 'InitialKeyboardIndicators' -Type 'String' -Value (\d+)");
-  if(indicators.Success){p.LockKeyMode=KeyboardLockSettings.Custom;int bits=int.Parse(indicators.Groups[1].Value);p.InitialCapsLockOn=(bits&1)!=0;p.InitialNumLockOn=(bits&2)!=0;p.InitialScrollLockOn=(bits&4)!=0;}
+  if(TryReadNumber(indicators.Groups[1],0,7,out int indicatorsBits)){
+   p.LockKeyMode=KeyboardLockSettings.Custom;p.InitialCapsLockOn=(indicatorsBits&1)!=0;p.InitialNumLockOn=(indicatorsBits&2)!=0;p.InitialScrollLockOn=(indicatorsBits&4)!=0;
+  }
   var scan=Match(File("Specialize.ps1"),@"Scancode Map'.*?FromBase64String\('([^']+)'\)");
   if(scan.Success){
    try{var bytes=Convert.FromBase64String(scan.Groups[1].Value);if(bytes.Length<16||(bytes.Length-12)%4!=0)throw new FormatException();
@@ -261,7 +272,10 @@ public static class XmlPlanImport {
    }catch(FormatException){notes.Add(global::UnattendLocal.Localization.UiText.Source("text.258c126f131f"));}
   }
   var sticky=Match(File("DefaultUser.ps1"),@"Accessibility\\StickyKeys"" /v Flags /t REG_SZ /d (\d+)");
-  if(sticky.Success){int bits=int.Parse(sticky.Groups[1].Value);p.StickyKeysMode=bits==10?StickyKeySettings.Disabled:StickyKeySettings.Custom;p.StickyHotKeyActive=(bits&4)!=0;p.StickyHotKeySound=(bits&16)!=0;p.StickyIndicator=(bits&32)!=0;p.StickyAudibleFeedback=(bits&64)!=0;p.StickyTriState=(bits&128)!=0;p.StickyTwoKeysOff=(bits&256)!=0;}
+  // The generator always sets SKF_AVAILABLE and SKF_CONFIRMHOTKEY and exposes bits 2 and 4–8.
+  if(TryReadNumber(sticky.Groups[1],10,510,out int stickyBits)&&(stickyBits&11)==10){
+   p.StickyKeysMode=stickyBits==10?StickyKeySettings.Disabled:StickyKeySettings.Custom;p.StickyHotKeyActive=(stickyBits&4)!=0;p.StickyHotKeySound=(stickyBits&16)!=0;p.StickyIndicator=(stickyBits&32)!=0;p.StickyAudibleFeedback=(stickyBits&64)!=0;p.StickyTriState=(stickyBits&128)!=0;p.StickyTwoKeysOff=(stickyBits&256)!=0;
+  }
   var color=File("SetColorTheme.ps1");if(Match(color,@"\$lightThemeSystem = [01];").Success&&Match(color,@"\$lightThemeApps = [01];").Success&&Match(color,@"\$htmlAccentColor = '(#[0-9a-f]{6})'").Success){
    p.ColorSettingsMode=ColorSettings.Custom;p.WindowsColorTheme=Match(color,@"\$lightThemeSystem = 1;").Success?ColorSettings.Light:ColorSettings.Dark;p.AppsColorTheme=Match(color,@"\$lightThemeApps = 1;").Success?ColorSettings.Light:ColorSettings.Dark;
    p.EnableColorTransparency=Match(color,@"\$enableTransparency = 1;").Success;p.AccentColorOnStart=Match(color,@"\$accentColorOnStart = 1;").Success;
@@ -293,6 +307,8 @@ public static class XmlPlanImport {
   var pins=Match(File("SetStartPins.ps1"),@"^\s*\$json = '((?:''|[^'])*)';");if(pins.Success){p.StartPinsJson=pins.Groups[1].Value.Replace("''","'");p.StartPinsMode=p.StartPinsJson.Replace(" ","").Replace("\n","").Replace("\r","")=="{\"pinnedList\":[]}"?global::UnattendLocal.Localization.UiText.Source("text.3b7c66281c7d"):ShellSettings.CustomJson;}
   void ReadLayout(string name,string kind){string value=File(name);if(value.Length==0)return;try{ShellSettings.ValidateDocument(kind,value);if(kind=="taskbar"){p.TaskbarIconsXml=value;p.TaskbarIconsMode=value.Contains("#leaveempty")?global::UnattendLocal.Localization.UiText.Source("text.2e47eec2d1cb"):ShellSettings.CustomXml;}else{p.StartTilesXml=value;p.StartTilesMode=ShellSettings.CustomXml;}}catch(ArgumentException){if(kind=="tiles"&&!value.Contains("Tile "))p.StartTilesMode=global::UnattendLocal.Localization.UiText.Source("text.b3b00df3cdfb");else notes.Add(global::UnattendLocal.Localization.UiText.Source("text.dadaff30ef57"));}}
  }
+ private static bool TryReadNumber(Group group,int minimum,int maximum,out int value)=>
+  int.TryParse(group.ValueSpan,NumberStyles.None,CultureInfo.InvariantCulture,out value)&&value>=minimum&&value<=maximum;
  private static void DescribeRemainder(XmlDocument source,XmlDocument baseline,List<string> notes){
   var comparison=AppRemovalSettings.ComparisonDocument(source);
   ComputerNamingSettings.UpgradeLegacyPrompt(comparison);

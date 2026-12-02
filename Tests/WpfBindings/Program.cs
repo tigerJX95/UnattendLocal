@@ -136,6 +136,7 @@ internal static class Program
             CheckAdvancedXmlFormThemes(window);
             CheckSetupLogTheme(window);
             CheckDeploymentReviewWindows(window);
+            CheckAboutWindowLayout(window);
         }
         finally
         {
@@ -469,6 +470,53 @@ internal static class Program
             Console.WriteLine("PASS deployment review window localization, themes, and unchanged configuration.");
         }
         finally { UiText.SetLanguage(language); }
+    }
+
+    private static void CheckAboutWindowLayout(MainWindow owner)
+    {
+        string previousLanguage = UiText.Language;
+        try
+        {
+            foreach (string culture in new[] { "zh-CN", "en-US" })
+            {
+                UiText.SetLanguage(culture);
+                var about = new AboutWindow { Owner = owner };
+                try
+                {
+                    about.Show();
+                    DrainDispatcher();
+                    var scroll = (ScrollViewer)about.FindName("AboutScroll");
+                    var content = (StackPanel)about.FindName("AboutContent");
+                    double requiredHeight = about.ActualHeight + scroll.ScrollableHeight;
+                    if (scroll.ScrollableHeight > 1 && requiredHeight + 1 < SystemParameters.WorkArea.Height - 24)
+                        throw new Exception($"{culture}: the About window should fit the content when there is space.");
+                    var introduction = (TextBlock)content.Children[1];
+                    if (culture == "zh-CN" && about.ActualWidth >= 940 && introduction.ActualHeight > 3 * introduction.LineHeight + 1)
+                        throw new Exception("The Chinese introduction must fit without wrapping its opening sentence.");
+
+                    about.Width = about.MinWidth;
+                    about.Height = about.MinHeight;
+                    DrainDispatcher();
+                    if (scroll.ScrollableHeight <= 0)
+                        throw new Exception($"{culture}: About text must remain scrollable in the compact window.");
+                    foreach (var block in content.Children.OfType<FrameworkElement>().Skip(1))
+                    {
+                        double top = block.TranslatePoint(new Point(), scroll).Y;
+                        if (top < scroll.ViewportHeight && top + block.ActualHeight > scroll.ViewportHeight &&
+                            block.Opacity != 0)
+                            throw new Exception($"{culture}: the opening viewport shows a clipped About block.");
+                    }
+                    scroll.ScrollToBottom();
+                    DrainDispatcher();
+                    var footer = (FrameworkElement)content.Children[^1];
+                    if (footer.Opacity != 1 || footer.TranslatePoint(new Point(), scroll).Y + footer.ActualHeight > scroll.ViewportHeight + 1)
+                        throw new Exception($"{culture}: the full About footer must be readable when scrolled.");
+                }
+                finally { about.Close(); }
+            }
+        }
+        finally { UiText.SetLanguage(previousLanguage); }
+        Console.WriteLine("PASS About window sizing and scroll fallback in both languages.");
     }
 
     private static void CheckSidebarLayout(MainWindow window)

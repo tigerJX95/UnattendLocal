@@ -7,7 +7,7 @@
 
 UnattendLocal is a Windows desktop tool with Simplified Chinese and English interfaces based on [Christoph Schneegans’ UnattendGenerator](https://github.com/cschneegans/unattend-generator). It lets you edit, check, and generate `autounattend.xml` for Windows 10 / 11 locally.
 
-Current version: **V1.58.1**. When PE script installation is enabled, image selection switches to **By image index** and requires an index from the installation image; the regular Windows Setup path retains all image selection modes. Includes static IPv4/IPv6 dual stack, subnet-mask input, settings search, setup driver directories, Dynamic Update, partitioning, OOBE and account settings, and existing XML import/editing.
+Current version: **V1.58.2**. When PE script installation is enabled, image selection switches to **By image index** and requires an index from the installation image; the regular Windows Setup path retains all image selection modes. Includes static IPv4/IPv6 dual stack, subnet-mask input, settings search, setup driver directories, Dynamic Update, partitioning, OOBE and account settings, and existing XML import/editing.
 
 ## 💡 Why this project exists
 
@@ -59,13 +59,11 @@ The displayed product key is a public generic installation key for selecting an 
 - Save and restore JSON plans; review summaries, recommended-setting differences, checks, redacted previews, and XML exports.
 - Import existing XML and edit supported settings while preserving unknown content. Export stops with an explanation when changes cannot be merged reliably.
 
-## V1.58.1 Fixes XML import and pre-export review
+## V1.58.2 fixes XML import and password merging
 
-- Recognize `zh-CN` as a first-group regional format and `zh-CN`, `en-US`, and `en-GB` as input-profile shorthand. Preserve their original spelling on export when left unchanged.
-- Refresh imported XML review as settings change and clear issues individually as they are resolved. Preview and export validate the current plan and the merged XML.
-- Edit verifiable BitLocker automatic encryption, Edge first-run and background behavior, UAC, and WPBT commands after importing an XML. Export updates the matching commands and preserves other settings in the same block. If a command cannot be isolated, the option shows its script and line number. Undoing the edit keeps the original command and allows the other edits to be exported.
-- Export imported XML as a draft for manual editing even when settings are invalid. The draft includes mergeable edits and identifies original commands kept because of conflicts. If generation cannot produce a merge, export a copy of the source.
-- Flag invalid image indexes before generation. For PE disk selection by matching criteria, at runtime, or by script, the review follows the selected mode.
+- Fix XML export retaining the old plaintext account password when only leading or trailing spaces were changed. The matching automatic logon password is updated as well.
+- Preserve legacy account lockout, keyboard lock, and Sticky Keys commands with out-of-range numeric values. Other recognized settings remain editable and exportable.
+- Widen Help and About and fit the initial height to the About content. When space is limited, the page scrolls and keeps partially visible text out of the opening view.
 
 [XML import](docs/XmlImport.md) · [PE script installation](docs/GeneratedPe.md)
 
@@ -73,7 +71,7 @@ The displayed product key is a public generic installation key for selecting an 
 
 ## 📦 Download and usage
 
-Download and run the matching Windows x64 executable from the repository’s [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page: `UnattendLocal_V1.58.1_x64_SelfContained.exe` or `UnattendLocal_V1.58.1_x64_FrameworkDependent.exe`. Choose `UnattendLocal_V1.58.1_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.58.1_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features. Use a virtual machine for initial testing.
+Download and run the matching Windows x64 executable from the repository’s [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page: `UnattendLocal_V1.58.2_x64_SelfContained.exe` or `UnattendLocal_V1.58.2_x64_FrameworkDependent.exe`. Choose `UnattendLocal_V1.58.2_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.58.2_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features. Use a virtual machine for initial testing.
 
 1. Choose a recommended, custom, or minimal starting point from New configuration, or use Open configuration to continue editing an existing file.
 2. Adjust system, appearance, and application removal options as needed.

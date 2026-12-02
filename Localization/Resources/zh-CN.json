@@ -2439,7 +2439,7 @@
   "text.b55baaa9f16b": "版本 · 使用说明 · 第三方许可",
   "text.52d25a9e30ba": "关于",
   "text.bf91a0c0460e": "Windows 无人值守配置工具",
-  "text.bf9d3bf450fd": "在本地离线编辑、保存和生成 Windows 10 / 11 的 autounattend.xml，方便复用安装方案。\n\n本工具用于准备配置，不在当前电脑执行生成的安装脚本。",
+  "text.bf9d3bf450fd": "在本地离线编辑、保存和生成 Windows 10 / 11 的 autounattend.xml，方便复用安\u2060装\u2060方\u2060案。\n\n本工具用于准备配置，不在当前电脑执行生成的安装脚本。",
   "text.ef4b1999984a": "原项目与鸣谢",
   "text.02b056aa5848": "生成核心基于 Christoph Schneegans 的 UnattendGenerator。\n\n本项目的桌面界面与本地适配为独立开发，并非原作者的官方桌面发行版。\n\n感谢 ChatGPT Codex 提供开发协助。",
   "text.53389690ec85": "本项目 GitHub：https://github.com/tigerJX95/UnattendLocal\n原项目 GitHub：https://github.com/cschneegans/unattend-generator",
