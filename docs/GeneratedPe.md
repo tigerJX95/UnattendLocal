@@ -20,7 +20,7 @@
 2. 选择“清空指定磁盘后自动分区”，启用 PE 脚本安装，选择目标磁盘方式和布局，核对系统分区大小，以及启用恢复分区时的恢复容量。自动布局留空系统分区大小时使用 500 MiB，适用于两种布局。
 3. 固定编号使用下方目标编号；条件匹配使用独立的可选匹配编号，留空不会自动套用固定编号。按需填写容量范围和勾选安全条件。所有选盘方式（包括自定义 VBScript 和安装时交互选择）的最小、最大容量均可独立留空；留空表示不限制对应方向，填写后仍对最终选中的磁盘进行检查。
 4. PE 模式由实际镜像索引决定安装版本，不通过 SKU 或安装密钥选择版本。“版本与密钥方式”需选择“在 Windows 安装程序中手动输入”，这是当前 PE 路径的兼容选项，不会因此增加 PE 脚本的密钥输入步骤。原有选择与草稿保留，不自动修改。独立激活密钥仍可配置，但须与目标版本匹配，不用于选择镜像索引。
-5. 首次验证建议启用分区前暂停和重启前暂停。核对清盘风险并确认后，导出 XML 或应答文件 ISO。
+5. 若需在分区或重启前查看当前状态，可启用相应的暂停选项。核对目标磁盘并确认清盘后，导出 XML 或应答文件 ISO。
 
 `autounattend.xml` 可放在安装介质根目录，也可用单独的应答文件 ISO。应答 ISO 只承载配置。PE 优先使用 Windows Setup 已记录的应答文件，其次使用镜像盘根目录的应答文件，再检查是否只有一个其他介质中的根目录应答文件。
 
@@ -83,7 +83,7 @@ XML 恢复记录仅包含实际启用的自定义选盘脚本，不包含停用�
 
 安装驱动目录、动态更新、PE 日志目录、硬件检查绕过和 windowsPE 额外 XML 仍不能混用；导出时明确报错。PE 驱动可按介质要求放入 `$WinPEDriver$`。目标 PE 必须包含 CMD、DISM、DiskPart、WMI、cscript 与 VBScript 所需组件。
 
-初次部署先使用带快照的临时虚拟机。六项最小实机验收及当前状态见 [部署验证](PeDeploymentValidation.md)。
+初次部署可使用带快照的临时虚拟机和可清空的磁盘。选盘条件与停止原因见 [PE 部署说明](PeDeploymentValidation.md)。
 
 ## English
 
@@ -93,7 +93,7 @@ Enable **Install using a PE script** on Image and partitions. It is off by defau
 
 Supports x64 PE, x64 images selected by index, one explicitly confirmed target and separate system and Windows partitions, plus a recovery partition by default. Choose UEFI/GPT, BIOS/MBR or follow firmware. BIOS/MBR primarily targets compatible Windows 10 installations and does not bypass Windows 11 platform requirements. The ordinary Setup path is unchanged; the dynamic selectors and gates described here apply only to PE script installation.
 
-Use custom configuration, select an actual image index, choose automatic disk wiping, enable PE installation and review the selector, layout and partition sizes. Automatic layout defaults to a 500 MiB system partition when unspecified. The actual image index selects the edition; SKU and installation-key selection are not supported by this PE path. Keep the mode at Enter manually in Windows Setup, a compatibility setting that does not add a key prompt to the PE script. Existing inputs are preserved. A separate activation key must match the target edition and does not select the image index. Enable both pauses for initial testing, review erasure consent, then export XML or an answer-file ISO. The answer-file ISO holds configuration only. PE uses the answer file already recorded by Windows Setup, then the one at the image-volume root, then a unique root-level answer file on another volume.
+Use custom configuration, select an actual image index, choose automatic disk wiping, enable PE installation and review the selector, layout and partition sizes. Automatic layout defaults to a 500 MiB system partition when unspecified. The actual image index selects the edition; SKU and installation-key selection are not supported by this PE path. Keep the mode at Enter manually in Windows Setup, a compatibility setting that does not add a key prompt to the PE script. Existing inputs are preserved. A separate activation key must match the target edition and does not select the image index. Enable either pause if you need to inspect the target before partitioning or the system before restart. Confirm disk erasure before exporting the XML or answer-file ISO. The answer-file ISO holds configuration only. PE uses the answer file already recorded by Windows Setup, then the one at the image-volume root, then a unique root-level answer file on another volume.
 
 PE looks for `sources\install.wim`, `sources\install.esd`, and `sources\install.swm` across accessible volumes. Multiple image entries, including entries on the same volume, stop installation before the disk is wiped. Keep all `install*.swm` segments on the selected volume. PE uses that volume for `$OEM$` and `$WinPEDriver$`. When VirtIO is enabled, a separate driver medium must be unique and is excluded from the target disks.
 
@@ -133,7 +133,7 @@ Custom scripts are executable trusted code, not sandboxed. They can run disk com
 
 XML recovery metadata omits inactive selector scripts. JSON retains selector settings and drafts without restoring erasure consent. Older plans do not automatically switch installation paths or enable matching. Original app-exported XML is editable only with valid restoration metadata and a matching complete PE pipeline. Modified or unrecognized flows remain preserved. Older PE XML may no longer be editable or safely exportable when its pipeline no longer matches; its source remains retained in the import record. Use its original JSON plan. Switching to ordinary Setup requires a valid fixed target and supported ordinary layout.
 
-Setup driver directories, Dynamic Update, PE log paths, hardware bypass and extra windowsPE XML remain incompatible. The target PE needs CMD, DISM, DiskPart, WMI, cscript and VBScript. Prepare PE drivers through `$WinPEDriver$` when appropriate. Test in a snapshot VM first; see [Deployment validation](PeDeploymentValidation.md).
+Setup driver directories, Dynamic Update, PE log paths, hardware bypass and extra windowsPE XML remain incompatible. The target PE needs CMD, DISM, DiskPart, WMI, cscript and VBScript. Prepare PE drivers through `$WinPEDriver$` when appropriate. For disk selection and troubleshooting, see [PE deployment guidance](PeDeploymentValidation.md).
 
 ## 来源 / Sources
 
@@ -152,7 +152,7 @@ PE 区域也显示 CompactOS 当前状态，点击“前往 CompactOS 设置”�
 
 本程序生成且完整匹配已知流程的 PE XML 可导入并修改压缩方式。外部、自定义或被修改的安装脚本保持保护，不根据恢复注释单独解锁。
 
-最小验收：在快照虚拟机中启用 PE 与 CompactOS 后部署，进入目标 Windows，以管理员运行 `compact.exe /CompactOS:query` 核对实际状态。另在程序中修改分页文件容量，确认 PE 状态实时更新；点击跳转，确认开关和容量不变。
+在目标 Windows 中以管理员身份运行 `compact.exe /CompactOS:query` 可查看当前 CompactOS 状态。
 
 ## V1.31: Paging file navigation and CompactOS
 
@@ -160,7 +160,7 @@ The PE area in Image and partition shows paging file status. Go to settings open
 
 The PE area also shows CompactOS status. Go to CompactOS settings focuses and highlights the shared selector on the same page without changing it. Use the existing CompactOS selector. PE installation adds `/Compact` to DISM image application when enabled. Default and disabled omit it without decompressing files already compressed in the image. Regular installation retains the Windows Setup `Compact` setting. Imported PE XML is editable only when it exactly matches this application's known generated pipeline; external or modified scripts remain protected.
 
-Minimum acceptance: deploy with PE and CompactOS enabled in a snapshot VM, then run `compact.exe /CompactOS:query` as administrator in the target Windows system. Also verify live paging file status and navigation without value changes.
+Run `compact.exe /CompactOS:query` as administrator on the target Windows installation to see its current CompactOS state.
 
 ## V1.32：镜像完整性校验
 
@@ -168,15 +168,11 @@ Minimum acceptance: deploy with PE and CompactOS enabled in a snapshot VM, then 
 
 取消只省略释放镜像命令中的两个参数，可能减少校验开销，但成功释放不代表镜像内容完整。仅用于来源可信且已自行核验的镜像；不替代安装介质或镜像文件的独立核验。DISM 读取映像信息、索引存在性、x64 架构、目标磁盘选择和分区前复核仍然执行。常规 Setup 不受此开关影响。变更开关会撤销部署确认，不会自动勾选风险确认。
 
-最小验证：先生成保持默认勾选的 XML，在 PEScriptCopy 的 `dism.exe /Apply-Image` 行确认存在 `/CheckIntegrity /Verify`；再取消、重新核对并确认部署，生成另一份 XML，确认只省略这两个参数，索引／架构和分区前复核仍在。选择在快照虚拟机部署时，使用已经独立核验的安装镜像；配置生成测试不证明损坏镜像可以安全部署。
-
 ## V1.32: Image integrity verification
 
 Enable PE script installation in Image and partition to find Check installation image integrity (PE, recommended). It defaults to enabled and retains DISM Apply-Image `/CheckIntegrity /Verify`, including for older plans missing the new field.
 
 Unchecking omits only those two apply-stage options. It may reduce verification overhead but successful application does not establish image integrity. Use only trusted, independently verified images. Image metadata, index, x64 architecture, target selection and pre-partition checks remain enabled; regular Setup is unaffected. Changes revoke deployment consent without granting it automatically.
-
-Minimum check: compare the Apply-Image line in two generated PEScriptCopy blocks, with verification enabled and disabled. Confirm that the two options are omitted only when disabled and that other deployment checks remain. Use an independently verified image for any snapshot VM deployment; generation tests do not establish safe use of corrupt images.
 
 ## V1.33：恢复分区与 Windows RE
 
@@ -188,7 +184,7 @@ Minimum check: compare the Apply-Image line in two generated PEScriptCopy blocks
 
 旧 JSON 和完整匹配的已知 XML 缺少字段时默认为开启。已知 XML 可以切换后重新导出；外部或被修改的 PE 执行流程继续只读保护。搜索 `PeCreateRecoveryPartition` 或“不创建恢复分区”可定位实际复选框；当前模式隐藏此项时，PE 未启用则定位 PE 开关；PE 已启用但未选择自动清盘则定位分区方式下拉框。条件满足时定位实际复选框，不自动开启 PE 或切换清盘方式。
 
-最小验证：同一配置分别勾选和取消勾选，比较脱敏预览中的 `PEScriptCopy`。关闭后应没有恢复分区的 `SHRINK MINIMUM`、`LABEL="Recovery"`，并包含删除 `winre.wim` 的命令。实际部署须在可清空的虚拟磁盘上验证分区表、启动结果和 `reagentc /info`；本版自动检查不等于真实 PE 安装验收。
+安装后可在目标系统中运行 `reagentc /info` 查看 Windows RE 的状态和位置。
 
 ## V1.33: Recovery partition and Windows RE
 
@@ -200,8 +196,7 @@ The inactive size editor is hidden while its value is retained. Reenabling valid
 
 Old JSON and fully matched known XML default to enabled when the field is absent. Known PE XML remains editable; external or modified pipelines remain protected. Search targets the checkbox when visible. If PE is off, it locates the PE toggle; if automatic erasure/partitioning is not selected, it locates the disk-mode selector. It never enables PE or disk erasure automatically.
 
-For generated-output verification, compare `PEScriptCopy` with the option on and off: disabled output omits recovery `SHRINK MINIMUM` and `LABEL="Recovery"`, and includes deletion of `winre.wim`. Actual deployment validation requires a disposable VM disk, partition-table and boot checks, and `reagentc /info`. Automated generation checks do not establish a successful PE installation.
-
+After installation, run `reagentc /info` on the target system to see the Windows RE status and location.
 
 ### V1.34 镜像索引选择 / Image index selection
 

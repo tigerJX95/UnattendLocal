@@ -65,6 +65,8 @@ public sealed record ConfigurationErrorLocation(SettingSearchResult Setting, int
             nameof(InstallPlan.EditionId) => "SettingAnchor043",
             nameof(InstallPlan.EditionMode) => "SettingAnchor042",
             nameof(InstallPlan.PasswordDays) => "SettingAnchor075",
+            nameof(InstallPlan.ClassicContextMenu) => "SettingAnchor146",
+            nameof(InstallPlan.StartPinsJson) => "PinsExampleEditor",
             nameof(InstallPlan.KeepSensitiveFiles) => "SettingAnchor140",
             nameof(InstallPlan.TimeZone) => "SettingAnchor022",
             nameof(InstallPlan.Architecture) => "SettingAnchor009",

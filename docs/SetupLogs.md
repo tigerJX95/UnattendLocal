@@ -13,13 +13,13 @@
 | `CBS.log` | 组件服务操作 | `%WINDIR%\Logs\CBS` |
 | `OfflineUpdates.log` | PE 脚本安装离线更新包 | 目标 Windows 分区的 `Windows\Logs\DISM` |
 
-可打开从测试机复制出来的日志。窗口以只读方式打开文件，并显示文件名。支持 UTF-8 及带 BOM 的 UTF-16、UTF-32。较大的日志显示末尾 256 KiB 内的内容，筛选也仅作用于这个范围。点击「重新读取当前日志」可读取追加的记录，并保留筛选词。
+可打开从目标电脑复制出来的日志。窗口以只读方式打开文件，并显示文件名。支持 UTF-8 及带 BOM 的 UTF-16、UTF-32。较大的日志显示末尾 256 KiB 内的内容，筛选也仅作用于这个范围。点击「重新读取当前日志」可读取追加的记录，并保留筛选词。
 
 ## English
 
 Under **Check and export**, select **View setup logs** and use the **Open a log file** button in the top right. Enter a keyword to show and count matching lines in the preview, ignoring case. Clear the filter to restore the preview.
 
-Supported files include `setupact.log`, `setuperr.log`, and `cbs_unattend.log` from `%WINDIR%\Panther`, `setupapi.dev.log` and `setupapi.offline.log` from `%WINDIR%\INF`, `DISM.log` from `%WINDIR%\Logs\DISM`, and `CBS.log` from `%WINDIR%\Logs\CBS`. You can also open copies collected from a test computer.
+Supported files include `setupact.log`, `setuperr.log`, and `cbs_unattend.log` from `%WINDIR%\Panther`, `setupapi.dev.log` and `setupapi.offline.log` from `%WINDIR%\INF`, `DISM.log` from `%WINDIR%\Logs\DISM`, and `CBS.log` from `%WINDIR%\Logs\CBS`. You can also open copies collected from the target computer.
 
 PE script installation writes `OfflineUpdates.log` under `Windows\Logs\DISM` on the target Windows partition when applying offline updates. Open it in the same viewer.
 

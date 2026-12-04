@@ -66,11 +66,48 @@ public static class ShellSettings {
   "使用默认固定应用"=>new DefaultStartPinsSettings(),"移除全部固定应用"=>new EmptyStartPinsSettings(),CustomJson=>new CustomStartPinsSettings(p.StartPinsJson),
   _=>throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.84c334f5145f"))
  };
+ // Match the whole historical helper. Extra commands belong to the imported XML.
+ internal static void UpgradeLegacyStartPins(XmlDocument doc)
+ {
+     const string path = @"C:\Windows\Setup\Scripts\SetStartPins.ps1";
+     var files = doc.GetElementsByTagName("File", "*").OfType<XmlElement>()
+         .Where(file => file.GetAttribute("path").Equals(path, StringComparison.OrdinalIgnoreCase)).Take(2).ToArray();
+     if (files is not [var file] || file.NamespaceURI != Constants.MyNamespaceUri ||
+         file.ParentNode is not XmlElement { LocalName: "Extensions", NamespaceURI: Constants.MyNamespaceUri } extensions ||
+         extensions.ParentNode != doc.DocumentElement || file.ChildNodes.Count != 1 ||
+         file.FirstChild is not XmlCharacterData data || data.NodeType is not (XmlNodeType.Text or XmlNodeType.CDATA))
+         return;
+
+     const string oldBody = """
+if( [System.Environment]::OSVersion.Version.Build -lt 20000 ) {
+	return;
+}
+$key = 'Registry::HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\Start';
+New-Item -Path $key -ItemType 'Directory' -ErrorAction 'SilentlyContinue';
+Set-ItemProperty -LiteralPath $key -Name 'ConfigureStartPins' -Value $json -Type 'String';
+""";
+     const string providerWrite = "Set-ItemProperty -LiteralPath $key -Name 'ConfigureStartPins_ProviderSet' -Value 1 -Type 'DWord';";
+     const string prefix = "$json = '";
+     string original = data.Data;
+     string script = original.Trim().Replace("\r\n", "\n", StringComparison.Ordinal);
+     string suffix = "';\n" + oldBody.ReplaceLineEndings("\n");
+     if (!script.StartsWith(prefix, StringComparison.Ordinal) || !script.EndsWith(suffix, StringComparison.Ordinal) ||
+         script.Length < prefix.Length + suffix.Length)
+         return;
+
+     string literal = script[prefix.Length..^suffix.Length];
+     if (literal.Replace("''", "", StringComparison.Ordinal).Contains('\'') ||
+         SystemMaintenanceSettings.KnownSpecializeBlocks(doc).Count(block => block == "& '" + path + "';") != 1)
+         return;
+
+     string newline = original.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+     data.Data = original.Insert(original.TrimEnd().Length, newline + providerWrite);
+ }
  public static void Validate(InstallPlan p){
   _=Search(p.TaskbarSearch);_=Taskbar(p);_=Tiles(p);_=Pins(p);
   if(p.TaskbarIconsMode==CustomXml)ValidateDocument("taskbar",p.TaskbarIconsXml);
   if(p.StartTilesMode==CustomXml)ValidateDocument("tiles",p.StartTilesXml);
-  if(p.StartPinsMode==CustomJson)ValidateDocument("pins",p.StartPinsJson);
+  if(p.StartPinsMode==CustomJson)ConfigurationValidationException.Check(nameof(InstallPlan.StartPinsJson),()=>ValidateDocument("pins",p.StartPinsJson));
  }
  public static void ValidateDocument(string kind,string content){
   string label=kind switch {"taskbar"=>global::UnattendLocal.Localization.UiText.Source("text.0ec7d9ab7696"),"tiles"=>global::UnattendLocal.Localization.UiText.Source("text.eaff4584199a"),"pins"=>global::UnattendLocal.Localization.UiText.Source("text.b4ab0abe0171"),_=>throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.041423d2ccdd"))};
@@ -79,7 +116,10 @@ public static class ShellSettings {
   try {
    if(kind=="pins"){
     using var json=JsonDocument.Parse(content);
+    PlanFileImport.ValidateDistinctMembers(json.RootElement,"v159.pins.duplicate");
     if(json.RootElement.ValueKind!=JsonValueKind.Object||!json.RootElement.TryGetProperty("pinnedList",out var list)||list.ValueKind!=JsonValueKind.Array)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.600f223d467d"));
+    if(json.RootElement.TryGetProperty("applyOnce",out var applyOnce)&&applyOnce.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+     throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("v159.pins.applyOnce"));
     foreach(var item in list.EnumerateArray()){
      if(item.ValueKind!=JsonValueKind.Object)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.125c1476143d"));
      var valid=false;

@@ -1309,7 +1309,27 @@ foreach (string optionalGroupQuery in new[] { "Windows 可选功能", "Windows o
 }
 viewModel.AppRemovalFilter = "";
 
-var nativeRemoval43=typeof(Program).Assembly.GetManifestResourceNames().First(n=>n.EndsWith("upstream-app-removal.xml"));using(var nativeStream43=typeof(Program).Assembly.GetManifestResourceStream(nativeRemoval43)!){using var reader43=new StreamReader(nativeStream43);var actual43=reader43.ReadToEnd();var imported43=XmlPlanImport.Import(actual43,g);Check(imported43.RemovedApps.Order().SequenceEqual(new[]{"RemovePhotos","RemoveTeams","RemoveCopilot","RemoveOneDrive","RemoveNotepad","RemoveRecall"}.Order()),"credential-free official removal fixture restores six choices");Check(SameXml(actual43,Xml(imported43)),"official removal fixture unchanged export retains unrelated settings");imported43.RemovedApps.Remove("RemoveCopilot");imported43.RemovedApps.Add("RemoveCalculator");Check(XmlPlanImport.Import(Xml(imported43),g).RemovedApps.Order().SequenceEqual(imported43.RemovedApps.Order()),"official removal fixture supports changing mixed selectors and custom policies");imported43.RemovedApps.Clear();Check(XmlPlanImport.Import(Xml(imported43),g).RemovedApps.Count==0,"official removal fixture can cancel all six choices");Check(XmlMerge.Read(actual43).SelectNodes("//*[local-name()='Password' or local-name()='LocalAccount']")!.Count==0,"official removal fixture has no account/password nodes");}
+var nativeRemoval43 = typeof(Program).Assembly.GetManifestResourceNames().Single(n => n.EndsWith("upstream-app-removal.xml"));
+using (var stream = typeof(Program).Assembly.GetManifestResourceStream(nativeRemoval43)!)
+using (var reader = new StreamReader(stream))
+{
+    var fixtureXml = reader.ReadToEnd();
+    var fixturePlan = XmlPlanImport.Import(fixtureXml, g);
+    Check(fixturePlan.RemovedApps.Order().SequenceEqual(new[] { "RemovePhotos", "RemoveTeams", "RemoveCopilot", "RemoveOneDrive", "RemoveNotepad", "RemoveRecall" }.Order()),
+        "credential-free official removal fixture restores six choices");
+    const string layoutWrite = "Set-ItemProperty -LiteralPath $key -Name 'ConfigureStartPins' -Value $json -Type 'String';";
+    const string providerWrite = "Set-ItemProperty -LiteralPath $key -Name 'ConfigureStartPins_ProviderSet' -Value 1 -Type 'DWord';";
+    string expected = fixtureXml.Replace(layoutWrite, layoutWrite + "\n" + providerWrite, StringComparison.Ordinal);
+    Check(expected != fixtureXml && SameXml(expected, Xml(fixturePlan)), "official removal fixture upgrades only the legacy Start pins write");
+    fixturePlan.RemovedApps.Remove("RemoveCopilot");
+    fixturePlan.RemovedApps.Add("RemoveCalculator");
+    Check(XmlPlanImport.Import(Xml(fixturePlan), g).RemovedApps.Order().SequenceEqual(fixturePlan.RemovedApps.Order()),
+        "official removal fixture supports changing mixed selectors and custom policies");
+    fixturePlan.RemovedApps.Clear();
+    Check(XmlPlanImport.Import(Xml(fixturePlan), g).RemovedApps.Count == 0, "official removal fixture can cancel all six choices");
+    Check(XmlMerge.Read(fixtureXml).SelectNodes("//*[local-name()='Password' or local-name()='LocalAccount']")!.Count == 0,
+        "official removal fixture has no account/password nodes");
+}
 Console.WriteLine($"Final pre43 total: {count} tests passed.");
 
 p=Plan();p.RemovedApps.Add("RemovePhotos");var activeRemoval43=Xml(p);

@@ -121,6 +121,192 @@ static class NativeDeploymentTests
         Check(redactedDomain.ImportedXml!.SourceXml.Contains("[域加入凭据已遮蔽]") && redactedDomain.ImportedXml.Blockers.Length > 0, "redacted domain credentials are retained for review");
         Reject(() => g.Generate(redactedDomain), "redacted domain credentials cannot be exported");
         Check(!PlanStore.Serialize(domainPlan, false).Contains("SyntheticDomainCredential17") && Xml(domainPlan).Contains("SyntheticDomainCredential17"), "omit-secrets plan excludes original credentials while full export preserves them");
+
+        string Specialize(string xml) => Nodes(XmlMerge.Read(xml), "File")
+            .Single(file => file.GetAttribute("path").EndsWith(@"\Specialize.ps1", StringComparison.OrdinalIgnoreCase)).InnerText;
+        foreach (string architecture in new[] { "amd64", "arm64", "x86" })
+        foreach (bool peersOff in new[] { false, true })
+        foreach (bool animationOff in new[] { false, true })
+        {
+            var policy = Plan();
+            policy.Architecture = architecture;
+            policy.DisableDeliveryOptimizationPeers = peersOff;
+            policy.DisableFirstLogonAnimation = animationOff;
+            string output = Xml(policy);
+            string script = Specialize(output);
+            Check(script.Contains("/v DODownloadMode /t REG_DWORD /d 0 /f;") == peersOff &&
+                script.Contains("/v EnableFirstLogonAnimation /t REG_DWORD /d 0 /f;") == animationOff,
+                "the optional specialize policies are generated independently");
+            var importedPolicy = XmlPlanImport.Import(Strip(output), g);
+            Check(importedPolicy.DisableDeliveryOptimizationPeers == peersOff && importedPolicy.DisableFirstLogonAnimation == animationOff &&
+                Same(output, Xml(importedPolicy)), "native policy commands import without a snapshot");
+            var savedPolicy = PlanStore.Deserialize(PlanStore.Serialize(policy, false));
+            Check(savedPolicy.DisableDeliveryOptimizationPeers == peersOff && savedPolicy.DisableFirstLogonAnimation == animationOff,
+                "policy choices survive saving without credentials");
+        }
+
+        var originalPolicy = Plan();
+        originalPolicy.DisableDeliveryOptimizationPeers = originalPolicy.DisableFirstLogonAnimation = true;
+        var importedPolicies = XmlPlanImport.Import(Strip(Xml(originalPolicy)), g);
+        importedPolicies.ComputerName = "POLICY-EDIT";
+        var oldPolicyJson = JsonNode.Parse(PlanStore.Serialize(importedPolicies, true))!.AsObject();
+        oldPolicyJson.Remove(nameof(InstallPlan.DisableDeliveryOptimizationPeers));
+        oldPolicyJson.Remove(nameof(InstallPlan.DisableFirstLogonAnimation));
+        oldPolicyJson["ImportedXml"]!["BaselineXml"] = Encoding.UTF8.GetString(g.GenerateImportBaseline(Plan()));
+        var restoredPolicy = PlanStore.Deserialize(oldPolicyJson.ToJsonString());
+        Check(restoredPolicy.DisableDeliveryOptimizationPeers && restoredPolicy.DisableFirstLogonAnimation &&
+            restoredPolicy.ComputerName == "POLICY-EDIT", "old imported JSON recovers both recognized options and retains pending edits");
+        restoredPolicy.DisableDeliveryOptimizationPeers = false;
+        string editedPolicy = Xml(restoredPolicy);
+        Check(!Specialize(editedPolicy).Contains("DODownloadMode") && Specialize(editedPolicy).Contains("EnableFirstLogonAnimation") &&
+            Nodes(XmlMerge.Read(editedPolicy), "ComputerName").Any(n => n.InnerText == "POLICY-EDIT"),
+            "editing a recovered option removes only its policy");
+
+        var custom = XmlMerge.Read(Strip(Xml(originalPolicy)));
+        var customStage = Nodes(custom, "File").Single(file => file.GetAttribute("path").EndsWith(@"\Specialize.ps1"));
+        string line = customStage.InnerText.Split('\n').Single(text => text.Contains("DODownloadMode"));
+        customStage.InnerText = customStage.InnerText.Replace(line, "\t\tif ($false) { " + line.Trim() + " }");
+        var importedCustom = XmlPlanImport.Import(custom.OuterXml, g);
+        Check(!importedCustom.DisableDeliveryOptimizationPeers && importedCustom.DisableFirstLogonAnimation &&
+            Specialize(Xml(importedCustom)) == customStage.InnerText, "ambiguous delivery command remains in the original script");
+        importedCustom.DisableDeliveryOptimizationPeers = true;
+        Reject(() => g.Generate(importedCustom), "a UI policy cannot overwrite an ambiguous imported command");
+        Check(g.ReviewImportedXml(importedCustom).RegistryEdits[nameof(InstallPlan.DisableDeliveryOptimizationPeers)].Contains("Specialize.ps1"),
+            "the blocking policy conflict identifies the original script");
+
+        const string oldMenu = "86ca1aa0-34aa-4e8b-a509-50c905bae2a2";
+        const string newMenu = "51668040-5e31-4023-bbe3-149163bd80f1";
+        XmlElement UserOnce(XmlDocument doc) => Nodes(doc, "File")
+            .Single(file => file.GetAttribute("path").EndsWith(@"\UserOnce.ps1", StringComparison.OrdinalIgnoreCase));
+        string LegacyMenuXml(string xml)
+        {
+            var doc = XmlMerge.Read(xml);
+            var stage = UserOnce(doc);
+            var lines = stage.InnerText.Replace("\r\n", "\n").Split('\n').ToList();
+            int start = lines.FindIndex(line => line.Contains("CurrentBuildNumber"));
+            string command = "\t\t" + lines.Single(line => line.Contains(oldMenu)).Trim();
+            lines.RemoveRange(start - 1, 5);
+            lines.Insert(start - 1, command);
+            stage.InnerText = string.Join('\n', lines);
+            return doc.OuterXml;
+        }
+        var menu = Plan();
+        Check(!menu.ClassicContextMenu && !Xml(menu).Contains(oldMenu) && !Xml(menu).Contains(newMenu),
+            "classic menu stays off by default");
+        menu.ClassicContextMenu = true;
+        menu.LaunchToThisPC = true;
+        string currentMenuXml = Xml(menu);
+        string currentMenuScript = UserOnce(XmlMerge.Read(currentMenuXml)).InnerText;
+        Check(currentMenuScript.Contains("InstallationType -eq 'Client'") &&
+            currentMenuScript.Contains("CurrentBuildNumber -ge 22000") &&
+            currentMenuScript.Split('\n').Count(line => line.Contains(oldMenu)) == 1 &&
+            currentMenuScript.Split('\n').Count(line => line.Contains(newMenu)) == 1,
+            "current classic menu writes both per-user overrides inside the Windows 11 client guard");
+        var currentMenu = XmlPlanImport.Import(Strip(currentMenuXml), g);
+        Check(currentMenu.ClassicContextMenu && Same(currentMenuXml, Xml(currentMenu)), "current classic menu imports without its snapshot");
+        foreach (bool snapshot in new[] { false, true })
+        {
+            var legacyMenu = XmlMerge.Read(LegacyMenuXml(Strip(currentMenuXml)));
+            if (snapshot) XmlPlanImport.AddSnapshot(legacyMenu, menu);
+            var importedMenu = XmlPlanImport.Import(legacyMenu.OuterXml, g);
+            Check(importedMenu.ClassicContextMenu && importedMenu.LaunchToThisPC &&
+                !importedMenu.ImportedXml!.SourceXml.Contains(newMenu), "legacy native classic menu imports as selected");
+            string upgraded = UserOnce(XmlMerge.Read(Xml(importedMenu))).InnerText;
+            Check(upgraded == currentMenuScript, "export upgrades only the recognized legacy menu block");
+
+            var importedState = importedMenu.ImportedXml!;
+            importedState.BaselineXml = LegacyMenuXml(importedState.BaselineXml);
+            var savedMenu = PlanStore.Deserialize(PlanStore.Serialize(importedMenu, true));
+            Check(savedMenu.ClassicContextMenu && UserOnce(XmlMerge.Read(Xml(savedMenu))).InnerText == currentMenuScript,
+                "older JSON baselines gain the updated classic menu script on export");
+            savedMenu.ClassicContextMenu = false;
+            string disabled = UserOnce(XmlMerge.Read(Xml(savedMenu))).InnerText;
+            Check(!disabled.Contains(oldMenu) && !disabled.Contains(newMenu) && disabled.Contains("-Name 'LaunchTo'"),
+                "unchecking an imported classic menu removes both writes and preserves other per-user settings");
+        }
+        var menuOnly = Plan();
+        menuOnly.ClassicContextMenu = true;
+        var oldMenuOnly = XmlPlanImport.Import(LegacyMenuXml(Strip(Xml(menuOnly))), g);
+        oldMenuOnly.ClassicContextMenu = false;
+        Check(!Xml(oldMenuOnly).Contains("UserOnce.ps1"), "cancelling the only classic menu action removes the generated runner");
+
+        var unknownMenu = XmlMerge.Read(LegacyMenuXml(Strip(currentMenuXml)));
+        var unknownStage = UserOnce(unknownMenu);
+        unknownStage.InnerText = unknownStage.InnerText.Replace(oldMenu, newMenu, StringComparison.Ordinal);
+        var ambiguousMenu = XmlPlanImport.Import(unknownMenu.OuterXml, g);
+        Check(!ambiguousMenu.ClassicContextMenu && UserOnce(XmlMerge.Read(Xml(ambiguousMenu))).InnerText == unknownStage.InnerText,
+            "a non-native single-key override survives import without being marked as enabled");
+        ambiguousMenu.ClassicContextMenu = true;
+        try { _ = g.Generate(ambiguousMenu); throw new InvalidOperationException("Overlapping classic menu scripts passed export."); }
+        catch (ConfigurationValidationException error)
+        {
+            Check(error.Field == nameof(InstallPlan.ClassicContextMenu) &&
+                ConfigurationErrorLocation.FromException(error)?.Setting.Target == "SettingAnchor146",
+                "overlapping classic menu scripts point back to the setting");
+        }
+
+        const string pinProvider = "Set-ItemProperty -LiteralPath $key -Name 'ConfigureStartPins_ProviderSet' -Value 1 -Type 'DWord';";
+        const string writePins = "Set-ItemProperty -LiteralPath $key -Name 'ConfigureStartPins' -Value $json -Type 'String';";
+        const string pinPath = @"C:\Windows\Setup\Scripts\SetStartPins.ps1";
+        const string customPins = """{"pinnedList":[{"packagedAppId":"windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel"},{"desktopAppId":"Microsoft.Windows.Explorer"}]}""";
+        XmlElement PinFile(XmlDocument doc) => Nodes(doc, "File").Single(file => file.GetAttribute("path") == pinPath);
+        string OldPins(string xml)
+        {
+            var doc = XmlMerge.Read(xml);
+            var helper = PinFile(doc);
+            helper.InnerText = helper.InnerText.ReplaceLineEndings("\n").Replace("\n" + pinProvider, "", StringComparison.Ordinal);
+            return doc.OuterXml;
+        }
+        var pinPlan = Plan();
+        Check(!Xml(pinPlan).Contains("SetStartPins.ps1") && !Xml(pinPlan).Contains("ConfigureStartPins_ProviderSet"),
+            "Windows defaults omit the Start pins helper and provider override");
+        foreach (string mode in new[] { "移除全部固定应用", ShellSettings.CustomJson })
+        {
+            pinPlan.StartPinsMode = mode;
+            pinPlan.StartPinsJson = customPins;
+            string expectedJson = mode == ShellSettings.CustomJson ? customPins : """{"pinnedList":[]}""";
+            var current = XmlMerge.Read(Strip(Xml(pinPlan)));
+            string script = PinFile(current).InnerText.ReplaceLineEndings("\n").Trim();
+            Check(script.StartsWith("$json = '" + expectedJson + "';\n", StringComparison.Ordinal) &&
+                script.Contains("Version.Build -lt 20000") && script.EndsWith(writePins + "\n" + pinProvider, StringComparison.Ordinal) &&
+                script.IndexOf(pinProvider, StringComparison.Ordinal) == script.LastIndexOf(pinProvider, StringComparison.Ordinal) &&
+                Nodes(current, "File").Single(f => f.GetAttribute("path").EndsWith(@"\Specialize.ps1")).InnerText.Contains("& '" + pinPath + "';"),
+                "specialize deploys the selected pin layout followed by a single DWORD provider flag: " + mode);
+            var legacyPins = XmlPlanImport.Import(OldPins(current.OuterXml), g);
+            Check(legacyPins.StartPinsMode == mode && Same(Xml(legacyPins), current.OuterXml),
+                "an unmodified historical pin helper upgrades on re-export: " + mode);
+            legacyPins.ImportedXml!.BaselineXml = OldPins(legacyPins.ImportedXml.BaselineXml);
+            var saved = PlanStore.Deserialize(PlanStore.Serialize(legacyPins, true));
+            saved.StartPinsMode = ShellSettings.CustomJson;
+            saved.StartPinsJson = """{"pinnedList":[{"desktopAppLink":"C:\\O'Brien\\Example.lnk"}],"applyOnce":false}""";
+            string edited = PinFile(XmlMerge.Read(Xml(saved))).InnerText;
+            Check(edited.Contains("O''Brien") && edited.Contains(pinProvider), "editing a historical JSON plan updates both the pin list and provider flag");
+            saved.StartPinsMode = "使用默认固定应用";
+            Check(!Xml(saved).Contains("SetStartPins.ps1"), "switching an imported layout to Windows defaults removes the helper and its invocation");
+        }
+        var modifiedPins = XmlMerge.Read(OldPins(Strip(Xml(pinPlan))));
+        var modifiedHelper = PinFile(modifiedPins);
+        modifiedHelper.InnerText = modifiedHelper.InnerText.Replace(writePins, writePins + "\nWrite-Output 'custom action';", StringComparison.Ordinal);
+        var importedModified = XmlPlanImport.Import(modifiedPins.OuterXml, g);
+        Check(PinFile(XmlMerge.Read(Xml(importedModified))).InnerText == modifiedHelper.InnerText,
+            "an imported manually edited pin helper remains intact on re-export");
+
+        foreach (string invalid in new[] { """{"pinnedList":[],"pinnedList":[]}""",
+            """{"pinnedList":[{"packagedAppId":"Example.App","PackagedAppId":"Example.Other"}]}""",
+            """{"pinnedList":[],"applyOnce":"true"}""" })
+        {
+            var layout = Plan();
+            layout.StartPinsMode = ShellSettings.CustomJson;
+            layout.StartPinsJson = invalid;
+            try { _ = g.Generate(layout); throw new InvalidOperationException("Ambiguous Start layout passed export."); }
+            catch (ConfigurationValidationException error)
+            {
+                Check(error.Field == nameof(InstallPlan.StartPinsJson), "invalid JSON points to the Start layout editor");
+            }
+        }
+        ShellSettings.ValidateDocument("pins", """{"applyOnce":true,"pinnedList":[]}""");
+        ShellSettings.ValidateDocument("pins", """{"applyOnce":false,"pinnedList":[{"packagedAppId":"Example.App"}]}""");
+        Check(true, "documented boolean ApplyOnce layouts pass validation");
         return count;
     }
 }

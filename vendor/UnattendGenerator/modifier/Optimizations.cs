@@ -251,6 +251,16 @@ class OptimizationsModifier(ModifierContext context) : Modifier(context)
         break;
     }
 
+    if (Configuration.DisableDeliveryOptimizationPeers)
+    {
+      SpecializeScript.Append("""reg.exe add "HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization" /v DODownloadMode /t REG_DWORD /d 0 /f;""");
+    }
+
+    if (Configuration.DisableFirstLogonAnimation)
+    {
+      SpecializeScript.Append("""reg.exe add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v EnableFirstLogonAnimation /t REG_DWORD /d 0 /f;""");
+    }
+
     if (Configuration.DisableWindowsUpdate)
     {
       string xmlFile = EmbedXmlFileFromResource("PauseWindowsUpdate.xml");
@@ -487,7 +497,13 @@ class OptimizationsModifier(ModifierContext context) : Modifier(context)
 
     if (Configuration.ClassicContextMenu)
     {
-      UserOnceScript.Append(@"reg.exe add ""HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32"" /ve /f;");
+      UserOnceScript.Append("""
+        $windows = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -ErrorAction SilentlyContinue;
+        if ($windows.InstallationType -eq 'Client' -and [int] $windows.CurrentBuildNumber -ge 22000) {
+          reg.exe add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /ve /f;
+          reg.exe add "HKCU\Software\Classes\CLSID\{51668040-5e31-4023-bbe3-149163bd80f1}\InprocServer32" /ve /f;
+        }
+        """);
       UserOnceScript.RestartExplorer();
     }
 

@@ -2,6 +2,15 @@
 
 [Back to the README](README_EN.md) · [简体中文](CHANGELOG.md)
 
+## V1.59 setup options and Windows 11 Start menu improvements (release date TBD)
+
+- Add an option under OOBE → Windows Update to disable Delivery Optimization peering. It is off by default. Windows Update can still download from HTTP sources when enabled. [#46](https://github.com/tigerJX95/UnattendLocal/issues/46)
+- Add an OOBE option to turn off the first sign-in animation. It is off by default. Enabling it also hides the Microsoft account service opt-in prompt at first sign-in. [#47](https://github.com/tigerJX95/UnattendLocal/issues/47)
+- Check Windows 11 Start layout JSON both in the editor and before export. Duplicate properties or a non-boolean `applyOnce` value trigger an error. If export is blocked, Go to opens the layout editor. [#48](https://github.com/tigerJX95/UnattendLocal/issues/48)
+- Improve Start pin deployment on Windows 11 26H2. New users see either no pins or the specified apps in the configured order at first sign-in. Export upgrades recognized legacy Start pin scripts. [#49](https://github.com/tigerJX95/UnattendLocal/issues/49)
+- Improve classic context menu compatibility on Windows 11 26H2. Export adds the required settings to recognized single-entry configurations imported from older versions. [#50](https://github.com/tigerJX95/UnattendLocal/issues/50)
+- Improve navigation from export errors. When the setting card fits in the window, Go to shows its instructions, controls and editor together. In a smaller window, it brings the affected field into view.
+
 ## V1.58.2 fixes XML import and password merging
 
 - Fix XML export retaining the old plaintext account password when only leading or trailing spaces were changed. The matching automatic logon password is updated as well.
@@ -221,7 +230,6 @@ See [PE script installation](docs/GeneratedPe.md).
 - Confirm that the selected installation image exists before DISM inspection; stop before disk discovery and partitioning when it is missing.
 - Require an exact zero exit status after DiskPart; any other return stops deployment before applying the Windows image.
 - Retain the V1.33 recovery-partition, WinRE, and prerequisite-aware search behavior without changing the selected disk mode.
-- Keep the existing Windows Setup installation path unchanged and extend PE regression checks.
 
 See [PE script installation](docs/GeneratedPe.md).
 
@@ -292,7 +300,7 @@ Usage: [Deployment settings](docs/DeploymentTuning.md) · [PE installation](docs
 - Navigate to and highlight missing disk-wipe, format and custom-partition-script risk confirmations. Users must still review and confirm them manually.
 - Add setting destinations for image names and indices, target disks and partitions, partition layouts and sizes.
 - Reuse the existing error-navigation and settings-search paths without relaxing validation or destructive-operation consent.
-- Update Chinese and English page guidance, dynamic tooltips, export errors and regression coverage.
+- Update Chinese and English page guidance, dynamic tooltips and export errors.
 
 Usage: [PE installation](docs/GeneratedPe.md).
 
@@ -304,7 +312,6 @@ Usage: [PE installation](docs/GeneratedPe.md).
 - Validate custom selector line limits consistently for CR, LF and CRLF line endings.
 - Reject duplicate JSON members recursively and validate null string fields before compatibility migration.
 - Reuse the validated JSON document to reduce repeated parsing during plan loading.
-- Add partition validation, configuration recovery and Windows selector simulation cases.
 - Fix untranslated account destinations and tooltips in English export validation dialogs. Use “Go to” for the navigation button, explain its purpose and destination in the tooltip, and prevent clipped button labels.
 - Localize tooltips consistently for search, theme switching, color selection and configuration summaries.
 - Fix untranslated disk summaries, preview notices and redaction placeholders in the English XML preview. Existing previews follow UI language changes while preserving user text, scripts and actual export content.
@@ -320,9 +327,9 @@ Usage: [PE installation](docs/GeneratedPe.md).
 - Support x64 PE with UEFI/GPT, BIOS/MBR or firmware-matched layout. Conflicting fixed layouts stop; firmware-boot-manager bcdedit remains GPT-only.
 - Require one valid index from custom scripts within 60 seconds, with exit code 0 and empty stderr. Extra output and failures stop selection. These scripts are trusted executable code, not sandboxed.
 - Include bilingual UI, search, error locations, condition summaries, JSON persistence and original-XML restoration, with short-fragment export for PE command-length limits.
-- Include the six-case VM checklist and Windows-only selector runtime simulations.
+- Document disk selection for UEFI/GPT, BIOS/MBR and systems with multiple disks.
 
-Usage: [PE installation](docs/GeneratedPe.md) · [Deployment validation](docs/PeDeploymentValidation.md).
+Usage: [PE installation](docs/GeneratedPe.md) · [PE deployment guidance](docs/PeDeploymentValidation.md).
 
 ## V1.26 MSI installation and Windows Sandbox
 
@@ -422,7 +429,6 @@ Requirements and examples: [Practical script templates](docs/ScriptTemplates.md)
 - Add a local Ping template allowing IPv4/IPv6 echo requests from the local subnet on Private and Domain profiles. It keeps the firewall enabled and adds no Public-profile exception. Reruns update owned rules; conflicting names belonging to another application stop the script.
 - Add a template to turn off solicited Windows Remote Assistance during System. It preserves existing RDP, Quick Assist and third-party remote access settings.
 - Add editable script names. Templates supply a name, lists show name, stage and format, and duplication preserves the name. Plans and valid local XML restoration records retain names without changing executable commands or script filenames.
-- Capture expected simulated installation warnings inside verification tests, showing an explicit simulation notice and results instead of misleading build warnings.
 
 Details: [Practical script templates](docs/ScriptTemplates.md).
 

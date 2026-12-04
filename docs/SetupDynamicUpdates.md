@@ -21,7 +21,7 @@
 
 原生 XML 中完整识别的 Enable 和/或 WillShowUI 可恢复并继续编辑；默认值与明确填写的值分别保留。只认实际 XML，不依据注释猜测。未知字段、重复项、不同结构、不能识别的值或自定义 PE/DISM 流程保持原文，并在此区域显示只读。无法可靠迁移旧方案的编辑基准时阻止导出，保留待处理修改，要求重新导入原 XML。
 
-更改此项不会联动自动登录、隐私文件保留或安装后的更新策略。使用匹配镜像在 Windows SIM 验证后，在一次性虚拟机核对联机/离线安装及界面行为。
+此项只影响安装程序的动态更新。可用性取决于安装介质、Setup 版本、网络连接和策略。可在 Windows SIM 中用目标镜像核对组件。
 
 ## English
 
@@ -31,7 +31,7 @@ This writes native `windowsPE / Microsoft-Windows-Setup / DynamicUpdate` setting
 
 Fully recognized native Enable and/or WillShowUI settings are restored for editing. Unknown fields, duplicate or unrecognized structures/values and custom PE/DISM flows retain their original XML with a visible read-only state. Older imported plans migrate only when their editing baseline can be matched reliably; otherwise export stops while pending edits are retained. Automatic logon and privacy-file retention remain independent.
 
-Actual support depends on installation media, Setup version, connectivity and policy. Validate against the target image in Windows SIM and test online/offline installation in a disposable VM.
+Availability depends on the installation media, Setup version, network connection and policy. Use Windows SIM with the target image to check the component.
 
 ## Microsoft references
 

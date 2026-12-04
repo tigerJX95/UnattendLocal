@@ -27,6 +27,8 @@ public static class Recommendations {
   [nameof(InstallPlan.DisablePointerPrecision)]=global::UnattendLocal.Localization.UiText.Source("text.1b85d20d3d80"),
   [nameof(InstallPlan.StickyKeysMode)]=global::UnattendLocal.Localization.UiText.Source("text.a7a300550c3b"),
   [nameof(InstallPlan.DisableAppSuggestions)]=global::UnattendLocal.Localization.UiText.Source("text.3ed6c2276e6f"),
+  [nameof(InstallPlan.DisableDeliveryOptimizationPeers)]=global::UnattendLocal.Localization.UiText.Source("v159.deliveryPeers"),
+  [nameof(InstallPlan.DisableFirstLogonAnimation)]=global::UnattendLocal.Localization.UiText.Source("v159.firstLogonAnimation"),
   [nameof(InstallPlan.DisableWindowsUpdate)]=global::UnattendLocal.Localization.UiText.Source("text.fdbaf6354d26"),
   [nameof(InstallPlan.HideEdgeFre)]=global::UnattendLocal.Localization.UiText.Source("text.b056a04e2c72"),
   [nameof(InstallPlan.DisableEdgeStartupBoost)]=global::UnattendLocal.Localization.UiText.Source("text.ba38fe793667"),

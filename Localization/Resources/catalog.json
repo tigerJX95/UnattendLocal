@@ -13818,12 +13818,12 @@
     "ProtectedTokens": []
   },
   "text.d77b4ce8344e": {
-    "Source": "在 Windows 11 中使用经典右键菜单，减少进入“显示更多选项”的操作。在每位用户首次登录时应用并刷新资源管理器；不同 Windows 11 版本的实际表现可能不同。Windows 10 本来使用经典菜单。取消时沿用目标系统默认菜单。",
+    "Source": "在目标 Windows 11 中使用经典右键菜单。勾选后，在每位用户首次登录时应用兼容设置并刷新资源管理器。效果可能随 Windows 更新而变化。",
     "Contexts": [
       "Desktop/HelpCatalog.cs:171"
     ],
     "RawArgs": [],
-    "SourceHash": "d77b4ce8344ede84f35ced4a89e2c7f08a8ebb36270551a8c82e69422c0afac2",
+    "SourceHash": "7b270456adf29d5fcf4f1386ac758db2f683dfe35be38cf1009a58e558c03b9e",
     "ProtectedTokens": []
   },
   "text.61f23ba07fe9": {
@@ -22687,12 +22687,12 @@
     "ProtectedTokens": []
   },
   "text.69259114354e": {
-    "Source": "　　此设置可减少进入“显示更多选项”的操作。原生成器记录，Windows 11 的 26100.9974、26200.9974 和 26300.9974 及各自分支的后续更新已不再响应此设置。",
+    "Source": "　　默认不勾选。勾选后，在目标 Windows 11 中写入两项兼容设置，减少进入“显示更多选项”的操作。实际效果取决于 Windows 版本和累积更新。",
     "Contexts": [
       "Desktop/MainWindow.xaml:Text"
     ],
     "RawArgs": [],
-    "SourceHash": "8a3a4186dda19c7c854f992abc7cd1cd969be3bfa238f717a0c334e582830e6c",
+    "SourceHash": "2a3dc21bf7e45f17b575e4bea27146b60378359acbbda8f39a42ef1f317910f7",
     "ProtectedTokens": []
   },
   "text.cfc384b2020a": {
@@ -39706,6 +39706,64 @@
     ],
     "RawArgs": [],
     "SourceHash": "8c7b9802ba38fc642667c9361273e6d491073a3938145d9ba7a228f86ddfa79e",
+    "ProtectedTokens": []
+  },
+  "v159.deliveryPeers": {
+    "Source": "禁用传递优化的对等传输",
+    "Contexts": [
+      "Core/Recommendations.cs",
+      "Desktop/MainWindow.xaml:Content",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "dd0a48b83aef536db23867472abad3e1f9399b61d3f8e6fd52eea6875f2dd192",
+    "ProtectedTokens": []
+  },
+  "v159.deliveryPeers.help": {
+    "Source": "默认不勾选。启用后，目标 Windows 的传递优化使用 HTTP 源下载，不与其他设备交换更新内容。Windows 更新仍可正常下载。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml:Text"
+    ],
+    "RawArgs": [],
+    "SourceHash": "856a8221c2faa6f4149edf9500e256a1a243fc129dba1c612282bb550b687043",
+    "ProtectedTokens": []
+  },
+  "v159.firstLogonAnimation": {
+    "Source": "关闭首次登录动画",
+    "Contexts": [
+      "Core/Recommendations.cs",
+      "Desktop/MainWindow.xaml:Content",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "1c060f588ac9f416e6034c320286454179f6c199550b755706fa5d4a677fffb1",
+    "ProtectedTokens": []
+  },
+  "v159.firstLogonAnimation.help": {
+    "Source": "默认不勾选。启用后，目标 Windows 在用户首次登录时跳过动画。此策略也会隐藏微软账户首次登录时的服务加入提示。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml:Text"
+    ],
+    "RawArgs": [],
+    "SourceHash": "63a5ae585a1f301dd490baada83cdf3c8272e269283904ad44d9b66abc8a8e4b",
+    "ProtectedTokens": []
+  },
+  "v159.pins.duplicate": {
+    "Source": "开始菜单布局 JSON 包含重复字段，请为每个字段保留一个值。",
+    "Contexts": [
+      "Core/ShellSettings.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "840b5ecdbe36697b7bdb6211f82985677191263ba7c45882cb981c878150ff19",
+    "ProtectedTokens": []
+  },
+  "v159.pins.applyOnce": {
+    "Source": "开始菜单布局 JSON 的 applyOnce 必须为布尔值 true 或 false。",
+    "Contexts": [
+      "Core/ShellSettings.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "c210c4c07750f9f51773599e4961d139b684d8bd4816f45252548f59eecc10b8",
     "ProtectedTokens": []
   }
 }

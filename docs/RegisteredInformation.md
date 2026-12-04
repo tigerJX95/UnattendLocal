@@ -29,7 +29,7 @@ Fully recognized single native fields are imported from specialize, oobeSystem, 
 
 Older imported plans migrate only when missing fields and their editing baseline can be matched reliably, retaining other pending changes. Otherwise export stops and requests a fresh XML import. Omitted source XML is never replaced by editor defaults.
 
-JSON retains entered names even when unchecked or credentials are omitted. Enabled names are visible in previews; unchecked names are excluded from the XML restore note. Review personal and organization information before sharing. Validate using the target image in Windows SIM and a disposable VM; the selected installation pass must actually execute.
+JSON retains entered names even when unchecked or credentials are omitted. Enabled names are visible in previews; unchecked names are excluded from the XML restore note. Review personal and organization information before sharing. Use Windows SIM to check the target image. The selected installation pass must run for the setting to take effect.
 
 ## Microsoft references
 

@@ -30,6 +30,10 @@ V1.11 shows a setting location and Go to edit for errors with an explicit field 
 
 Navigation only changes presentation and focus. It does not enable settings or overwrite values. Source XML blockers offer View import details. File read failures, candidate-file import errors and errors without a known destination keep their original explanation and do not incorrectly point to the current plan. Existing validation remains enforced.
 
+V1.59 中，点击「前往修改」后，窗口空间足够时会显示整张设置卡片，包括说明、按钮和输入框。卡片过高时会优先显示出错的控件。例如，Windows 11 开始菜单布局 JSON 有误时，会显示编辑框并选中内容，方便直接修改。
+
+In V1.59, Go to brings the whole setting card into view when it fits, including its instructions, buttons and input field. If the card is taller than the window, the affected control takes priority. For a Windows 11 Start layout JSON error, the editor receives focus and its contents are selected for editing.
+
 ## 💬 分行帮助与配置状态
 
 设置帮助、按钮、下拉选项、应用移除和搜索结果的悬停说明按独立规则分行。标题、当前状态与填写说明分开；应用移除的“匹配项：”继续独占一行，标识逐项列出。命令、路径和括号/引号内的技术内容保持完整。

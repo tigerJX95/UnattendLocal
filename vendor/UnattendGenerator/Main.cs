@@ -355,6 +355,9 @@ public record class Configuration(
   IStartFolderSettings StartFolderSettings
 )
 {
+  public bool DisableDeliveryOptimizationPeers { get; init; }
+  public bool DisableFirstLogonAnimation { get; init; }
+
   public static Configuration Default => new(
     LanguageSettings: new InteractiveLanguageSettings(),
     AccountSettings: new InteractiveMicrosoftAccountSettings(),

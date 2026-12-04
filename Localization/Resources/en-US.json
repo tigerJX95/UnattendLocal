@@ -1421,7 +1421,7 @@
   "text.0d84f5971c39": "Use Windows default settings: Hide files with Hidden properties. Hide protected operating system files: Show normal hidden files, hide files with Hidden and System properties only. Show all files: Show common hidden files with protected operating system files, suitable for users who need to view system files. Show files without changing file properties or access privileges, or deleting or modifying files.",
   "text.b07f68eeaeba": "Enables to display extensions of the known file type, such as .txt, .exe, .pdf, to facilitate the confirmation of the full file name. Use Windows to hide the known type extension by default. This setting does not rename the file or change the default opening method.",
   "text.394d87c545a0": "Windows 11 classic right-click menu",
-  "text.d77b4ce8344e": "Use the classic right-key menu in Windows 11 to reduce the entry to Show More Options. Apply and refresh the resource manager when each user first logs in; different from Windows 11 may actually perform differently. Windows 10 used the classic menu. Use the target system default menu when canceling.",
+  "text.d77b4ce8344e": "Use the classic context menu in the target Windows 11 installation. This applies the compatibility settings and refreshes File Explorer at each user’s first sign-in. Windows updates may change the result.",
   "text.61f23ba07fe9": "Hide folder/desktop hover descriptions",
   "text.cad50ac4f430": "Turns off the popup description when hovering over a folder and desktop item after permission to do so. This does not affect the suspension hint of this tool; it does not close the Windows notification or preclude opening the attribute window. At close, follow the Windows default display.",
   "text.e5759a52b98c": "When enabled, enter this computer on the newly opened resource manager instead of \" Quick Access \" or \" Home Page \" for Windows 11. Do not delete the fixed items in the quick access, and do not change the default saving position; the system version and how it is opened will affect actual behaviour.",
@@ -2351,7 +2351,7 @@
   "text.99fa80f0314f": "Displays common hidden and protected system files; does not change attributes or access privileges.",
   "text.778d56de8a0e": "For example, the full file name \"Note.txt\" \"Procedure.exe\" is shown to facilitate the identification of the type of document.",
   "text.c5b5bf4be597": "New scheme uses the Windows default display behaviour. Show hidden files and display extensions as stand-alone settings.",
-  "text.69259114354e": "    This setting can reduce the need to open “Show more options.” The upstream generator reports that Windows 11 builds 26100.9974, 26200.9974, and 26300.9974 and later updates on those branches no longer honor it.",
+  "text.69259114354e": "    Off by default. When selected, writes two compatibility entries in the target Windows 11 installation to reduce the need to open “Show more options.” Results depend on the Windows build and cumulative updates.",
   "text.cfc384b2020a": "This does not affect setting tips in this tool or disable system notifications.",
   "text.49adf53cb64f": "Use the default Windows \"Quick Access \" or \" Home Page \" for cancellation. No fixed items will be deleted or the default saving position changed.",
   "text.5263509a15ee": "Choose the search entry style",
@@ -4205,5 +4205,11 @@
   "import.draft.retained": "The draft keeps the original commands for the following conflicting settings.",
   "import.draft.unapplied": "Some input could not be applied in the editor and is absent from the draft.",
   "import.draft.savedReview": "The XML draft was exported. See the notes at the top of the file.",
-  "import.draft.saved": "The XML draft was exported."
+  "import.draft.saved": "The XML draft was exported.",
+  "v159.deliveryPeers": "Disable Delivery Optimization peering",
+  "v159.deliveryPeers.help": "Off by default. When enabled, Delivery Optimization on the target Windows installation uses HTTP sources without exchanging update content with peers. Windows Update can still download updates.",
+  "v159.firstLogonAnimation": "Turn off the first sign-in animation",
+  "v159.firstLogonAnimation.help": "Off by default. When enabled, the target Windows installation skips the animation when users first sign in. This policy also hides the service opt-in prompt during a Microsoft account’s first sign-in.",
+  "v159.pins.duplicate": "Start layout JSON contains duplicate properties. Keep one value per property.",
+  "v159.pins.applyOnce": "The applyOnce property in Start layout JSON must be the boolean true or false."
 }

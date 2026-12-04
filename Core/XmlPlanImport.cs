@@ -313,6 +313,10 @@ public static class XmlPlanImport {
   var comparison=AppRemovalSettings.ComparisonDocument(source);
   ComputerNamingSettings.UpgradeLegacyPrompt(comparison);
   ComputerNamingSettings.UpgradeLegacyPrompt(baseline);
+  BooleanScriptSettings.UpgradeLegacyClassicMenu(comparison);
+  BooleanScriptSettings.UpgradeLegacyClassicMenu(baseline);
+  ShellSettings.UpgradeLegacyStartPins(comparison);
+  ShellSettings.UpgradeLegacyStartPins(baseline);
   var generated=baseline.SelectNodes("//*[local-name()='File']")!.Cast<XmlElement>().ToDictionary(f=>f.GetAttribute("path"),StringComparer.OrdinalIgnoreCase);
   foreach(XmlElement file in comparison.SelectNodes("//*[local-name()='File']")!) {
    string path=file.GetAttribute("path");

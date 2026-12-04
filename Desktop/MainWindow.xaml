@@ -1209,6 +1209,9 @@
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.9144eb929aa7}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
               <CheckBox x:Name="SettingAnchor124" Content="{loc:Source text.29d265ce3beb}" IsChecked="{Binding Plan.DisableAutomaticRestartSignOn}" Margin="0,14,0,0" ToolTip="{Binding DataContext.HelpTips[restartsignon],RelativeSource={RelativeSource AncestorType=Window}}"/>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.8d5c241f4063}" Foreground="{DynamicResource SecondaryBrush}"/>
+              <CheckBox x:Name="DisableFirstLogonAnimation" Content="{loc:Source v159.firstLogonAnimation}" IsChecked="{Binding Plan.DisableFirstLogonAnimation}" Margin="0,14,0,0"/>
+              <ContentControl Style="{StaticResource ImportedRegistryEdit}" Content="{Binding XmlRegistryEdits[DisableFirstLogonAnimation]}" Tag="DisableFirstLogonAnimation"/>
+              <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v159.firstLogonAnimation.help}" Foreground="{DynamicResource SecondaryBrush}"/>
               <CheckBox x:Name="SettingAnchor125" Content="{loc:Source text.4d0d421c643c}" IsChecked="{Binding Plan.PreventDeviceApps}" Margin="0,14,0,0" ToolTip="{Binding DataContext.HelpTips[deviceapps],RelativeSource={RelativeSource AncestorType=Window}}"/>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.5005acbf9356}" Foreground="{DynamicResource SecondaryBrush}"/>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.0a42415e8ac4}" Foreground="{DynamicResource WarningBrush}" Visibility="{Binding Plan.PreventDeviceApps,Converter={StaticResource VisibleWhen}}"/>
@@ -1228,6 +1231,9 @@
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.b13a9dd89dbd}" Foreground="{DynamicResource SecondaryBrush}"/>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.dc39bda19013}" Foreground="{DynamicResource WarningBrush}" Visibility="{Binding Plan.DisableWindowsUpdate,Converter={StaticResource VisibleWhen}}"/>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.edac0a84cba3}" Foreground="{DynamicResource SecondaryBrush}"/>
+              <CheckBox x:Name="DisableDeliveryOptimizationPeers" Content="{loc:Source v159.deliveryPeers}" IsChecked="{Binding Plan.DisableDeliveryOptimizationPeers}" Margin="0,14,0,0"/>
+              <ContentControl Style="{StaticResource ImportedRegistryEdit}" Content="{Binding XmlRegistryEdits[DisableDeliveryOptimizationPeers]}" Tag="DisableDeliveryOptimizationPeers"/>
+              <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v159.deliveryPeers.help}" Foreground="{DynamicResource SecondaryBrush}"/>
             </StackPanel></Border>
             <Border Style="{StaticResource Card}"><StackPanel x:Name="SettingAnchor131">
               <TextBlock Text="Microsoft Edge" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16"/>

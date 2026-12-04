@@ -21,7 +21,7 @@ XML 导入只编辑完整识别的本版原生结构：一个 windowsPE 组件�
 
 预览遮蔽该组件中 Credentials/Password 的内容；保存完整原 XML 或导出时仍保留原配置。省略凭据时不保存完整原 XML，下次需重新导入。旧方案仅在原文与缺失字段/编辑基准能可靠对应时补齐；冲突时保留待处理修改并要求重新导入。
 
-XML 结构检查不等于目标镜像兼容验证。请在 Windows SIM 中用对应镜像核对组件，再在一次性虚拟机或测试设备中确认驱动加载、安装和首次启动；本工具不探测驱动是否匹配或目录是否可达。
+请在 Windows SIM 中用目标镜像核对驱动组件，确认驱动与目标硬件及架构匹配，并确保安装环境可读取所选目录。
 
 ## 离线驱动目录
 
@@ -46,7 +46,7 @@ Check drive letters in target PE and avoid directories on partitions that will b
 
 Complete recognized native XML can be edited. Credentials, additional fields, nonstandard keys, duplicate components or custom PE flows are preserved and kept read-only. The displayed defaults do not describe an unrecognized source. Preview masks native driver-access passwords; full XML retention/export preserves the original credentials. Older plans migrate only when source and baseline can be matched reliably, preserving pending edits when a reimport is required.
 
-Validate against the target image in Windows SIM and test installation/boot in a disposable environment. XML structure checks do not prove driver compatibility or path availability.
+Use Windows SIM with the target image to check the driver component. Select drivers for the target hardware and architecture, and make sure Setup can read the driver directories.
 
 ### Offline driver directories
 

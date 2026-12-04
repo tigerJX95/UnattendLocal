@@ -1,15 +1,23 @@
 # UnattendLocal — Windows Unattended Setup Configuration Tool
 
+[简体中文](README.md) | **English** · [Contribute translations](Localization/README.md#english)
 
-[简体中文](README.md) | **English**
+## V1.59 setup options and Windows 11 Start menu improvements
 
-[Contribute translations](Localization/README.md#english)
+Release date to be determined.
 
-UnattendLocal is a Windows desktop tool with Simplified Chinese and English interfaces based on [Christoph Schneegans’ UnattendGenerator](https://github.com/cschneegans/unattend-generator). It lets you edit, check, and generate `autounattend.xml` for Windows 10 / 11 locally.
+- Add an option under OOBE → Windows Update to disable Delivery Optimization peering. It is off by default. Windows Update can still download from HTTP sources when enabled. [#46](https://github.com/tigerJX95/UnattendLocal/issues/46)
+- Add an OOBE option to turn off the first sign-in animation. It is off by default. Enabling it also hides the Microsoft account service opt-in prompt at first sign-in. [#47](https://github.com/tigerJX95/UnattendLocal/issues/47)
+- Check Windows 11 Start layout JSON both in the editor and before export. Duplicate properties or a non-boolean `applyOnce` value trigger an error. If export is blocked, Go to opens the layout editor. [#48](https://github.com/tigerJX95/UnattendLocal/issues/48)
+- Improve Start pin deployment on Windows 11 26H2. New users see either no pins or the specified apps in the configured order at first sign-in. Export upgrades recognized legacy Start pin scripts. [#49](https://github.com/tigerJX95/UnattendLocal/issues/49)
+- Improve classic context menu compatibility on Windows 11 26H2. Export adds the required settings to recognized single-entry configurations imported from older versions. [#50](https://github.com/tigerJX95/UnattendLocal/issues/50)
+- Improve navigation from export errors. When the setting card fits in the window, Go to shows its instructions, controls and editor together. In a smaller window, it brings the affected field into view.
 
-Current version: **V1.58.2**. When PE script installation is enabled, image selection switches to **By image index** and requires an index from the installation image; the regular Windows Setup path retains all image selection modes. Includes static IPv4/IPv6 dual stack, subnet-mask input, settings search, setup driver directories, Dynamic Update, partitioning, OOBE and account settings, and existing XML import/editing.
+[Version history](CHANGELOG_EN.md)
 
 ## 💡 Why this project exists
+
+UnattendLocal is a Windows desktop tool with Simplified Chinese and English interfaces based on [Christoph Schneegans’ UnattendGenerator](https://github.com/cschneegans/unattend-generator). It lets you edit, check, and generate `autounattend.xml` for Windows 10 / 11 locally.
 
 > Configure Windows installations offline, and reuse the settings next time.
 
@@ -17,7 +25,7 @@ UnattendLocal started as a personal tool for preparing Windows installation sett
 
 The project builds on Christoph Schneegans’ established generation core, organizes common options into a Chinese desktop interface, and adds saved plans, configuration summaries, checks, previews, and editing of existing XML. The aim is to make settings easier to understand and verify before generating a file.
 
-Publishing the project makes it available to people with similar needs and allows practical feedback to guide improvements. Development proceeds in small steps, prioritizing common features, configuration reliability, and installation testing.
+The project is available to anyone who wants to prepare and reuse Windows installation plans offline.
 
 Offline use means editing, saving, and generating configuration locally. Microsoft account sign-in, image downloads, and other network-dependent scripts still depend on connectivity in the target installation environment.
 
@@ -46,7 +54,7 @@ The displayed product key is a public generic installation key for selecting an 
 - Specify target Windows workgroup names and a Windows PE log directory, preserving unknown domain-join configuration.
 - Independently configure Windows registered-owner and organization information, without changing login accounts, computer names or activation.
 - Configure architecture, display language, region, keyboard, time zone, computer name, installation edition, and product keys.
-- Configure image selection, existing or automatic partitioning, system-partition sizing and a pre-partition pause, and CompactOS. Destructive disk operations include risk explanations and confirmation.
+- Configure image selection, existing or automatic partitioning, system-partition sizing and a pre-partition pause, and CompactOS. Destructive disk operations include risk explanations and confirmation. PE script installation requires the image index from your installation media. Regular Windows Setup supports all image selection modes.
 - Configure installation-stage Dynamic Update and UI behavior, plus INF driver directories accessible from target Windows PE.
 - Configure local accounts, passwords, initial sign-in, password expiration and lockout policies, Wi-Fi, offline installation, and OOBE.
 - Configure File Explorer, the Start menu, taskbar, desktop icons, visual effects, colors, backgrounds, and lock-screen images.
@@ -59,19 +67,9 @@ The displayed product key is a public generic installation key for selecting an 
 - Save and restore JSON plans; review summaries, recommended-setting differences, checks, redacted previews, and XML exports.
 - Import existing XML and edit supported settings while preserving unknown content. Export stops with an explanation when changes cannot be merged reliably.
 
-## V1.58.2 fixes XML import and password merging
-
-- Fix XML export retaining the old plaintext account password when only leading or trailing spaces were changed. The matching automatic logon password is updated as well.
-- Preserve legacy account lockout, keyboard lock, and Sticky Keys commands with out-of-range numeric values. Other recognized settings remain editable and exportable.
-- Widen Help and About and fit the initial height to the About content. When space is limited, the page scrolls and keeps partially visible text out of the opening view.
-
-[XML import](docs/XmlImport.md) · [PE script installation](docs/GeneratedPe.md)
-
-[Version history](CHANGELOG_EN.md)
-
 ## 📦 Download and usage
 
-Download and run the matching Windows x64 executable from the repository’s [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page: `UnattendLocal_V1.58.2_x64_SelfContained.exe` or `UnattendLocal_V1.58.2_x64_FrameworkDependent.exe`. Choose `UnattendLocal_V1.58.2_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.58.2_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features. Use a virtual machine for initial testing.
+Published Windows x64 builds are available on the [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page. For V1.59, choose `UnattendLocal_V1.59_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.59_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features.
 
 1. Choose a recommended, custom, or minimal starting point from New configuration, or use Open configuration to continue editing an existing file.
 2. Adjust system, appearance, and application removal options as needed.
@@ -84,16 +82,17 @@ Open configuration accepts Windows answer XML and JSON plans. Open an answer XML
 
 ### Related guides
 
+- [XML import](docs/XmlImport.md) — Open an existing answer file, edit supported settings, and export the updated XML.
+- [PE script installation](docs/GeneratedPe.md) — Choose an installation image index and configure the target disk and partition layout.
 - See [IPv4 / IPv6 configuration](docs/StaticIP.md) and [V1.0 scope](docs/V1Scope.md).
 - See [Help and About](docs/About.md) for the information window and license texts.
 - See [First logon](docs/FirstLogon.md) for sign-in options.
-- See [XML import](docs/XmlImport.md) for importing and cancelling.
 - See [Settings search](docs/SettingsSearch.md) for finding options.
 
 ### Compatibility junctions
 
 - The compatibility-junction option removes items within its specified scope based on the ReparsePoint attribute, which may include other reparse points.
-- Deleted links are not restored; validate the operation in a virtual machine first.
+- Review the affected paths before enabling this option. You must restore any deleted links yourself.
 
 ### Computer naming
 
