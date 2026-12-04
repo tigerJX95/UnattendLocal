@@ -136,6 +136,8 @@ public class InstallPlan : Observable {
  private bool _IgnoreCapsLock; public bool IgnoreCapsLock {get=>_IgnoreCapsLock;set=>Set(ref _IgnoreCapsLock,value);}
  private bool _IgnoreScrollLock; public bool IgnoreScrollLock {get=>_IgnoreScrollLock;set=>Set(ref _IgnoreScrollLock,value);}
  private bool _DisableAppSuggestions; public bool DisableAppSuggestions {get=>_DisableAppSuggestions;set=>Set(ref _DisableAppSuggestions,value);}
+ private bool _DisableDeliveryOptimizationPeers; public bool DisableDeliveryOptimizationPeers {get=>_DisableDeliveryOptimizationPeers;set=>Set(ref _DisableDeliveryOptimizationPeers,value);}
+ private bool _DisableFirstLogonAnimation; public bool DisableFirstLogonAnimation {get=>_DisableFirstLogonAnimation;set=>Set(ref _DisableFirstLogonAnimation,value);}
  private bool _DisableWindowsUpdate; public bool DisableWindowsUpdate {get=>_DisableWindowsUpdate;set=>Set(ref _DisableWindowsUpdate,value);}
  private bool _HideEdgeFre; public bool HideEdgeFre {get=>_HideEdgeFre;set=>Set(ref _HideEdgeFre,value);}
  private bool _DisableEdgeStartupBoost; public bool DisableEdgeStartupBoost {get=>_DisableEdgeStartupBoost;set=>Set(ref _DisableEdgeStartupBoost,value);}

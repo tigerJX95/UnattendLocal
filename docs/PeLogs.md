@@ -19,7 +19,3 @@ Saved plans, summaries, help, search and recognized native XML editing are suppo
 依据 / Reference:
 
 - [Microsoft Learn：LogPath](https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/microsoft-windows-setup-logpath)
-
-此项是微软已有的部署设置；实际目录写入和日志范围需要使用匹配镜像及一次性虚拟机核对。
-
-This is an existing Microsoft deployment setting. Verify actual directory writes and log scope with the target image in a test VM.

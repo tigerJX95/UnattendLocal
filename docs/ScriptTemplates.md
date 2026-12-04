@@ -6,15 +6,15 @@
 
 ## 启用 Windows 沙盒 / Enable Windows Sandbox
 
-在首次管理员登录（FirstLogon）阶段，以管理员权限调用 Windows 组件管理命令启用 `Containers-DisposableClientVM` 及依赖。添加后默认停用，不在编辑或导出时修改当前电脑。首次使用前，请核对目标 Windows 的版本、虚拟化支持及本地组件源，并在临时虚拟机验证。
+在首次管理员登录（FirstLogon）阶段，以管理员权限调用 Windows 组件管理命令启用 `Containers-DisposableClientVM` 及依赖。添加后默认停用，不在编辑或导出时修改当前电脑。首次使用前，请核对目标 Windows 的版本、虚拟化支持及本地组件源。
 
 已启用时跳过，处于启用待重启状态时仅提示。只从本地组件源启用，使用 `-All -LimitAccess -NoRestart`；不从 Windows Update 补齐缺失源，也不自动重启。目标系统没有该组件、源已移除、正在停用或状态异常时停止；组件安装后会再次查询状态，未达到已启用或启用待重启状态时报错。组件管理失败可能留下已处理的依赖或待重启状态，不承诺回滚，也不自动重试。
 
-本模板只配置系统组件，不安装非官方补丁、不修改 BIOS 或虚拟机主机设置，也不证明沙盒能成功启动。运行沙盒仍需要已启用的硬件虚拟化及相应系统、内存、处理器和磁盘条件；虚拟机中通常需要主机支持并开启嵌套虚拟化。启用依赖可能影响现有虚拟化软件的运行环境。需要时在部署完成后手动重启，再验证沙盒启动；客户端安装、更新和联网行为遵循目标系统自身机制。
+本模板只配置系统组件，不安装非官方补丁、不修改 BIOS 或虚拟机主机设置，也不证明沙盒能成功启动。运行沙盒仍需要已启用的硬件虚拟化及相应系统、内存、处理器和磁盘条件；虚拟机中通常需要主机支持并开启嵌套虚拟化。启用依赖可能影响现有虚拟化软件的运行环境。需要时在部署完成后手动重启，再打开 Windows 沙盒；客户端安装、更新和联网行为遵循目标系统自身机制。
 
 The disabled-by-default FirstLogon template requires an elevated administrator session. It enables `Containers-DisposableClientVM` and dependencies using local Windows component sources with `-All -LimitAccess -NoRestart`. It skips an enabled component and only warns if enablement is pending. Missing features or payloads, unexpected states and servicing failures produce errors without automatic retry or restart. The resulting feature state is checked after enablement; partial servicing changes are not rolled back automatically.
 
-This configures the component only. It does not apply unofficial patches, change BIOS or VM host settings, or guarantee that Sandbox will start. Verify supported Windows, hardware virtualization and resource requirements; VM use generally needs nested virtualization. Dependencies may affect existing virtualization software. Restart manually later when needed and test Sandbox startup. Client installation, updates and network behavior remain governed by the target system.
+This configures the component only. It does not apply unofficial patches, change BIOS or VM host settings, or guarantee that Sandbox will start. Verify supported Windows, hardware virtualization and resource requirements; VM use generally needs nested virtualization. Dependencies may affect existing virtualization software. Restart manually later when needed and then open Windows Sandbox. Client installation, updates and network behavior remain governed by the target system.
 
 官方依据 / References: [Install Windows Sandbox](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-install), [Enable-WindowsOptionalFeature](https://learn.microsoft.com/en-us/powershell/module/dism/enable-windowsoptionalfeature).
 
@@ -34,7 +34,7 @@ Source: [upstream one-hour update-pause example](https://schneegans.de/windows/u
 
 ## 通用应用安装与高级诊断 / Generic installation and advanced diagnostics
 
-安装模板按安装方式分类。具体软件是使用示例，不单独增加一个模板。EXE、MSI、WinGet 三种入口添加后都默认停用；先配置并在隔离虚拟机验证，再启用。已有方案与 XML 中保存的脚本仍按原文恢复，不会自动替换为新版通用模板。
+安装模板按安装方式分类。具体软件是使用示例，不单独增加一个模板。EXE、MSI、WinGet 三种入口添加后都默认停用；按目标软件填写安装源和参数后再启用。已有方案与 XML 中保存的脚本仍按原文恢复，不会自动替换为新版通用模板。
 
 ### 本地 EXE 静默安装（通用）
 
@@ -79,7 +79,7 @@ $silentArguments = '/S'
 
 The disabled-by-default System template accepts a full local MSI path and its trusted SHA256. It stages and verifies only that file before invoking the system Windows Installer with `/i`, `/qn`, `/norestart` and `REBOOT=ReallySuppress`, waits for completion and cleans the temporary copy. Exit code 3010 warns about a later restart; other nonzero codes fail without retry, including 1618. No software is installed by adding or exporting the template.
 
-Use a self-contained MSI with embedded resources. External CAB files, MST transforms, MSP patches and additional installer arguments are outside scope. Match the target architecture, verify support for the System stage and silent installation, and test in a disposable VM. Package custom actions may behave independently. There is no process timeout or guarantee of idempotency. Keep trusted installation media available for later repair or maintenance because the temporary source is removed.
+Use a self-contained MSI with embedded resources. External CAB files, MST transforms, MSP patches and additional installer arguments are outside scope. Match the target architecture and choose an installer that supports the System stage and silent installation. Package custom actions may behave independently. There is no process timeout or guarantee of idempotency. Keep trusted installation media available for later repair or maintenance because the temporary source is removed.
 
 依据 / References: [msiexec](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/msiexec), [REBOOT property](https://learn.microsoft.com/en-us/windows/win32/msi/reboot), [Installer return codes](https://learn.microsoft.com/en-us/windows/win32/msi/error-codes), [Compressed and uncompressed sources](https://learn.microsoft.com/en-us/windows/win32/msi/compressed-and-uncompressed-sources).
 
@@ -89,7 +89,7 @@ Use a self-contained MSI with embedded resources. External CAB files, MST transf
 
 配置本地 `PersistentStore` 的 Domain、Private、Public 日志，将 `LogBlocked` 设为 True，默认上限 `16384` KiB。可修改 `$logMaxSizeKilobytes`，有效范围为 1–32767 KiB。保留原有日志路径及成功连接日志设置，不启停防火墙，不修改规则或默认入站出站策略。执行后核验本地配置，实际生效值可能被组织策略覆盖。
 
-Windows 在丢弃流量时记录日志，不保证启用后立即出现文件。用 `Get-NetFirewallProfile | Select-Object Name, LogBlocked, LogFileName, LogMaxSizeKilobytes` 查看实际配置和路径。在隔离虚拟机中产生一条被现有规则阻止的连接，再检查日志。取消模板不撤销已部署设置。
+Windows 在丢弃流量时记录日志，不保证启用后立即出现文件。用 `Get-NetFirewallProfile | Select-Object Name, LogBlocked, LogFileName, LogMaxSizeKilobytes` 查看实际配置和路径。发生连接问题时，可在该路径查看相应的丢弃记录。取消模板不撤销已部署设置。
 
 ### English
 
@@ -133,7 +133,7 @@ Windows 内部版本 28000 及以上改用独立安装程序，本模板会在�
 
 规则使用 `UnattendLocal-ICMPv4-Echo` 与 `UnattendLocal-ICMPv6-Echo` 名称，归属组为 `UnattendLocal`。重复执行会更新该组的同名规则；如果同名规则属于其他组，会在写入前停止。写入过程中遇到系统错误会停止，但不保证撤销之前已成功写入的规则。
 
-这不是跨网段 Ping 模板。若当前网络仍被 Windows 识别为公用网络，或域策略禁止本地规则合并，添加后也可能无法 Ping 通；模板不自动改变网络类别。测试可在可信局域网内将目标网络设为专用后，由同子网另一台电脑运行 `ping <目标 IPv4 地址>` 或 `ping -6 <目标 IPv6 地址>`。
+这不是跨网段 Ping 模板。若当前网络仍被 Windows 识别为公用网络，或域策略禁止本地规则合并，添加后也可能无法 Ping 通；模板不自动改变网络类别。要确认连通性，可在可信局域网内将目标网络设为专用后，由同子网另一台电脑运行 `ping <目标 IPv4 地址>` 或 `ping -6 <目标 IPv6 地址>`。
 
 ## 关闭受邀 Windows 远程协助
 
@@ -169,7 +169,7 @@ Windows 内部版本 28000 及以上改用独立安装程序，本模板会在�
 
 FirstLogon 不会因为添加模板而自动启用管理员自动登录；请在账户设置中安排首次管理员登录。脚本仍经过原生成器的 System / FirstLogon 执行链；脚本报错会进入该链的日志，不保证停止其他安装命令。
 
-编辑脚本后请自行核对内容。模板测试覆盖生成、保存与导入，以及模拟下载、签名、安装返回码和本地源失败；实际安装结果取决于目标 Windows、安装介质、网络和策略。
+编辑脚本后请核对其内容。安装行为取决于目标 Windows、安装介质、网络和策略。
 
 ## English
 

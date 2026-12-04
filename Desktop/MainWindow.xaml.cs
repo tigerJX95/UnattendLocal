@@ -103,7 +103,7 @@ public partial class MainWindow : Window {
   var location=locateConfiguration?ConfigurationErrorLocation.FromException(e):null;
   if(ErrorDialog.Show(this,e,location:location?.Path,actionText:location?.ActionText??global::UnattendLocal.Localization.UiText.Source("text.90e01acb5c9e"))&&location is not null){
    if(location.UserIndex is int index&&index>=0&&index<vm.Plan.Users.Count)vm.SelectedUser=vm.Plan.Users[index];
-   NavigateToSetting(location.Setting,focusEditor:true);
+   NavigateToSetting(location.Setting, SettingNavigationMode.ValidationError);
   }
  }}
  private void UserPasswordChanged(object s,RoutedEventArgs e){if(!loading&&!vm.IsLoadingPlan&&s is PasswordBox b&&b.DataContext is UserEntry u){u.Password=b.Password;u.NeedsPassword=false;}}

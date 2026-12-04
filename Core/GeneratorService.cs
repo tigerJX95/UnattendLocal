@@ -84,6 +84,7 @@ public class GeneratorService {
    DisableFastStartup=p.DisableFastStartup,
    EnableLongPaths=p.EnableLongPaths,TurnOffSystemSounds=p.TurnOffSystemSounds,
    HideEdgeFre=p.HideEdgeFre,DisableEdgeStartupBoost=p.DisableEdgeStartupBoost,
+   DisableDeliveryOptimizationPeers=p.DisableDeliveryOptimizationPeers,DisableFirstLogonAnimation=p.DisableFirstLogonAnimation,
    DisableWindowsUpdate=p.DisableWindowsUpdate,
    DisableAppSuggestions=p.DisableAppSuggestions,
    DisableAutomaticRestartSignOn=p.DisableAutomaticRestartSignOn,PreventDeviceApps=p.PreventDeviceApps,DeleteWindowsOld=p.DeleteWindowsOld,

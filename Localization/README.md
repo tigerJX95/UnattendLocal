@@ -50,7 +50,7 @@ UnattendLocal 的界面译文集中保存在本目录的 `Resources/`。翻译�
 - 风险提示清楚区分清空、格式化、删除、禁用和只读保留。用词可参照术语表，由译者结合界面审核。
 - 源文变化导致任务过期时，重新导出并迁移已完成译文。工具会在写入前拒绝过期条目。
 
-新增语言支持部分翻译，缺失条目回退英语。完整度由资源检查输出。PR 描述中说明覆盖范围、用词地区、校对方式和界面实测情况。
+新增语言支持部分翻译，缺失条目回退英语。完整度由资源检查输出。PR 描述中说明覆盖范围、用词地区和校对方式。
 
 ## 在程序中预览
 
@@ -68,6 +68,6 @@ For a new language, run `Tools/localization.py init --language <code> --name "<n
 
 Edit each task's `target`. Preserve keys, placeholders, source metadata, protected tokens, file filter patterns and structured summary lines. Opaque technical examples are prefilled. Import with `--translated-only` to submit completed entries in batches. Strict import rejects blank targets. Run `python Tools/localization.py status --language <code>` to count current, pending-review, and missing entries. When the source of a translatable entry changes, the previous translation appears in `previous_target` and `target` stays blank until you enter the reviewed translation. Export a fresh job before confirming unchanged wording from an older prefilled job.
 
-Run both `python Tools/localization.py check` and `python Tools/check_i18n.py`. Commit the language pack, manifest for a new language, and generated review state. In the PR, describe the locale, translated scope, review method and UI testing. Runtime language files belong in `Languages/` beside the executable for preview. Missing entries in additional languages fall back to English.
+Run both `python Tools/localization.py check` and `python Tools/check_i18n.py`. Commit the language pack, manifest for a new language, and generated review state. In the PR, describe the locale, translated scope and review method. Runtime language files belong in `Languages/` beside the executable for preview. Missing entries in additional languages fall back to English.
 
 Setup-time script messages are maintained separately. For example, [`Core/Resources/ComputerNamePrompt.ps1`](../Core/Resources/ComputerNamePrompt.ps1) currently selects Simplified Chinese or English from the target Windows UI culture. Adding an app language does not automatically translate this prompt.

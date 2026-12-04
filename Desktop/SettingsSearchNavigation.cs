@@ -8,6 +8,8 @@ namespace UnattendLocal.Desktop;
 
 public partial class MainWindow
 {
+    private enum SettingNavigationMode { Search, Edit, ValidationError }
+
     private int searchNavigationGeneration;
     private string lastSettingsQuery = "";
     private int? lastSettingsCategory;
@@ -21,9 +23,9 @@ public partial class MainWindow
         Closed += (_, _) => { searchNavigationGeneration++; ClearSearchHighlight(); };
     }
     private void CompactOsSettingsClick(object sender, RoutedEventArgs e) => NavigateToSetting(
-        SettingsSearchCatalog.All.Single(item => item.Target == "SettingAnchor059"), focusEditor: true);
+        SettingsSearchCatalog.All.Single(item => item.Target == "SettingAnchor059"), SettingNavigationMode.Edit);
     private void PageFileSettingsClick(object sender, RoutedEventArgs e) => NavigateToSetting(
-        SettingsSearchCatalog.All.Single(item => item.Target == "CustomPageFileEditor"), focusEditor: true);
+        SettingsSearchCatalog.All.Single(item => item.Target == "CustomPageFileEditor"), SettingNavigationMode.Edit);
     private void SettingsSearchClick(object sender, RoutedEventArgs e) => OpenSettingsSearch();
     private void OpenSettingsSearch()
     {
@@ -32,7 +34,7 @@ public partial class MainWindow
         bool? accepted = dialog.ShowDialog(); lastSettingsQuery = dialog.Query; lastSettingsCategory = dialog.PageIndex;
         if (accepted == true && dialog.Selected is {} selected) NavigateToSetting(selected);
     }
-    private void NavigateToSetting(SettingSearchResult result, bool focusEditor = false)
+    private void NavigateToSetting(SettingSearchResult result, SettingNavigationMode mode = SettingNavigationMode.Search)
     {
         ClearSearchHighlight();
         if (result.AppId.Length > 0) vm.AppRemovalFilter = result.AppId;
@@ -78,14 +80,46 @@ public partial class MainWindow
             }
             if (target == null) { vm.Status = global::UnattendLocal.Localization.UiText.Source("text.324b12466f2a"); return; }
             target.BringIntoView();
-            if (focusEditor && target.IsVisible && target.IsEnabled && target.Focusable) {
+            if (mode != SettingNavigationMode.Search && target.IsVisible && target.IsEnabled && target.Focusable) {
                 target.Focus(); Keyboard.Focus(target);
                 if (target is TextBox editor) editor.SelectAll();
             }
             vm.Status = global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Format("message.0b48e5b9a48d", new string[] { global::UnattendLocal.Localization.UiText.Arg((result.Page), 0, null), global::UnattendLocal.Localization.UiText.Arg((result.Title), 0, null) }), (prerequisiteHint != null ? global::UnattendLocal.Localization.UiText.Source(prerequisiteHint) : hidden ? global::UnattendLocal.Localization.UiText.Source("text.04014bdbee98") : !target.IsEnabled ? global::UnattendLocal.Localization.UiText.Source("text.bbaca395d5c1") : "") },new bool[]{false,false});
             var anchor = target;
-            Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() => { if (ticket == searchNavigationGeneration && Pages.SelectedIndex == result.PageIndex && anchor.IsVisible) HighlightSearchTarget(anchor); }));
+            Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() =>
+            {
+                if (ticket != searchNavigationGeneration || Pages.SelectedIndex != result.PageIndex || !anchor.IsVisible) return;
+                // Focusing a text editor can queue a separate request to show only its caret.
+                if (mode == SettingNavigationMode.ValidationError) RevealSettingContext(anchor);
+                HighlightSearchTarget(anchor);
+            }));
         }));
+    }
+    private void RevealSettingContext(FrameworkElement target)
+    {
+        if (Pages.SelectedItem is not TabItem { Content: ScrollViewer page } ||
+            page.Template.FindName("PART_ScrollContentPresenter", page) is not ScrollContentPresenter viewport ||
+            viewport.ActualHeight <= 0 || !viewport.IsAncestorOf(target)) return;
+
+        double available = viewport.ActualHeight;
+        var cardStyle = FindResource("Card");
+        FrameworkElement section = target;
+        for (DependencyObject? node = target; node != null && node != viewport; node = VisualTreeHelper.GetParent(node))
+        {
+            if (node is Border card && ReferenceEquals(card.Style, cardStyle))
+            {
+                if (card.ActualHeight <= available) section = card;
+                break;
+            }
+            // A tall card can still contain a complete editor group with its description and toolbar.
+            if (node is Panel panel && panel.ActualHeight <= available) section = panel;
+        }
+
+        double top = section.TranslatePoint(new Point(), viewport).Y;
+        double height = Math.Min(section.ActualHeight, available);
+        double margin = Math.Min(12, (available - height) / 2);
+        double delta = top < margin ? top - margin : Math.Max(0, top + height + margin - available);
+        if (delta != 0) page.ScrollToVerticalOffset(page.VerticalOffset + delta);
     }
     private void ClearSearchHighlight()
     {

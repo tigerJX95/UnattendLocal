@@ -131,6 +131,7 @@ internal static class Program
             }
             Console.WriteLine("PASS local account list theme across account modes and theme switches.");
             CheckSidebarLayout(window);
+            CheckExportErrorNavigation(window);
             CheckButtonToolTips(window);
             CheckTimeZoneBindings(window);
             CheckAdvancedXmlFormThemes(window);
@@ -142,6 +143,78 @@ internal static class Program
         {
             window.Close();
         }
+    }
+
+    private static void CheckExportErrorNavigation(MainWindow window)
+    {
+        var vm = (MainViewModel)window.DataContext;
+        var pages = (TabControl)window.FindName("Pages");
+        var exportPage = (TabItem)window.FindName("ExportPage");
+        var editor = (TextBox)window.FindName("PinsExampleEditor");
+        var editGroup = (StackPanel)editor.Parent;
+        var card = (Border)((StackPanel)editGroup.Parent).Parent;
+        var layoutPage = pages.Items.OfType<TabItem>().Single(tab => tab.Content is ScrollViewer page && page.Content == card.Parent);
+        var scroll = (ScrollViewer)layoutPage.Content;
+        var originalPage = pages.SelectedItem;
+        var originalPlan = vm.Plan;
+        double originalHeight = window.Height;
+        double originalMaxHeight = scroll.MaxHeight;
+        try
+        {
+            var plan = InstallPlan.New();
+            plan.Users[0].Password = "ExampleNavigation1";
+            plan.StartPinsMode = ShellSettings.CustomJson;
+            plan.StartPinsJson = """{"pinnedList":[],"pinnedList":[]}""";
+            vm.Plan = plan;
+            window.Height = 960;
+            pages.SelectedItem = layoutPage;
+            DrainDispatcher();
+            window.UpdateLayout();
+
+            foreach (FrameworkElement expected in new FrameworkElement[] { card, editGroup, editor })
+            {
+                scroll.MaxHeight = expected.ActualHeight + 16;
+                scroll.ScrollToTop();
+                DrainDispatcher();
+                pages.SelectedItem = exportPage;
+                DrainDispatcher();
+                var export = VisualDescendants<Button>((ScrollViewer)exportPage.Content).Single(button =>
+                    button.GetBindingExpression(ContentControl.ContentProperty)?.ParentBinding.Path.Path == nameof(MainViewModel.ExportXmlButtonText));
+
+                // Show the actual validation dialog and choose its correction action.
+                var accept = window.Dispatcher.InvokeAsync(() =>
+                {
+                    var dialog = window.OwnedWindows.OfType<Window>().Single();
+                    var locate = VisualDescendants<Button>(dialog).SingleOrDefault(button =>
+                        Equals(button.Content, UiText.Get("text.90e01acb5c9e")));
+                    if (locate == null)
+                    {
+                        dialog.Close();
+                        throw new Exception("Duplicate Start layout fields must offer navigation from the export dialog.");
+                    }
+                    locate.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                }, DispatcherPriority.ApplicationIdle);
+                export.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                DrainDispatcher();
+                accept.Task.GetAwaiter().GetResult();
+                window.UpdateLayout();
+
+                var viewport = (ScrollContentPresenter)scroll.Template.FindName("PART_ScrollContentPresenter", scroll);
+                double top = expected.TranslatePoint(new Point(), viewport).Y;
+                if (pages.SelectedItem != layoutPage || top < -1 || top + expected.ActualHeight > viewport.ActualHeight + 1 ||
+                    editor.SelectedText != plan.StartPinsJson || plan.StartPinsJson != """{"pinnedList":[],"pinnedList":[]}""")
+                    throw new Exception($"Export navigation clipped {expected.GetType().Name} or changed the JSON selection: top={top}, height={expected.ActualHeight}, viewport={viewport.ActualHeight}.");
+            }
+        }
+        finally
+        {
+            scroll.MaxHeight = originalMaxHeight;
+            window.Height = originalHeight;
+            vm.Plan = originalPlan;
+            pages.SelectedItem = originalPage;
+            DrainDispatcher();
+        }
+        Console.WriteLine("PASS export error navigation reveals the complete Start pins card or the largest fitting editor group.");
     }
 
     private static void CheckButtonToolTips(MainWindow window)

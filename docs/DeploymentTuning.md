@@ -26,18 +26,17 @@ PE installation uses the same sizes through the native offline paging file confi
 
 Unchecking an option omits it from the new installation script; it does not undo a previous deployment. JSON plans preserve the values. Original XML exported by this app retains editable settings through its restoration comment. Third-party XML and XML without that comment preserve original scripts without guaranteed conversion into checkboxes; inspect existing scripts before adding overlapping settings.
 
+## 查看分页文件 / View the paging file
 
-## 最小 PE 验证 / Minimal PE validation
-
-在带快照的可丢弃虚拟机中，使用原有 PE 配置并启用自定义分页文件，设置初始 2048 MiB、最大 4096 MiB。部署后重启，在目标 Windows 中只读核对：
+部署并重启后，在目标 Windows 中运行以下只读命令，查看分页文件路径和配置的容量（MiB）。
 
 ```powershell
 Get-CimInstance Win32_PageFileSetting | Select-Object Name, InitialSize, MaximumSize
 ```
 
-预期 C 盘条目为 `C:\pagefile.sys`、2048、4096；实际可用性仍受磁盘空间和目标系统约束。
+例如，初始容量为 2048 MiB、最大容量为 4096 MiB 时，`C:\pagefile.sys` 条目对应的两个值为 `2048` 和 `4096`。实际可用空间取决于目标磁盘。
 
-For a disposable snapshot VM, enable custom paging in a PE plan with 2048 / 4096 MiB. After deployment and restart, run the read-only command above in the target Windows and verify its C: entry. Generation tests do not prove that the target system applied the setting.
+After restarting the target Windows installation, use the command above to see each paging file’s path and its initial and maximum sizes in MiB.
 
 依据 / Reference: [Win32_PageFileSetting](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-pagefilesetting).
 
@@ -52,10 +51,10 @@ Edit the paging file under System performance and storage in OOBE. The PE area i
 
 在“镜像与分区”启用 PE 脚本安装后，可勾选“关闭安装后 Windows 的分页文件”。默认关闭。启用时在映像释放后将目标系统的分页文件列表设为空。配置摘要显示实际生效模式，自定义容量仍保存在方案中。切换后需重新核对并确认清盘。
 
-关闭分页文件会降低内存提交上限，也可能影响系统崩溃转储。可在带快照的测试虚拟机中完成安装并重启，再用 `Get-CimInstance Win32_PageFileUsage` 核对是否存在活动分页文件。
+关闭分页文件会降低内存提交上限，也可能影响系统崩溃转储。安装并重启后，可在目标 Windows 中用 `Get-CimInstance Win32_PageFileUsage` 核对是否存在活动分页文件。
 
 Under Image and partition, enable PE script installation to access **Disable paging files in the installed Windows (PE)**. The option is off by default. When enabled, it clears the target paging-file list after image application. The summary shows the effective mode and the plan retains custom sizes. Review and reconfirm disk erasure after changing the option.
 
-Disabling paging lowers the memory commit limit and can affect crash dumps. In a snapshot VM, run `Get-CimInstance Win32_PageFileUsage` after installation and restart to check for active paging files.
+Disabling paging lowers the memory commit limit and can affect crash dumps. On the target system, run `Get-CimInstance Win32_PageFileUsage` after installation and restart to check for active paging files.
 
 [Microsoft paging-file and crash-dump guidance](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/how-to-determine-the-appropriate-page-file-size-for-64-bit-versions-of-windows)

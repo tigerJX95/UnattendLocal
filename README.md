@@ -1,15 +1,23 @@
 # UnattendLocal — Windows 无人值守配置工具
 
+**简体中文** | [English](README_EN.md) · [参与翻译](Localization/README.md)
 
-**简体中文** | [English](README_EN.md)
+## V1.59 安装设置与 Windows 11 开始菜单改进
 
-[参与翻译](Localization/README.md)
+发布日期待定。
 
-UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://github.com/cschneegans/unattend-generator) 开发的 Windows 桌面配置工具，支持简体中文与英语界面，用于在本地编辑、检查和生成 Windows 10 / 11 的 `autounattend.xml`。
+- 在「OOBE → Windows 更新」新增「禁用传递优化的对等传输」，默认不勾选。启用后，Windows 更新仍可从 HTTP 源下载。 [#46](https://github.com/tigerJX95/UnattendLocal/issues/46)
+- 在「OOBE」新增「关闭首次登录动画」，默认不勾选。启用后也会隐藏 Microsoft 账户首次登录时的服务加入提示。 [#47](https://github.com/tigerJX95/UnattendLocal/issues/47)
+- 手动检查和导出时均校验 Windows 11 开始菜单布局 JSON。含有重复字段或 `applyOnce` 取值并非布尔值（`true` 或 `false`）时会提示错误。导出受阻时可定位到布局编辑框。 [#48](https://github.com/tigerJX95/UnattendLocal/issues/48)
+- 改进 Windows 11 26H2 开始菜单固定项的部署。「移除全部固定应用」和自定义列表均在新用户首次登录时应用，自定义列表保留指定顺序。导出时会升级可识别的旧版固定项脚本。 [#49](https://github.com/tigerJX95/UnattendLocal/issues/49)
+- 增强 Windows 11 经典右键菜单对 26H2 的兼容性。导入可识别的旧版单项配置后，导出时会补齐所需设置。 [#50](https://github.com/tigerJX95/UnattendLocal/issues/50)
+- 改进导出受阻后的「前往修改」。窗口放得下时，完整显示设置卡片及其说明和操作按钮。空间较小时，优先将出错的编辑框滚入视野。
 
-当前版本：**V1.58.2**。启用 PE 脚本安装后会自动切换为“按镜像索引”，须自行填写安装镜像中的实际索引；普通 Windows Setup 仍支持原有全部镜像选择方式。支持简体中文 / English 即时切换、独立语言包维护、静态 IPv4 / IPv6 双栈、子网掩码输入、设置搜索、安装驱动目录、动态更新、自动分区、OOBE 与账户配置，以及已有 XML 的导入编辑。
+[历史版本](CHANGELOG.md)
 
 ## 💡 开发初衷
+
+UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://github.com/cschneegans/unattend-generator) 开发的 Windows 桌面配置工具，支持简体中文与英语界面，用于在本地编辑、检查和生成 Windows 10 / 11 的 `autounattend.xml`。
 
 > 方便自己在本地离线配置，也方便下一次直接复用。
 
@@ -17,7 +25,7 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 项目以 Christoph Schneegans 的成熟生成核心为基础，将常用选项整理成中文桌面界面，并补上方案保存、配置摘要、检查预览和已有 XML 的导入编辑。希望从选择设置到生成文件，整个过程都更直观，也更容易核对。
 
-现在把它公开，也希望方便有同样需求的人使用，并通过大家的实际测试逐步完善。开发会继续保持小步推进，优先做好常用功能、配置可靠性和安装验证。
+希望这款工具能帮助有相同需求的人离线准备和复用 Windows 安装方案。
 
 这里的离线使用指在本地编辑、保存与生成配置；微软账户登录、联网下载图片或其他联网脚本，仍取决于目标安装环境的网络条件。
 
@@ -44,7 +52,7 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 - 指定目标 Windows 的工作组名称与 PE 阶段日志目录，保留域加入等未知配置的原文。
 - 独立配置 Windows 注册所有者与组织名称，保留登录账户、计算机名与激活设置的独立性。
 - 配置安装架构、显示语言、区域、键盘、时区、计算机名及安装版本 / 产品密钥。
-- 配置镜像选择、已有分区或自动分区、系统分区大小、分区前暂停及 CompactOS；涉及清空或格式化时显示风险说明并要求核对。
+- 配置镜像选择、已有分区或自动分区、系统分区大小、分区前暂停及 CompactOS；涉及清空或格式化时显示风险说明并要求核对。启用 PE 脚本安装后，须填写安装介质中的实际镜像索引。常规 Windows Setup 支持全部镜像选择方式。
 - 配置安装阶段动态更新与界面显示行为，以及目标 Windows PE 可访问的 INF 驱动目录。
 - 配置本地账户、内置 Administrator 首次登录、密码、密码到期与锁定策略，以及 WPA2 / WPA3 / 开放 Wi-Fi、无线配置 XML、离线安装和 OOBE。
 - 配置资源管理器、开始菜单、任务栏、系统桌面图标、视觉效果、配色、纯色或图片背景及锁屏图片。
@@ -57,26 +65,16 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 - 保存和恢复 JSON 方案，提供配置摘要、推荐差异、检查、脱敏预览和 XML 导出。
 - 导入已有 XML 后编辑已支持设置，保留未知内容；遇到无法可靠合并的修改时停止导出并说明原因。
 
-## V1.58.2 修复 XML 导入与密码合并
-
-- 修复导入 XML 后修改明文账户密码首尾空格时可能保留旧密码的问题。导出会同步更新对应的自动登录密码。
-- 导入旧版脚本时，超范围的账户锁定、锁定键或粘滞键数值保留在原 XML 中，其他可识别的设置仍可编辑和导出。
-- 加宽「帮助与关于」窗口，按关于页内容调整初始高度。空间不足时可滚动阅读，避免首屏底部露出半行文字。
-
-[XML 导入](docs/XmlImport.md) · [PE 脚本安装](docs/GeneratedPe.md)
-
-[历史版本](CHANGELOG.md)
-
 ## 📦 下载与使用
 
-从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载并直接运行对应的 `UnattendLocal_V1.58.2_x64_SelfContained.exe` 或 `UnattendLocal_V1.58.2_x64_FrameworkDependent.exe`：
+已发布版本可从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载。V1.59 的程序文件及运行要求如下。
 
 | 程序文件 | 运行要求 |
 | --- | --- |
-| `UnattendLocal_V1.58.2_x64_SelfContained.exe` | 集成 .NET 运行时，无需单独安装；通常选择此版。 |
-| `UnattendLocal_V1.58.2_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
+| `UnattendLocal_V1.59_x64_SelfContained.exe` | 集成 .NET 运行时，无需单独安装；通常选择此版。 |
+| `UnattendLocal_V1.59_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
 
-两版功能相同。首次安装测试建议使用虚拟机。
+两个版本提供相同的功能。
 
 1. 点击「新建配置」选择推荐、自定义或最小配置，或用「打开配置」继续编辑已有文件。
 2. 按需要选择系统、外观及应用移除设置。
@@ -89,16 +87,17 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 ### 相关文档
 
+- [XML 导入](docs/XmlImport.md) — 打开已有应答文件，修改支持的设置，再导出更新后的 XML。
+- [PE 脚本安装](docs/GeneratedPe.md) — 选择安装镜像索引，配置目标磁盘和分区。
 - 静态网络操作与范围见 [IPv4 / IPv6 配置](docs/StaticIP.md)。
 - V1.0 定位与范围见 [版本说明](docs/V1Scope.md)。
 - 关于与许可入口见 [帮助与关于](docs/About.md)。
 - 首次登录选项见 [首次登录说明](docs/FirstLogon.md)。
-- XML 导入与取消行为见 [导入说明](docs/XmlImport.md)。
 - 设置搜索操作见 [搜索说明](docs/SettingsSearch.md)。
 
 ### 兼容联接点
 
-- 兼容联接点选项按 ReparsePoint 属性删除指定范围的项目，可能包含其他重解析点；不恢复已删除的链接，请先在虚拟机验证。
+- 兼容联接点选项按 ReparsePoint 属性删除指定范围的项目，可能包含其他重解析点；已删除的链接需要自行恢复。启用前请核对作用范围。
 
 ### 计算机命名
 

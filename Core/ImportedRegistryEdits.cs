@@ -1,7 +1,10 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml;
+using Schneegans.Unattend;
 using UnattendLocal.Localization;
 
 namespace UnattendLocal.Core;
@@ -39,6 +42,10 @@ internal static class ImportedRegistryEdits
         Create(nameof(InstallPlan.DisableEdgeStartupBoost), Recommendations.SettingLabel(nameof(InstallPlan.DisableEdgeStartupBoost)),
             """reg.exe add "HKLM\Software\Policies\Microsoft\Edge\Recommended" /v BackgroundModeEnabled /t REG_DWORD /d 0 /f;""",
             """reg.exe add "HKLM\Software\Policies\Microsoft\Edge\Recommended" /v StartupBoostEnabled /t REG_DWORD /d 0 /f;"""),
+        Create(nameof(InstallPlan.DisableDeliveryOptimizationPeers), Recommendations.SettingLabel(nameof(InstallPlan.DisableDeliveryOptimizationPeers)),
+            """reg.exe add "HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization" /v DODownloadMode /t REG_DWORD /d 0 /f;"""),
+        Create(nameof(InstallPlan.DisableFirstLogonAnimation), Recommendations.SettingLabel(nameof(InstallPlan.DisableFirstLogonAnimation)),
+            """reg.exe add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v EnableFirstLogonAnimation /t REG_DWORD /d 0 /f;"""),
         ..ProtectionSettings.Items.Select(item => Create(item.Property, item.Label, item.Command))
     ];
 
@@ -200,6 +207,39 @@ internal static class ImportedRegistryEdits
             if (matches.GetValueOrDefault(rule.Name) is not { } match || (!match.Native && match.Replacements == null)) continue;
             rule.Property.SetValue(plan, match.Enabled);
             notes.Remove(OldNotice(rule.Name));
+        }
+    }
+
+    internal static void NormalizeLoaded(InstallPlan plan, JsonElement json, XmlDocument? source)
+    {
+        if (source == null || plan.ImportedXml is not { BaselineXml.Length: > 0 } data) return;
+        var missing = Rules.Where(rule =>
+            rule.Name is nameof(InstallPlan.DisableDeliveryOptimizationPeers) or nameof(InstallPlan.DisableFirstLogonAnimation))
+            .Where(rule => !json.TryGetProperty(rule.Name, out _) && rule.Mentions(data.SourceXml)).ToArray();
+        if (missing.Length == 0) return;
+        var matches = Inspect(source);
+        var restored = missing.Where(rule => matches.GetValueOrDefault(rule.Name) is { Enabled: true } match &&
+            (match.Native || match.Replacements != null)).ToArray();
+        if (restored.Length == 0) return;
+
+        // Update the editable baseline first, so clearing a recovered setting is an actual edit.
+        var seed = JsonSerializer.Deserialize<InstallPlan>(JsonSerializer.Serialize(plan))!;
+        seed.ImportedXml = null;
+        seed.ConfirmWipeDisk = seed.ConfirmFormatPartition = seed.ConfirmDiskScript = true;
+        foreach (var user in seed.Users.Where(user => user.NeedsPassword)) user.AllowEmptyPassword = true;
+        if (seed.NeedsBuiltinAdministratorPassword) seed.AllowEmptyBuiltinAdministratorPassword = true;
+        try
+        {
+            var generator = new GeneratorService();
+            string before = Encoding.UTF8.GetString(generator.GenerateImportBaseline(seed));
+            foreach (var rule in restored) rule.Property.SetValue(seed, true);
+            var after = XmlMerge.Read(Encoding.UTF8.GetString(generator.GenerateImportBaseline(seed)));
+            data.BaselineXml = XmlMerge.Apply(data.BaselineXml, before, after).OuterXml;
+            foreach (var rule in restored) rule.Property.SetValue(plan, true);
+        }
+        catch (Exception error) when (error is ArgumentException or ConfigurationException or XmlException)
+        {
+            // The original remains preserved when a saved baseline cannot be migrated.
         }
     }
 

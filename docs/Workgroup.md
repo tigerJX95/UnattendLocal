@@ -16,7 +16,3 @@ This does not join Active Directory, create users or enable file sharing/discove
 
 - [JoinWorkgroup](https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/microsoft-windows-unattendedjoin-identification-joinworkgroup)
 - [NetrValidateName2：名称范围及同名检查](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-wkst/dee217f5-68f4-4d2f-84b6-cea620898bf9)
-
-本版接入微软已有设置，不表示微软在本次版本新增该能力。生成结构检查不能代替目标 Windows 安装验证。
-
-This integrates an existing Microsoft setting. Generated XML checks do not replace installation testing.
