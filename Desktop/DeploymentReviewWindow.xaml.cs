@@ -2,6 +2,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Input;
 using System.Xml;
 using Microsoft.Win32;
 using UnattendLocal.Core;
@@ -39,6 +40,8 @@ public partial class DeploymentReviewWindow : Window
         Loaded += (_, _) => OpenButton.Focus();
         Closed += (_, _) => { closed = true; pending?.Cancel(); };
     }
+
+    private void CloseExecuted(object sender, ExecutedRoutedEventArgs e) => Close();
 
     private async void OpenClick(object sender, RoutedEventArgs e)
     {

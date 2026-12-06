@@ -291,8 +291,22 @@ public static class SettingsSearchCatalog
     public static IReadOnlyList<SettingSearchResult> Search(string? query, int? pageIndex = null)
     {
         pageIndex = NormalizeCategory(pageIndex);
-        return All.Where(s => (!pageIndex.HasValue || s.PageIndex == pageIndex) && SearchTextMatcher.Matches(s.Title + " " + s.Page + " " + s.Aliases + " " + s.Description + " " + UnattendLocal.Localization.UiText.EnglishText(s.Title) + " " + UnattendLocal.Localization.UiText.EnglishText(s.Page) + " " + UnattendLocal.Localization.UiText.EnglishText(s.Description), query))
-            .OrderBy(s => string.IsNullOrWhiteSpace(query) ? 0 : SearchTextMatcher.Exact(s.Title, query) ? 0 : SearchTextMatcher.Matches(s.Title, query) ? 1 : SearchTextMatcher.Matches(s.Aliases, query) ? 2 : 3)
+        var settings = All.Where(s => !pageIndex.HasValue || s.PageIndex == pageIndex);
+        if (string.IsNullOrWhiteSpace(query)) return settings.OrderBy(s => s.PageIndex).ToArray();
+
+        return settings.Where(s => SearchTextMatcher.Matches(
+                string.Join(" ", s.Title, s.Page, s.Aliases, s.Description,
+                    UiText.EnglishText(s.Title), UiText.EnglishText(s.Page), UiText.EnglishText(s.Description),
+                    UiText.TraditionalChineseText(s.Title), UiText.TraditionalChineseText(s.Page), UiText.TraditionalChineseText(s.Description)), query))
+            .OrderBy(s => Rank(s, query))
             .ThenBy(s => s.PageIndex).ToArray();
+    }
+
+    private static int Rank(SettingSearchResult result, string query)
+    {
+        if (SearchTextMatcher.Exact(result.Title, query) ||
+            SearchTextMatcher.Exact(UiText.TraditionalChineseText(result.Title), query)) return 0;
+        if (SearchTextMatcher.Matches(result.Title, query)) return 1;
+        return SearchTextMatcher.Matches(result.Aliases, query) ? 2 : 3;
     }
 }

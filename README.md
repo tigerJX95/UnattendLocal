@@ -2,22 +2,19 @@
 
 **简体中文** | [English](README_EN.md) · [参与翻译](Localization/README.md)
 
-## V1.59 安装设置与 Windows 11 开始菜单改进
+## V1.59.1 繁体中文与设置搜索改进
 
 发布日期待定。
 
-- 在「OOBE → Windows 更新」新增「禁用传递优化的对等传输」，默认不勾选。启用后，Windows 更新仍可从 HTTP 源下载。 [#46](https://github.com/tigerJX95/UnattendLocal/issues/46)
-- 在「OOBE」新增「关闭首次登录动画」，默认不勾选。启用后也会隐藏 Microsoft 账户首次登录时的服务加入提示。 [#47](https://github.com/tigerJX95/UnattendLocal/issues/47)
-- 手动检查和导出时均校验 Windows 11 开始菜单布局 JSON。含有重复字段或 `applyOnce` 取值并非布尔值（`true` 或 `false`）时会提示错误。导出受阻时可定位到布局编辑框。 [#48](https://github.com/tigerJX95/UnattendLocal/issues/48)
-- 改进 Windows 11 26H2 开始菜单固定项的部署。「移除全部固定应用」和自定义列表均在新用户首次登录时应用，自定义列表保留指定顺序。导出时会升级可识别的旧版固定项脚本。 [#49](https://github.com/tigerJX95/UnattendLocal/issues/49)
-- 增强 Windows 11 经典右键菜单对 26H2 的兼容性。导入可识别的旧版单项配置后，导出时会补齐所需设置。 [#50](https://github.com/tigerJX95/UnattendLocal/issues/50)
-- 改进导出受阻后的「前往修改」。窗口放得下时，完整显示设置卡片及其说明和操作按钮。空间较小时，优先将出错的编辑框滚入视野。
+- 新增繁体中文界面。点击右上角语言按钮可立即切换到「繁體中文」。
+- 修复在搜索中选择分类时可能意外跳转的问题。选择分类后保留关键词并继续筛选，确认具体结果后才关闭搜索窗口并定位。
+- 设置搜索可先选分类再输入关键词。橡皮擦保留当前分类，重新打开窗口时恢复全部分类和空白搜索框。
 
 [历史版本](CHANGELOG.md)
 
 ## 💡 开发初衷
 
-UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://github.com/cschneegans/unattend-generator) 开发的 Windows 桌面配置工具，支持简体中文与英语界面，用于在本地编辑、检查和生成 Windows 10 / 11 的 `autounattend.xml`。
+UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://github.com/cschneegans/unattend-generator) 开发的 Windows 桌面配置工具，支持简体中文、繁体中文和英语界面，用于在本地编辑、检查和生成 Windows 10 / 11 的 `autounattend.xml`。
 
 > 方便自己在本地离线配置，也方便下一次直接复用。
 
@@ -42,7 +39,7 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 ## ✨ 主要功能
 
-- 即时切换简体中文与英语界面；语言资源独立存放，支持增量翻译维护。
+- 即时切换简体中文、繁体中文和英语界面。语言资源独立存放，支持增量翻译维护。
 
 - 按目标网卡 MAC 分别配置静态 IPv4 / IPv6，可同时启用双栈；指定地址、前缀、网关和 DNS，IPv4 在同一框填写子网掩码或 /前缀长度。
 
@@ -67,12 +64,12 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 ## 📦 下载与使用
 
-已发布版本可从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载。V1.59 的程序文件及运行要求如下。
+已发布版本可从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载。V1.59.1 的程序文件及运行要求如下。
 
 | 程序文件 | 运行要求 |
 | --- | --- |
-| `UnattendLocal_V1.59_x64_SelfContained.exe` | 集成 .NET 运行时，无需单独安装；通常选择此版。 |
-| `UnattendLocal_V1.59_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
+| `UnattendLocal_V1.59.1_x64_SelfContained.exe` | 集成 .NET 运行时，无需单独安装；通常选择此版。 |
+| `UnattendLocal_V1.59.1_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
 
 两个版本提供相同的功能。
 

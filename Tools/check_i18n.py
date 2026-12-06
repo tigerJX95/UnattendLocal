@@ -29,6 +29,7 @@ catalog, manifest, state, zh = (load(n) for n in ('catalog.json', 'languages.jso
 if not isinstance(catalog, dict) or not isinstance(manifest, list) or not isinstance(state, dict) or not isinstance(zh, dict):
     sys.exit('Required i18n files invalid; ' + '; '.join(errors))
 keys = set(catalog)
+required_languages = {'zh-CN', 'zh-Hant', 'en-US'}
 codes = []
 for item in manifest:
     if not isinstance(item, dict): errors.append('Invalid language item'); continue
@@ -37,7 +38,7 @@ for item in manifest:
         errors.append(f'Invalid language identity: {item}'); continue
     if code in codes: errors.append(f'Duplicate language: {code}')
     codes.append(code)
-if not {'zh-CN','en-US'}.issubset(codes) or len(codes)>64: errors.append('Required language codes absent or too many languages')
+if not required_languages.issubset(codes) or len(codes)>64: errors.append('Required language codes absent or too many languages')
 for key, entry in catalog.items():
     if not isinstance(entry, dict) or not isinstance(entry.get('Source'), str):
         errors.append(f'Invalid catalog entry: {key}'); continue
@@ -47,7 +48,7 @@ for code in codes:
     data = zh if code=='zh-CN' else load(f'{code}.json')
     if not isinstance(data, dict): errors.append(f'{code}: invalid resource object'); continue
     missing, extra = keys - data.keys(), data.keys() - keys
-    if missing and code in ('zh-CN','en-US'): errors.append(f'{code}: {len(missing)} missing keys, e.g. {sorted(missing)[:5]}')
+    if missing and code in required_languages: errors.append(f'{code}: {len(missing)} missing keys, e.g. {sorted(missing)[:5]}')
     if extra: errors.append(f'{code}: {len(extra)} unknown keys, e.g. {sorted(extra)[:5]}')
     for key in keys & data.keys():
         value, source, entry = data[key], zh.get(key), catalog[key]
@@ -71,13 +72,13 @@ for code in codes:
                     if sorted(placeholder.findall(left))!=sorted(placeholder.findall(right)) or ('：' in left and ':' not in right and '：' not in right):
                         errors.append(f'{code}: structured line {i}: {key}')
     print(f'{code}: {len(keys & data.keys())}/{len(keys)} translated keys ({len(keys & data.keys())/max(len(keys),1):.1%})')
-    if code=='en-US':
+    if code in required_languages - {'zh-CN'}:
         review=state.get(code)
-        if not isinstance(review,dict) or set(review)!=keys: errors.append('translation-state: en-US review set differs')
+        if not isinstance(review,dict) or set(review)!=keys: errors.append(f'translation-state: {code} review set differs')
         else:
             for key in keys & zh.keys():
                 if review[key]!=hashlib.sha256(zh[key].encode()).hexdigest():
-                    errors.append(f'translation-state: stale review source: {key}')
+                    errors.append(f'translation-state: stale {code} review source: {key}')
 # Source identities are valid for model choices and icon buttons, but explicit
 # tooltip text must opt into presentation localization rather than display Source.
 wpf = '{http://schemas.microsoft.com/winfx/2006/xaml/presentation}'

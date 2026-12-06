@@ -37,6 +37,15 @@ static class LocalizationTests
                 Check(entry.TryGetProperty("Opaque", out var opaque) && opaque.GetBoolean() || english == "简体中文" || !Regex.IsMatch(english, "[\u4e00-\u9fff]"), "English coverage: " + item.Key);
             }
             string cancel = Key("取消"), canonical = UiText.Source(cancel);
+            Check(UiText.Languages.Any(language => language.Code == "zh-Hant" && language.Name == "繁體中文"), "Traditional Chinese has a native name without a region label");
+            using var traditionalStream = assembly.GetManifestResourceStream("UnattendLocal.Localization.zh-Hant.json")!;
+            var traditional = JsonSerializer.Deserialize<Dictionary<string, string>>(traditionalStream)!;
+            Check(traditional.Keys.ToHashSet().SetEquals(UiText.SourceResources.Keys), "complete Traditional Chinese key set");
+            UiText.SetLanguage("zh-Hant");
+            Check(UiText.Get(Key("网络")) == "網路" && UiText.Source(Key("网络")) == "网络", "Traditional Chinese preserves canonical values");
+            Check(SettingsSearchCatalog.Search("網路").Any(result => result.Page == UiText.Source(Key("网络"))) &&
+                SettingsSearchCatalog.Search("网路不存在的设置").Count == 0 &&
+                SettingsSearchCatalog.Search("网络").Count > 0, "Traditional and Simplified Chinese search terms");
             var culture = CultureInfo.CurrentCulture;
             int events = 0;
             void Changed(object? sender, EventArgs e) => events++;
@@ -56,8 +65,12 @@ static class LocalizationTests
                 UiText.SetLanguage("en-US");
                 Check(generator.Generate(plan).SequenceEqual(chineseXml), "identical generated XML: " + architecture + ":" + mode);
                 Check(PlanStore.Serialize(plan, true) == chineseJson, "identical plan JSON: " + architecture + ":" + mode);
+                UiText.SetLanguage("zh-Hant");
+                Check(generator.Generate(plan).SequenceEqual(chineseXml), "Traditional Chinese leaves generated XML unchanged: " + architecture + ":" + mode);
+                Check(PlanStore.Serialize(plan, true) == chineseJson, "Traditional Chinese leaves plan JSON unchanged: " + architecture + ":" + mode);
                 Check(PlanStore.Deserialize(chineseJson).Users[0].DisplayName == "取消", "user value round-trip");
             }
+            UiText.SetLanguage("en-US");
             Check(UiText.Translate(UiText.Format("message.fe34f7d7e8a1", "取消")).Contains("取消"), "raw name equal to a UI label is preserved");
             Check(UiText.Translate(UiText.Format("message.281ae7fd2c2b", "取消")).Contains("取消"), "account name in diagnostics is preserved");
             Check(UiText.Translate(UiText.Concat([UiText.Source(Key("移除：")), "取消"], [false, true])).Contains("取消"), "raw concatenation argument is preserved");
@@ -171,6 +184,7 @@ static class LocalizationTests
             Check(UiText.Get(cancel) == "返回" && UiText.Source(cancel) == "取消", "Chinese revisions cannot change compatibility values");
             var manifest = Pack("languages.json", new[] { new { Code = "zh-CN", Name = "简体中文" }, new { Code = "en-US", Name = "English" }, new { Code = "fr-FR", Name = "Français" } });
             Check(UiText.LoadLanguageManifest(manifest, out _), "new language needs no program change");
+            Check(UiText.IsSupported("zh-Hant"), "older manifests retain the bundled Traditional Chinese language");
             Check(UiText.LoadExternalPack("fr-FR", Pack("fr-FR.json", new Dictionary<string, string> { [cancel] = "Annuler" }), out _), "third-language pack loaded");
             UiText.SetLanguage("fr-FR");
             Check(UiText.Get(cancel) == "Annuler" && UiText.Get(Key("用户名")) == UiText.EnglishResources[Key("用户名")], "new language uses English fallback for missing keys");

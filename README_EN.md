@@ -2,22 +2,19 @@
 
 [简体中文](README.md) | **English** · [Contribute translations](Localization/README.md#english)
 
-## V1.59 setup options and Windows 11 Start menu improvements
+## V1.59.1 Traditional Chinese and settings search improvements
 
 Release date to be determined.
 
-- Add an option under OOBE → Windows Update to disable Delivery Optimization peering. It is off by default. Windows Update can still download from HTTP sources when enabled. [#46](https://github.com/tigerJX95/UnattendLocal/issues/46)
-- Add an OOBE option to turn off the first sign-in animation. It is off by default. Enabling it also hides the Microsoft account service opt-in prompt at first sign-in. [#47](https://github.com/tigerJX95/UnattendLocal/issues/47)
-- Check Windows 11 Start layout JSON both in the editor and before export. Duplicate properties or a non-boolean `applyOnce` value trigger an error. If export is blocked, Go to opens the layout editor. [#48](https://github.com/tigerJX95/UnattendLocal/issues/48)
-- Improve Start pin deployment on Windows 11 26H2. New users see either no pins or the specified apps in the configured order at first sign-in. Export upgrades recognized legacy Start pin scripts. [#49](https://github.com/tigerJX95/UnattendLocal/issues/49)
-- Improve classic context menu compatibility on Windows 11 26H2. Export adds the required settings to recognized single-entry configurations imported from older versions. [#50](https://github.com/tigerJX95/UnattendLocal/issues/50)
-- Improve navigation from export errors. When the setting card fits in the window, Go to shows its instructions, controls and editor together. In a smaller window, it brings the affected field into view.
+- Add a Traditional Chinese interface. Select 繁體中文 from the language menu to switch immediately.
+- Keep settings search open when changing categories. The query stays in place and filters the new category. Confirm a result to close search and go to that setting.
+- Browse by category before entering a search term. The eraser clears keywords while keeping the selected category. Reopening starts with all categories and an empty search field.
 
 [Version history](CHANGELOG_EN.md)
 
 ## 💡 Why this project exists
 
-UnattendLocal is a Windows desktop tool with Simplified Chinese and English interfaces based on [Christoph Schneegans’ UnattendGenerator](https://github.com/cschneegans/unattend-generator). It lets you edit, check, and generate `autounattend.xml` for Windows 10 / 11 locally.
+UnattendLocal is a Windows desktop tool with Simplified Chinese, Traditional Chinese, and English interfaces based on [Christoph Schneegans’ UnattendGenerator](https://github.com/cschneegans/unattend-generator). It lets you edit, check, and generate `autounattend.xml` for Windows 10 / 11 locally.
 
 > Configure Windows installations offline, and reuse the settings next time.
 
@@ -44,7 +41,7 @@ The displayed product key is a public generic installation key for selecting an 
 
 ## ✨ Main features
 
-- Switch between Simplified Chinese and English. Independent language resources support incremental translation maintenance.
+- Switch among Simplified Chinese, Traditional Chinese, and English. Independent language resources support incremental translation maintenance.
 
 - Configure static IPv4 and IPv6 independently for a target MAC, including dual-stack addresses, prefixes, gateways and DNS. IPv4 accepts a dotted subnet mask or /prefix in one input.
 
@@ -69,7 +66,7 @@ The displayed product key is a public generic installation key for selecting an 
 
 ## 📦 Download and usage
 
-Published Windows x64 builds are available on the [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page. For V1.59, choose `UnattendLocal_V1.59_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.59_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features.
+Published Windows x64 builds are available on the [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page. For V1.59.1, choose `UnattendLocal_V1.59.1_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.59.1_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features.
 
 1. Choose a recommended, custom, or minimal starting point from New configuration, or use Open configuration to continue editing an existing file.
 2. Adjust system, appearance, and application removal options as needed.

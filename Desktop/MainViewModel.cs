@@ -163,13 +163,26 @@ public class MainViewModel : Observable {
  private UserEntry? selected;public UserEntry? SelectedUser {get=>selected;set{Set(ref selected,value);RefreshHelp();}}
  private string preview=global::UnattendLocal.Localization.UiText.Source("text.fae7e313af33"),status=ProductIdentity.ReadyStatus;
  // XML is already redacted and localized at its authored boundaries. Never translate its body.
- private string? englishXmlPreview;
- public string Preview {get=>englishXmlPreview is null?global::UnattendLocal.Localization.UiText.Translate(preview):global::UnattendLocal.Localization.UiText.IsEnglish?englishXmlPreview:preview;set{englishXmlPreview=null;Set(ref preview,value);}}
+ private (string English, string TraditionalChinese)? localizedXmlPreview;
+ public string Preview
+ {
+  get => localizedXmlPreview is not { } xml ? global::UnattendLocal.Localization.UiText.Translate(preview)
+   : global::UnattendLocal.Localization.UiText.Language switch
+   {
+    "en-US" => xml.English,
+    "zh-Hant" => xml.TraditionalChinese,
+    _ => preview,
+   };
+  set { localizedXmlPreview = null; Set(ref preview, value); }
+ }
  public InstallationReview.ExportReview ShowXmlPreview(byte[] bytes){
   var review=InstallationReview.ForExport(bytes);
   var summary=review.Describe();
   preview=summary+"\n\n"+GeneratorService.Preview(bytes,Plan);
-  englishXmlPreview=global::UnattendLocal.Localization.UiText.EnglishText(summary)+"\n\n"+GeneratorService.Preview(bytes,Plan,english:true);
+  localizedXmlPreview = (
+   global::UnattendLocal.Localization.UiText.EnglishText(summary) + "\n\n" + GeneratorService.Preview(bytes, Plan, english: true),
+   global::UnattendLocal.Localization.UiText.TraditionalChineseText(summary) + "\n\n" + GeneratorService.Preview(bytes, Plan,
+    key => global::UnattendLocal.Localization.UiText.TraditionalChineseText(global::UnattendLocal.Localization.UiText.Source(key))));
   Notify(nameof(Preview));
   return review;
  }

@@ -1,5 +1,6 @@
 using UnattendLocal.Core;
 using UnattendLocal.Desktop;
+using UnattendLocal.Localization;
 
 static class SettingsSearchTests
 {
@@ -30,6 +31,19 @@ static class SettingsSearchTests
             string fullWidth = string.Concat(query.Select(c => c is >= '!' and <= '~' ? (char)(c + 0xfee0) : c));
             Check(SettingsSearchCatalog.Search(query).SequenceEqual(SettingsSearchCatalog.Search(fullWidth)), "full-width and ASCII searches have identical ranking: " + query);
         }
+
+        string originalLanguage = UiText.Language;
+        try
+        {
+            string animationTitle = UiText.Source("v159.firstLogonAnimation");
+            foreach (string language in new[] { "zh-CN", "zh-Hant", "en-US" })
+            {
+                UiText.SetLanguage(language);
+                foreach (string query in new[] { "动画", "動畫", "sign-in animation", "ＳＩＧＮ－ＩＮ　ＡＮＩＭＡＴＩＯＮ", "登入 動畫" })
+                    Check(SettingsSearchCatalog.Search(query, 6).Any(result => result.Title == animationTitle), $"{language}: OOBE search matches {query}");
+            }
+        }
+        finally { UiText.SetLanguage(originalLanguage); }
 
         var session = new SettingsSearchSession();
         session.Request("", 7); session.Refresh(); session.Select(appItems.Last());

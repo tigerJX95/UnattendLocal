@@ -5,7 +5,7 @@ V1.20 为国际化资源引入独立工作流 `.github/workflows/i18n-check.yml`
 - **Validate translations (Linux, Python 标准库)**：验证 JSON / UTF-8、重复键、语言标识、默认中英文完整键集、未知键、空值、格式占位符、受保护的标记、文件筛选器模式、结构化行、源文本哈希及各语言已提交译文的审核状态哈希；输出各语言已提交资源键的覆盖率。
 - **Build and localization regression (Windows, .NET 10)**：使用 `--localization-only` 检查资源语义校验、运行时语言切换、用户设置持久化、语言包校验以及切换语言前后的 XML / JSON 输出一致性。
 
-提交第三方语言时，从 [参与翻译指南](../Localization/README.md) 开始，用 `init` 注册语言并创建空语言包，再通过 `export` / `import` 填写译文并生成 `translation-state.json` 审阅记录。第三方语言包允许未覆盖的键，但已提交的项必须合法；缺失内容按应用已有回退机制处理。`zh-CN` 与 `en-US` 为正式内置语言，必须覆盖所有键。
+提交第三方语言时，从 [参与翻译指南](../Localization/README.md) 开始，用 `init` 注册语言并创建空语言包，再通过 `export` / `import` 填写译文并生成 `translation-state.json` 审阅记录。第三方语言包允许未覆盖的键，但已提交的项必须合法；缺失内容按应用已有回退机制处理。`zh-CN`、`zh-Hant` 与 `en-US` 是内置语言，均覆盖完整资源键。
 
 本地在仓库根目录运行：
 

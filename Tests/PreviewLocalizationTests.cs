@@ -45,6 +45,15 @@ static class PreviewLocalizationTests
    Check(model.Preview.Contains("预览（"),"Chinese preview labels");
    UiText.SetLanguage("en-US");model.RefreshPreviewLanguage();
    Check(!Regex.IsMatch(model.Preview,"[\u4e00-\u9fff]"),"English view model includes translated disk summary and masks");
+   UiText.SetLanguage("zh-Hant");model.RefreshPreviewLanguage();
+   Check(model.Preview.Contains("預覽（") && model.Preview.Contains("[密碼已遮蔽]") && !model.Preview.Contains("PreviewTest123!"),"Traditional Chinese view model includes localized masks");
+   model.ShowXmlPreview(bytes);
+   Check(model.Preview.Contains("中文用户内容") && model.Preview.Contains("中文用户脚本") && !model.Preview.Contains("PRIVATE-"),"Traditional Chinese preview preserves authored XML and scripts while masking credentials");
+   string traditionalPreview = model.Preview;
+   UiText.SetLanguage("zh-CN");
+   var traditionalImport = XmlPlanImport.Import(traditionalPreview[traditionalPreview.IndexOf("<unattend", StringComparison.Ordinal)..], generator);
+   Check(traditionalImport.ImportedXml!.Blockers.Contains(UiText.Source("import.credentials.domain")), "Traditional Chinese credential masks remain blocked in a different interface language");
+   model.ShowXmlPreview(exported);
    UiText.SetLanguage("zh-CN");model.RefreshPreviewLanguage();
    Check(model.Preview.Contains("[密码已遮蔽]"),"switching back preserves localized preview");
    Check(Convert.ToHexString(generator.Generate(model.Plan))==before,"display localization leaves actual export bytes unchanged");

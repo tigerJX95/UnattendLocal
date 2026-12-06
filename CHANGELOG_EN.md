@@ -2,6 +2,13 @@
 
 [Back to the README](README_EN.md) · [简体中文](CHANGELOG.md)
 
+## V1.59.1 Traditional Chinese and settings search improvements
+
+- Add a Traditional Chinese interface. Select 繁體中文 from the language menu to switch immediately.
+- Keep settings search open when changing categories. The query stays in place and filters the new category. Confirm a result to close search and go to that setting.
+- Place the category selector before the search field. The eraser clears keywords while keeping the category. Reopening starts with an empty field and all categories. The footer shows the keyboard shortcuts.
+- Remove duplicate close buttons from the Start folders illustration and deployment review windows. Use Esc or the title bar’s close button to dismiss them.
+
 ## V1.59 setup options and Windows 11 Start menu improvements (release date TBD)
 
 - Add an option under OOBE → Windows Update to disable Delivery Optimization peering. It is off by default. Windows Update can still download from HTTP sources when enabled. [#46](https://github.com/tigerJX95/UnattendLocal/issues/46)

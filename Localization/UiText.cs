@@ -24,6 +24,7 @@ public static class UiText
     public static event EventHandler? LanguageChanged;
     public static string Language { get; private set; } = "zh-CN";
     public static bool IsEnglish => Language == "en-US";
+    public static bool IsTraditionalChinese => Language == "zh-Hant";
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
     private static readonly JsonSerializerOptions ExternalJson = new() { PropertyNameCaseInsensitive = true, AllowDuplicateProperties = false };
     private static readonly Encoding ExternalUtf8 = new UTF8Encoding(true, true);
@@ -39,6 +40,7 @@ public static class UiText
     private static readonly Dictionary<string, Entry> Catalog = Read<Dictionary<string, Entry>>("catalog");
     private static readonly Dictionary<string, string> Chinese = Read<Dictionary<string, string>>("zh-CN");
     private static readonly Dictionary<string, string> English = Read<Dictionary<string, string>>("en-US");
+    private static readonly Dictionary<string, string> TraditionalChinese = Read<Dictionary<string, string>>("zh-Hant");
     private static readonly Dictionary<string, string> SourceKeys = Catalog.GroupBy(p => p.Value.Source).ToDictionary(g => g.Key, g => g.First().Key, StringComparer.Ordinal);
     private static readonly Dictionary<string, string> NormalizedKeys = Catalog.Where(p => p.Value.Source.Any(c => c is >= '\u4e00' and <= '\u9fff')).GroupBy(p => Normalize(p.Value.Source)).ToDictionary(g => g.Key, g => g.First().Key, StringComparer.Ordinal);
     private static readonly ConcurrentDictionary<string, Projection> Projections = new(StringComparer.Ordinal);
@@ -48,8 +50,10 @@ public static class UiText
     private static readonly Dictionary<string, Dictionary<string, string>> Overrides = new();
     public static IReadOnlyDictionary<string, string> SourceResources => Chinese;
     public static IReadOnlyDictionary<string, string> EnglishResources => English;
+    public static IReadOnlyDictionary<string, string> TraditionalChineseResources => TraditionalChinese;
     public sealed record UiLanguage(string Code,string Name);
-    public static IReadOnlyList<UiLanguage> Languages {get;private set;} = Read<UiLanguage[]>("languages");
+    private static readonly IReadOnlyList<UiLanguage> BuiltInLanguages = Array.AsReadOnly(Read<UiLanguage[]>("languages"));
+    public static IReadOnlyList<UiLanguage> Languages {get;private set;} = BuiltInLanguages;
     public static bool IsSupported(string? code) => Languages.Any(l=>l.Code==code);
     public static bool LoadLanguageManifest(string path,out string? error){
         error=null;
@@ -57,7 +61,10 @@ public static class UiText
             var items=ReadExternalJson<UiLanguage[]>(path,65536,"Language manifest is too large.")??throw new ArgumentException("Invalid language manifest.");
             if(items.Any(i=>i is null)||items.Length>64||items.Select(i=>i.Code).Distinct().Count()!=items.Length||!items.Any(i=>i.Code=="zh-CN")||!items.Any(i=>i.Code=="en-US"))throw new ArgumentException("Required or duplicate language codes.");
             foreach(var item in items){if(!Regex.IsMatch(item.Code,@"^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$")||string.IsNullOrWhiteSpace(item.Name)||item.Name.Length>80)throw new ArgumentException("Invalid language identity.");_ = CultureInfo.GetCultureInfo(item.Code);}
-            Languages=Array.AsReadOnly(items);return true;
+            // An older external manifest can still register its custom packs.
+            var codes = items.Select(item => item.Code).ToHashSet(StringComparer.Ordinal);
+            Languages = Array.AsReadOnly(items.Concat(BuiltInLanguages.Where(item => !codes.Contains(item.Code))).ToArray());
+            return true;
         }catch(Exception ex)when(ex is IOException or UnauthorizedAccessException or ArgumentException or JsonException or NotSupportedException){error=ex.Message;return false;}
     }
     private static T? ReadExternalJson<T>(string path, int maxBytes, string sizeError)
@@ -114,14 +121,15 @@ public static class UiText
     {
         if(Catalog.TryGetValue(key,out var entry)&&entry.Opaque)return entry.Source;
         if (Overrides.TryGetValue(code, out var pack) && pack.TryGetValue(key, out var text)) return paragraphs ? DisplayParagraphs(text,code) : text;
-        string value = code != "zh-CN" && English.TryGetValue(key, out var translated) ? translated : Chinese.GetValueOrDefault(key,Source(key));
+        var builtIn = code switch { "zh-CN" => Chinese, "zh-Hant" => TraditionalChinese, _ => English };
+        string value = builtIn.TryGetValue(key, out var translated) ? translated : Chinese.GetValueOrDefault(key, Source(key));
         return paragraphs ? DisplayParagraphs(value,code) : value;
     }
     private static string DisplayParagraphs(string text, string code)
     {
         // Only authored prose opts into Chinese paragraph indentation. Labels,
         // summaries, opaque examples and raw format arguments keep their layout.
-        bool indent = code == "zh-CN" && text.StartsWith("　　", StringComparison.Ordinal);
+        bool indent = (code is "zh-CN" or "zh-Hant") && text.StartsWith("　　", StringComparison.Ordinal);
         string display = SplitParagraphs(indent ? text[2..] : text, code);
         return indent ? string.Join("\n", display.Split('\n').Select(line =>
             string.IsNullOrWhiteSpace(line) ? line : "　　" + line.TrimStart('　'))) : display;
@@ -129,7 +137,7 @@ public static class UiText
     private static string SplitParagraphs(string text, string code)
     {
         if (text.Contains('\n')) return text;
-        if (code != "zh-CN") return text.Length > 200 ? Regex.Replace(text, @"(?<=[.!?]) +(?=[A-Z])", "\n\n") : text;
+        if (code is not ("zh-CN" or "zh-Hant")) return text.Length > 200 ? Regex.Replace(text, @"(?<=[.!?]) +(?=[A-Z])", "\n\n") : text;
         if (text.Length < 110) return text;
         var result = new StringBuilder(text.Length + 32);
         var closing = new Stack<char>();
@@ -144,6 +152,7 @@ public static class UiText
         return result.ToString().TrimEnd('\n');
     }
     public static string EnglishText(string source) => Render(source,new HashSet<string>(StringComparer.Ordinal),0,"en-US");
+    public static string TraditionalChineseText(string source) => Render(source, new HashSet<string>(StringComparer.Ordinal), 0, "zh-Hant");
     public static void SetLanguage(string code)
     {
         if (!IsSupported(code)) throw new ArgumentOutOfRangeException(nameof(code));

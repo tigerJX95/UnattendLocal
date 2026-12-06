@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -131,6 +132,8 @@ internal static class Program
             }
             Console.WriteLine("PASS local account list theme across account modes and theme switches.");
             CheckSidebarLayout(window);
+            CheckSearchInputLanguages();
+            CheckSettingsSearchCategory();
             CheckExportErrorNavigation(window);
             CheckButtonToolTips(window);
             CheckTimeZoneBindings(window);
@@ -143,6 +146,137 @@ internal static class Program
         {
             window.Close();
         }
+    }
+
+    private static void CheckSearchInputLanguages()
+    {
+        var han = UiText.SourceResources.Values.Concat(UiText.TraditionalChineseResources.Values)
+            .SelectMany(text => text.EnumerateRunes())
+            .Where(rune => rune.Value is >= 0x3400 and <= 0x4DBF or >= 0x4E00 and <= 0x9FFF
+                or >= 0xF900 and <= 0xFAFF or >= 0x20000 and <= 0x2FA1F or >= 0x30000 and <= 0x323AF)
+            .Distinct().OrderBy(rune => rune.Value).ToArray();
+        var groups = han.Chunk(16).Select(group => string.Concat(group.Select(rune => rune.ToString()))).ToArray();
+        string previousLanguage = UiText.Language;
+        try
+        {
+            foreach (string language in new[] { "zh-CN", "zh-Hant", "en-US" })
+            {
+                UiText.SetLanguage(language);
+                var dialog = new SettingsSearchWindow();
+                try
+                {
+                    dialog.Show();
+                    DrainDispatcher();
+                    var query = (TextBox)dialog.FindName("QueryBox");
+                    var clear = (Button)dialog.FindName("ClearQueryButton");
+                    if (query.Language != XmlLanguage.GetLanguage(language))
+                        throw new Exception($"{language}: the search field must use the active language for font fallback.");
+
+                    foreach (string input in groups)
+                        CheckSearchQueryFits(query, input);
+                    foreach (string input in new[] { "简体中文（动画）", "繁體中文（動畫）", "Windows 11: signed-in", "Ｗｉｎｄｏｗｓ 11・動畫", "动画𠮷龘", "gy É ï" })
+                        CheckSearchQueryFits(query, input);
+
+                    query.FontSize = 26;
+                    CheckSearchQueryFits(query, "動畫 Windows gy");
+                    if (clear.ActualHeight != query.ActualHeight)
+                        throw new Exception($"{language}: the clear button must grow with the search field.");
+                }
+                finally { dialog.Close(); }
+            }
+        }
+        finally { UiText.SetLanguage(previousLanguage); }
+        Console.WriteLine($"PASS search input viewport for {han.Length} Han characters from the language packs, plus English, mixed queries, and enlarged text.");
+    }
+
+    private static void CheckSearchQueryFits(TextBox query, string input)
+    {
+        query.SelectAll();
+        query.SelectedText = input;
+        query.UpdateLayout();
+        var start = query.GetRectFromCharacterIndex(0);
+        var end = query.GetRectFromCharacterIndex(input.Length - 1, trailingEdge: true);
+        if (query.Text != input || start.IsEmpty || end.IsEmpty || start.Height <= 0 ||
+            query.ViewportHeight < Math.Max(start.Height, end.Height) || Math.Abs(start.Top - end.Top) > 0.5)
+            throw new Exception($"{query.Language.IetfLanguageTag}: the complete search query must fit on one line: {input}");
+    }
+
+    private static void CheckSettingsSearchCategory()
+    {
+        var dialog = new SettingsSearchWindow();
+        var category = (ComboBox)dialog.FindName("CategoryPicker");
+        var query = (TextBox)dialog.FindName("QueryBox");
+        var clear = (Button)dialog.FindName("ClearQueryButton");
+        var results = (ListBox)dialog.FindName("Results");
+        var network = SettingsSearchCatalog.Categories.Single(item => item.PageIndex == 5);
+        SettingSearchResult? expected = null;
+        var exercise = dialog.Dispatcher.InvokeAsync(() =>
+        {
+            try
+            {
+                if (query.Text.Length != 0 || category.SelectedIndex != 0)
+                    throw new Exception("Search must open with all categories and an empty query.");
+                if (query.IsReadOnly || query.CaretBrush is not SolidColorBrush { Color.A: 0 })
+                    throw new Exception("The search field must stay editable with a hidden caret.");
+                if (Grid.GetColumn(category) != 0 || Grid.GetColumn(query) != 1 || Grid.GetColumn(clear) != 2 ||
+                    query.ActualHeight <= 0 || category.ActualHeight != query.ActualHeight || clear.ActualHeight != query.ActualHeight)
+                    throw new Exception("The category, query and clear controls must share one row and height.");
+
+                query.Text = "DNS";
+                category.IsDropDownOpen = true;
+                category.SelectedItem = network;
+                category.IsDropDownOpen = false;
+                dialog.UpdateLayout();
+                if (!dialog.IsVisible || query.Text != "DNS" ||
+                    results.Items.Count == 0 || results.Items.Cast<SettingSearchResult>().Any(item => item.PageIndex != network.PageIndex))
+                    throw new Exception("Changing search category must keep the dialog and query and filter the results.");
+
+                expected = (SettingSearchResult)results.Items[0];
+                results.ScrollIntoView(expected);
+                dialog.UpdateLayout();
+                var row = (ListBoxItem)results.ItemContainerGenerator.ContainerFromItem(expected);
+                void SendMouse(RoutedEvent action) => results.RaiseEvent(
+                    new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+                    {
+                        RoutedEvent = action,
+                        Source = row,
+                    });
+
+                SendMouse(UIElement.PreviewMouseLeftButtonUpEvent);
+                if (!dialog.IsVisible || dialog.Selected is not null)
+                    throw new Exception("Releasing the category click over a result must not navigate.");
+
+                clear.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                if (!dialog.IsVisible || query.Text.Length != 0 || !ReferenceEquals(category.SelectedItem, network) ||
+                    results.Items.Count != SettingsSearchCatalog.Search("", network.PageIndex).Count)
+                    throw new Exception("Clearing the query must keep the category and show all settings within it.");
+
+                expected = (SettingSearchResult)results.Items[0];
+                results.ScrollIntoView(expected);
+                dialog.UpdateLayout();
+                row = (ListBoxItem)results.ItemContainerGenerator.ContainerFromItem(expected);
+                SendMouse(UIElement.PreviewMouseLeftButtonDownEvent);
+                SendMouse(UIElement.PreviewMouseLeftButtonUpEvent);
+            }
+            finally
+            {
+                if (dialog.IsVisible) dialog.Close();
+            }
+        }, DispatcherPriority.ApplicationIdle);
+
+        bool? accepted = dialog.ShowDialog();
+        exercise.Task.GetAwaiter().GetResult();
+        if (accepted != true || expected is null || !ReferenceEquals(expected, dialog.Selected))
+            throw new Exception("Clicking a search result must close the dialog and return that result.");
+        var reopened = new SettingsSearchWindow();
+        try
+        {
+            if (((TextBox)reopened.FindName("QueryBox")).Text.Length != 0 ||
+                ((ComboBox)reopened.FindName("CategoryPicker")).SelectedIndex != 0)
+                throw new Exception("A new search window must reset the query and category.");
+        }
+        finally { reopened.Close(); }
+        Console.WriteLine("PASS search layout, category filtering, clearing, and explicit result navigation.");
     }
 
     private static void CheckExportErrorNavigation(MainWindow window)
@@ -512,7 +646,6 @@ internal static class Program
                     CheckDialogTheme(review, context);
                     var text = (TextBox)review.FindName("ReportText");
                     var open = (Button)review.FindName("OpenButton");
-                    var close = (Button)review.FindName("CloseButton");
                     string prefix = kind switch
                     {
                         DeploymentReviewKind.ConfigurationSet => "oemReview",
@@ -521,7 +654,6 @@ internal static class Program
                         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unexpected deployment review kind.")
                     };
                     CheckDialogTextButton(open, UiText.Get(prefix + ".choose"), context);
-                    CheckDialogTextButton(close, UiText.Get("text.3fd47edce45b"), context);
                     if (review.Title != UiText.Get(prefix + ".title") || !Equals(open.Content, UiText.Get(prefix + ".choose")) ||
                         !text.IsReadOnly || text.FontSize != 16 || text.Background is not SolidColorBrush brush ||
                         brush.Color != ((SolidColorBrush)Application.Current.FindResource("InputBrush")).Color)
@@ -532,6 +664,9 @@ internal static class Program
                         expectedScope += "\n" + UiText.Translate(ConfigurationSetReview.PlanScope(plan));
                     if (scope != expectedScope)
                         throw new Exception($"{culture}/{theme}/{kind}: unexpected plan scope.");
+                    if (review.FindName("CloseButton") is not null || !review.InputBindings.OfType<KeyBinding>()
+                        .Any(binding => binding.Key == Key.Escape && binding.Command == ApplicationCommands.Close))
+                        throw new Exception($"{context}: review must offer Escape without a duplicate close button.");
                 }
                 finally { review.Close(); }
                 DrainDispatcher();

@@ -1,6 +1,11 @@
 <Window xmlns:loc="clr-namespace:UnattendLocal.Desktop" x:Class="UnattendLocal.Desktop.StartFoldersIllustrationWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="{loc:Text text.c357f993aa22}" Icon="Assets/App.ico" Width="780" Height="650" MinWidth="600" MinHeight="480" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontFamily="Microsoft YaHei UI" FontSize="14" Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource ForegroundBrush}">
-  <Grid Margin="22"><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
+  <Window.CommandBindings>
+    <CommandBinding Command="ApplicationCommands.Close" Executed="CloseExecuted"/>
+  </Window.CommandBindings>
+  <Window.InputBindings>
+    <KeyBinding Key="Escape" Command="ApplicationCommands.Close"/>
+  </Window.InputBindings>
+  <ScrollViewer Margin="22" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
       <TextBlock Text="{loc:Text text.f0404ecd8a9e}" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,8"/>
       <TextBlock Text="{loc:Text text.626b7c82c39f}" Foreground="{DynamicResource SecondaryBrush}" Margin="0,0,0,14"/>
       <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Background="{DynamicResource SurfaceBrush}" Padding="22">
@@ -32,7 +37,5 @@
       <TextBlock Text="{loc:Text text.388f4650b56b}" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" TextWrapping="Wrap" Margin="0,14,0,4"/>
       <TextBlock Text="{loc:Text text.c5a6cafd35d8}" Style="{StaticResource ExplanationText}"/>
       <TextBlock Text="{loc:Text text.f0fd1558248f}" Style="{StaticResource ExplanationText}" Foreground="{DynamicResource SecondaryBrush}"/>
-    </StackPanel></ScrollViewer>
-    <Button Grid.Row="1" Content="{loc:Source text.3fd47edce45b}" IsCancel="True" HorizontalAlignment="Right" Margin="0,12,0,0"><Button.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text text.6fffa454708a}" TextWrapping="Wrap"/></ToolTip></Button.ToolTip></Button>
-  </Grid>
+  </StackPanel></ScrollViewer>
 </Window>
