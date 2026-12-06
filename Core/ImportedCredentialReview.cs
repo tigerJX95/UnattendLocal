@@ -39,7 +39,8 @@ internal static class ImportedCredentialReview
     {
         string value = text.Trim();
         return value.Equals("[REDACTED]", StringComparison.OrdinalIgnoreCase) ||
-            Masks.Any(key => value == UiText.Source(key) || value == UiText.EnglishResources[key]);
+            Masks.Any(key => value == UiText.Source(key) || value == UiText.EnglishResources[key] ||
+                value == UiText.TraditionalChineseResources[key] || value == UiText.TraditionalChineseText(UiText.Source(key)));
     }
 
     // On failure, preserve the original text so it can be inspected without decoding it as a password.

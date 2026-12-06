@@ -23735,12 +23735,13 @@
     "ProtectedTokens": []
   },
   "text.a6b7799f21f4": {
-    "Source": "搜索中英文设置名称或关键词",
+    "Source": "设置名称或关键词",
     "Contexts": [
-      "Desktop/SettingsSearchWindow.xaml:AutomationProperties.Name"
+      "Desktop/SettingsSearchWindow.xaml:AutomationProperties.Name",
+      "Desktop/SettingsSearchWindow.xaml:ExampleText.Value"
     ],
     "RawArgs": [],
-    "SourceHash": "a6b7799f21f4cc94ec0d2c44d6adf0de0d952d92a3f02fa89ab1ecc5c659ad9f",
+    "SourceHash": "ccd5d11473f5d55bb8e97c5e0cc54f4cdce76ab58e08f440e2181ae3c55716f4",
     "ProtectedTokens": []
   },
   "text.654d7d104cfe": {
@@ -23770,14 +23771,14 @@
     "SourceHash": "8ea7e2d398070acbc72f148261c1b9ef570fefbd8e582768b7edb044cc0949e3",
     "ProtectedTokens": []
   },
-  "text.47a8bdf67931": {
-    "Source": "清空关键词并恢复全部分类",
+  "search.clearQuery": {
+    "Source": "清空关键词",
     "Contexts": [
       "Desktop/SettingsSearchWindow.xaml:AutomationProperties.Name",
       "Desktop/SettingsSearchWindow.xaml:Content"
     ],
     "RawArgs": [],
-    "SourceHash": "47a8bdf679317a699304939ce94de6ed83a251aa6884ef874a82f1af90354997",
+    "SourceHash": "0a90c17daa694b819d951f0625cb61035adb7873151e0dc5b56c3dd7eccac25c",
     "ProtectedTokens": []
   },
   "text.4ec864845901": {
@@ -23799,12 +23800,12 @@
     "ProtectedTokens": []
   },
   "text.a7b658a1af82": {
-    "Source": "点击结果或按 Enter 定位；↑↓ 选择，Esc 关闭。",
+    "Source": "点击结果或按 Enter 定位。↑↓ 选择，Esc 关闭。",
     "Contexts": [
       "Desktop/SettingsSearchWindow.xaml:Text"
     ],
     "RawArgs": [],
-    "SourceHash": "a7b658a1af829619a6e873be53424dc67df040235715ce8618df84da17b69f98",
+    "SourceHash": "9d5f30bbc2954ea96916d32efa1bfd416496832112ad6f450990b1bf345b12e8",
     "ProtectedTokens": []
   },
   "text.0feb99436062": {

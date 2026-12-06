@@ -227,7 +227,12 @@ public static class AdditionalXmlSettings
         }
     }
 
-    public static void RedactPreview(XmlDocument preview, InstallPlan plan, bool english = false)
+    public static void RedactPreview(XmlDocument preview, InstallPlan plan, bool english = false) =>
+        RedactPreview(preview, plan, key => english
+            ? global::UnattendLocal.Localization.UiText.EnglishText(global::UnattendLocal.Localization.UiText.Source(key))
+            : global::UnattendLocal.Localization.UiText.Source(key));
+
+    internal static void RedactPreview(XmlDocument preview, InstallPlan plan, Func<string, string> label)
     {
         var ns = new XmlNamespaceManager(preview.NameTable); ns.AddNamespace("u", XmlMerge.Namespace);
         foreach (var row in plan.XmlComponents.Where(row => row.Enabled))
@@ -236,7 +241,7 @@ public static class AdditionalXmlSettings
             foreach (var child in fragment.DocumentElement!.ChildNodes.OfType<XmlElement>())
                 foreach (XmlElement value in preview.SelectNodes("/u:unattend/u:settings[@pass='" + row.Pass + "']/u:component[@name='" + row.Component + "']/u:" + child.LocalName, ns)!)
                 {
-                    value.RemoveAll(); value.InnerText = english ? global::UnattendLocal.Localization.UiText.EnglishText(global::UnattendLocal.Localization.UiText.Source("text.9b148fe92613")) : global::UnattendLocal.Localization.UiText.Source("text.9b148fe92613");
+                    value.RemoveAll(); value.InnerText = label("text.9b148fe92613");
                 }
         }
     }

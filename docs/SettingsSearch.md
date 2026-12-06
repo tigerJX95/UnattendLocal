@@ -1,16 +1,16 @@
 # 设置搜索 / Settings search
 
-点击顶部放大镜或按 Ctrl+F，输入中英文名称或关键词；多个关键词使用空格分隔，支持全角字符规范化。分类可选全部设置或某个页面；留空关键词会列出所选分类的设置。
+点击顶部放大镜或按 Ctrl+F。可先从左侧选择分类，浏览该分类的设置，也可在右侧输入简体中文、繁体中文或英文名称及关键词。任一界面语言都可以搜索这三种写法。多个关键词使用空格分隔，支持全角字符规范化。切换分类会保留关键词，并在窗口内更新结果。
 
-Click the toolbar magnifier or press Ctrl+F. Enter Chinese or English names or keywords separated by spaces. Choose all categories or a specific page; an empty query lists settings in the selected category.
+Click the toolbar magnifier or press Ctrl+F. Choose a category on the left to browse its settings, or enter names or keywords in Simplified Chinese, Traditional Chinese, or English. All three work with any interface language. Separate multiple keywords with spaces. Changing the category keeps the query and updates the results in the same window.
 
-结果显示设置名称、页面和说明。点击结果或按 Enter 后切页、滚动定位并高亮约四秒。输入框中的方向键可选择结果，Ctrl+L 返回输入框并全选，Esc 关闭。分类下拉框的 Enter 用于确认分类，不触发定位。再次打开保留本次会话的搜索词与分类；关闭主程序后不保留。
+结果显示设置名称、页面和说明。点击结果或按 Enter 确认后，搜索窗口关闭，主窗口定位到该设置并高亮约四秒。输入框中的方向键可选择结果，Ctrl+L 返回输入框并全选。分类下拉框中的 Enter 用于确认分类。按 Esc 或点击标题栏的 × 可关闭窗口。再次打开时从全部分类和空白关键词开始。
 
-Results show the setting, page and description. Click or press Enter to navigate and highlight for about four seconds. Use arrow keys from the query box to select a result, Ctrl+L to select the query for editing, and Esc to close. Enter inside the category selector confirms the category rather than navigating. Reopening retains the query and category for this application session.
+Results show the setting, page and description. Click a result or press Enter to close search, navigate to the setting and highlight it for about four seconds. Use the arrow keys from the query field to select a result and Ctrl+L to select the query for editing. Enter in the category list confirms the category. Press Esc or use the title bar’s close button to dismiss the dialog. The next search starts with an empty query and all categories.
 
-清空图标同时清除关键词并恢复全部分类。未匹配时停用定位按钮；分类内无结果不会自动扩展范围，提示可切换全部分类。连续输入采用短暂延迟刷新，确认定位时先刷新最新关键词；输入法选词期间不接管 Enter。
+搜索框旁的橡皮擦会清空关键词，并显示当前分类的所有设置。分类内无匹配项时，可切换到全部分类扩大范围。输入时结果会短暂延迟刷新，按 Enter 定位时会先使用最新关键词。输入法选词期间，Enter 用于确认候选词。
 
-Reset clears the query and restores all categories. Navigation is disabled when nothing matches. An empty scoped result does not silently broaden the search; a message suggests returning to all categories. Consecutive typing uses a short refresh delay; navigation flushes the latest query. Enter is left to the input method during composition.
+The eraser next to the search field clears the query and lists all settings in the selected category. If nothing matches, select All categories to widen the search. Results refresh after a short delay while typing. Pressing Enter to go to a result uses the latest query. During input method composition, Enter confirms the candidate text.
 
 搜索不自动启用设置。被当前模式隐藏的编辑器会定位到可见的所属区域，并在状态栏说明。应用移除条目会更新该页筛选，不改变勾选。
 

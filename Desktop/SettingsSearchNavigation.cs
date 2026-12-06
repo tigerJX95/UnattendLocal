@@ -11,8 +11,6 @@ public partial class MainWindow
     private enum SettingNavigationMode { Search, Edit, ValidationError }
 
     private int searchNavigationGeneration;
-    private string lastSettingsQuery = "";
-    private int? lastSettingsCategory;
     private AdornerLayer? searchHighlightLayer;
     private SearchHighlight? searchHighlight;
     private DispatcherTimer? searchHighlightTimer;
@@ -30,9 +28,8 @@ public partial class MainWindow
     private void OpenSettingsSearch()
     {
         searchNavigationGeneration++; ClearSearchHighlight();
-        var dialog = new SettingsSearchWindow(lastSettingsQuery, lastSettingsCategory) { Owner = this };
-        bool? accepted = dialog.ShowDialog(); lastSettingsQuery = dialog.Query; lastSettingsCategory = dialog.PageIndex;
-        if (accepted == true && dialog.Selected is {} selected) NavigateToSetting(selected);
+        var dialog = new SettingsSearchWindow { Owner = this };
+        if (dialog.ShowDialog() == true && dialog.Selected is {} selected) NavigateToSetting(selected);
     }
     private void NavigateToSetting(SettingSearchResult result, SettingNavigationMode mode = SettingNavigationMode.Search)
     {

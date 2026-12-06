@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using UnattendLocal.Localization;
 namespace UnattendLocal.Desktop;
 
 // Search labels and identifiers without changing the underlying configuration value.
@@ -9,10 +10,13 @@ public static class SearchTextMatcher {
  public static string SearchText(string label,string identifier){
   string aliases=identifier.Equals("zh-CN",StringComparison.OrdinalIgnoreCase)||identifier.Equals("zh-Hans-CN",StringComparison.OrdinalIgnoreCase)||identifier.StartsWith("0804:",StringComparison.OrdinalIgnoreCase)||identifier.Equals("00000804",StringComparison.OrdinalIgnoreCase)?global::UnattendLocal.Localization.UiText.Source("text.1d6c894a034b"):"";
   if(identifier.Equals("China Standard Time",StringComparison.OrdinalIgnoreCase))aliases+=global::UnattendLocal.Localization.UiText.Source("text.f9cc90981df9");
-  return label+" "+UnattendLocal.Localization.UiText.EnglishText(label)+" "+identifier+aliases;
+  return label+" "+UiText.EnglishText(label)+" "+identifier+aliases+TraditionalTerms(label);
  }
+ internal static string TraditionalTerms(params string[] labels) => UiText.IsTraditionalChinese
+  ? " " + string.Join(" ", labels.Select(UiText.TraditionalChineseText))
+  : "";
  public static bool Matches(string text,string? query){
-  var haystack=Normalize(text+" "+UnattendLocal.Localization.UiText.EnglishText(text));
+  var haystack=Normalize(text+" "+UiText.EnglishText(text)+TraditionalTerms(text));
   return Normalize(query??"").Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries).All(word=>haystack.Contains(word,StringComparison.OrdinalIgnoreCase));
  }
  public static bool MatchesChoice(string text, string label, string query)
