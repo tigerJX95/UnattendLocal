@@ -20,8 +20,8 @@ public static class RegisteredInformationSettings {
   if(!Passes.Contains(pass))throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.c9608b7ac1e1"));
  }
  public static void Validate(InstallPlan p){
-  if(p.UseRegisteredOwner)ValidateValue(p.RegisteredOwner,p.RegisteredOwnerPass,global::UnattendLocal.Localization.UiText.Source("text.b36d05aba66e"));
-  if(p.UseRegisteredOrganization)ValidateValue(p.RegisteredOrganization,p.RegisteredOrganizationPass,global::UnattendLocal.Localization.UiText.Source("text.3f38e493103b"));
+  if(p.UseRegisteredOwner)ConfigurationValidationException.Check(nameof(p.RegisteredOwner),()=>ValidateValue(p.RegisteredOwner,p.RegisteredOwnerPass,global::UnattendLocal.Localization.UiText.Source("text.b36d05aba66e")));
+  if(p.UseRegisteredOrganization)ConfigurationValidationException.Check(nameof(p.RegisteredOrganization),()=>ValidateValue(p.RegisteredOrganization,p.RegisteredOrganizationPass,global::UnattendLocal.Localization.UiText.Source("text.3f38e493103b")));
  }
  private static string PassLabel(string pass)=>pass switch {"specialize"=>global::UnattendLocal.Localization.UiText.Source("text.f7ea293ea339"),"oobeSystem"=>global::UnattendLocal.Localization.UiText.Source("text.3e8fe498174e"),"offlineServicing"=>global::UnattendLocal.Localization.UiText.Source("text.a94d7d9ee146"),"generalize"=>global::UnattendLocal.Localization.UiText.Source("text.2edaaa2873a4"),"auditUser"=>global::UnattendLocal.Localization.UiText.Source("text.f009f2a38ac6"),_=>global::UnattendLocal.Localization.UiText.Source("text.8106dad736f1")};
  public static string Summary(InstallPlan p){

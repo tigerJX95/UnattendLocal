@@ -119,6 +119,9 @@ public static partial class AppRemovalSettings
         var imported=p.ImportedXml!;
         var baseline=XmlMerge.Read(imported.BaselineXml);
         var source=StaticIPv4Settings.PrepareMergeSource(XmlMerge.Read(imported.SourceXml),baseline,updated);
+        JapaneseKeyboard.PreserveIndependentInput(source, baseline, updated);
+        ImportedPeConversion.Prepare(p, source, baseline);
+        ImportedPeConversion.PreserveBuildMetadata(source, baseline, updated);
         ComputerNamingSettings.UpgradeLegacyPrompt(source);
         ComputerNamingSettings.UpgradeLegacyPrompt(baseline);
         BooleanScriptSettings.UpgradeLegacyClassicMenu(source, requireUnambiguous: p.ClassicContextMenu);
@@ -132,6 +135,7 @@ public static partial class AppRemovalSettings
             ? XmlMerge.Apply(source,baseline,updated)
             : XmlMerge.Apply(normalized,baseline,updated,MergeRemovalBlocks);
         if(retainedShell) RegisteredInformationSettings.RemoveEmptySpecializeContainer(merged, p.Architecture);
+        ImportedPeConversion.VerifyMerged(p, merged, updated);
         return merged;
     }
     private static string? MergeRemovalBlocks(string path,string source,string before,string after)

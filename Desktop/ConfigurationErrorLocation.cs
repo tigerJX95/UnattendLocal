@@ -2,15 +2,15 @@ using UnattendLocal.Core;
 
 namespace UnattendLocal.Desktop;
 
-public sealed record ConfigurationErrorLocation(SettingSearchResult Setting, int? UserIndex = null)
+public sealed record ConfigurationErrorLocation(SettingSearchResult Setting, int? UserIndex = null, int? ScriptIndex = null)
 {
     public string Path => global::UnattendLocal.Localization.UiText.Concat([Setting.Page, " → ", Setting.Title], [false, false, false]);
     public string ActionText => Setting.Target == "ConfirmImportedXmlRiskCheck" ? global::UnattendLocal.Localization.UiText.Source("v129.importRisk.action") : Setting.Target == "SettingAnchor000" ? global::UnattendLocal.Localization.UiText.Source("text.555ac7a39a71") : global::UnattendLocal.Localization.UiText.Source("text.90e01acb5c9e");
 
     public static ConfigurationErrorLocation? FromException(Exception error) => error is ConfigurationValidationException known
-        ? FromField(known.Field, known.UserIndex) : null;
+        ? FromField(known.Field, known.UserIndex, known.ScriptIndex) : null;
 
-    public static ConfigurationErrorLocation? FromField(string field, int? userIndex = null)
+    public static ConfigurationErrorLocation? FromField(string field, int? userIndex = null, int? scriptIndex = null)
     {
         if (field is "Users.Name" or "Users.Password" or nameof(InstallPlan.Users)) {
             string target = field == "Users.Name" ? "UserNameEditor" : field == "Users.Password" ? "UserPasswordEditor" : "AddUserButton";
@@ -19,6 +19,69 @@ public sealed record ConfigurationErrorLocation(SettingSearchResult Setting, int
             return new(new(title, global::UnattendLocal.Localization.UiText.Source("text.4e21977cff0f"), 4, target, "user", ""), userIndex);
         }
         string targetName = field switch {
+            nameof(InstallPlan.WindowsColorTheme) => "SettingAnchor219",
+            nameof(InstallPlan.AppsColorTheme) => "SettingAnchor220",
+            nameof(InstallPlan.ProcessAuditMode) => "SettingAnchor114",
+            nameof(InstallPlan.LockKeyMode) => "SettingAnchor024",
+            nameof(InstallPlan.StickyKeysMode) => "SettingAnchor032",
+            nameof(InstallPlan.ComputerNameMode) => "SettingAnchor006",
+            nameof(InstallPlan.ComputerNameScript) => "ComputerNameScriptEditor",
+            nameof(InstallPlan.BypassTPMCheck) => "SettingAnchor049",
+            nameof(InstallPlan.BypassSecureBootCheck) => "SettingAnchor050",
+            nameof(InstallPlan.BypassRAMCheck) => "SettingAnchor051",
+            nameof(InstallPlan.ImageLanguage) => "SettingAnchor011",
+            nameof(InstallPlan.Locale) => "SettingAnchor012",
+            nameof(InstallPlan.JapaneseKeyboardLayout) => "JapaneseKeyboardLayoutEditor",
+            nameof(InstallPlan.Keyboard) => "SettingAnchor013",
+            nameof(InstallPlan.SecondLocale) => "SettingAnchor015",
+            nameof(InstallPlan.SecondKeyboard) => "SettingAnchor016",
+            nameof(InstallPlan.ThirdLocale) => "SettingAnchor018",
+            nameof(InstallPlan.ThirdKeyboard) => "SettingAnchor019",
+            nameof(InstallPlan.GeoId) => "SettingAnchor020",
+            nameof(InstallPlan.RegisteredOwner) => "RegisteredOwnerEditor",
+            nameof(InstallPlan.RegisteredOrganization) => "RegisteredOrganizationEditor",
+            nameof(InstallPlan.Ssid) => "SettingAnchor084",
+            nameof(InstallPlan.WifiPassword) => "WifiPassword",
+            nameof(InstallPlan.WifiMode) => "SettingAnchor083",
+            nameof(InstallPlan.WifiProfileXml) => "SettingAnchor088",
+            nameof(InstallPlan.LockoutThreshold) => "SettingAnchor079",
+            nameof(InstallPlan.LockoutDurationMinutes) => "SettingAnchor081",
+            nameof(InstallPlan.LockoutResetMinutes) => "SettingAnchor080",
+            nameof(InstallPlan.AccountLockoutMode) => "SettingAnchor078",
+            nameof(InstallPlan.WorkgroupName) => "WorkgroupEditor",
+            nameof(InstallPlan.PeLogPath) => "PeLogEditor",
+            nameof(InstallPlan.SetupDynamicUpdateMode) => "SetupDynamicUpdateModeSelector",
+            nameof(InstallPlan.SetupDynamicUpdateUi) => "SetupDynamicUpdateUiSelector",
+            nameof(InstallPlan.TaskbarIconsXml) => "TaskbarExampleEditor",
+            nameof(InstallPlan.StartTilesXml) => "TilesExampleEditor",
+            nameof(InstallPlan.AppLockerPolicyXml) => "SettingAnchor107",
+            nameof(InstallPlan.AccentColorHex) => "SettingAnchor221",
+            nameof(InstallPlan.ColorSettingsMode) => "SettingAnchor217",
+            nameof(InstallPlan.WallpaperColorHex) => "SettingAnchor226",
+            nameof(InstallPlan.WallpaperMode) => "SettingAnchor225",
+            nameof(InstallPlan.WallpaperImageScript) => "WallpaperImageEditor",
+            nameof(InstallPlan.LockScreenImageScript) => "LockScreenImageEditor",
+            nameof(InstallPlan.LockScreenMode) => "SettingAnchor229",
+            nameof(InstallPlan.CompactOsMode) => "SettingAnchor059",
+            nameof(InstallPlan.VisualEffectsMode) => "SettingAnchor197",
+            nameof(InstallPlan.HideFilesMode) => "SettingAnchor143",
+            nameof(InstallPlan.PreventDeviceEncryption) => "SettingAnchor096",
+            nameof(InstallPlan.HideEdgeFre) => "SettingAnchor132",
+            nameof(InstallPlan.DisableEdgeStartupBoost) => "SettingAnchor134",
+            nameof(InstallPlan.DisableUac) => "SettingAnchor103",
+            nameof(InstallPlan.DisableWpbt) => "SettingAnchor104",
+            nameof(InstallPlan.PeUseBootEx) => "PeUseBootExCheck",
+            nameof(InstallPlan.ConfirmPeModeConversion) => "ConfirmPeModeConversionCheck",
+            nameof(InstallPlan.Scripts) => "ScriptExampleEditor",
+            nameof(InstallPlan.TaskbarSearch) => "SettingAnchor151",
+            nameof(InstallPlan.TaskbarIconsMode) => "SettingAnchor154",
+            nameof(InstallPlan.StartTilesMode) => "SettingAnchor164",
+            nameof(InstallPlan.StartPinsMode) => "SettingAnchor167",
+            nameof(InstallPlan.PrivacyMode) => "SettingAnchor091",
+            nameof(InstallPlan.TimeZoneMode) => "SettingAnchor021",
+            nameof(InstallPlan.PasswordExpiration) => "SettingAnchor074",
+            nameof(InstallPlan.UseSetupDrivers) => "SetupDriversCheck",
+            nameof(InstallPlan.UsePeLogPath) => "PeLogCheck",
             nameof(InstallPlan.UseGeneratedPe) => "GeneratedPeMode",
             nameof(InstallPlan.PeTargetMode) => "PeDiskSelectionMode",
             nameof(InstallPlan.PeMinDiskGiB) or nameof(InstallPlan.PeMaxDiskGiB) => "PeMinCapacityEditor",
@@ -73,6 +136,6 @@ public sealed record ConfigurationErrorLocation(SettingSearchResult Setting, int
             _ => field // WPF binding validation supplies the actual named control.
         };
         var setting = SettingsSearchCatalog.All.FirstOrDefault(candidate => candidate.Target == targetName && candidate.AppId.Length == 0);
-        return setting is null ? null : new(setting, userIndex);
+        return setting is null ? null : new(setting, userIndex, scriptIndex);
     }
 }

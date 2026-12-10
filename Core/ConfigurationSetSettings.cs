@@ -18,7 +18,7 @@ public static class ConfigurationSetSettings
     }
     public static string Summary(InstallPlan p) => global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.8363127218d7"), (p.UseConfigurationSet ? global::UnattendLocal.Localization.UiText.Source("text.7bc6ecd70064") : global::UnattendLocal.Localization.UiText.Source("text.8093f86a4b0f")) },new bool[]{false,false});
     public static void ReadIntoPlan(XmlDocument doc, InstallPlan p, List<string> notes) { var state = Inspect(doc); p.UseConfigurationSet = state.Enabled; if (state.Ambiguous) notes.Add(global::UnattendLocal.Localization.UiText.Source("text.3dd4f1c36bc9")); }
-    public static void ValidateImported(InstallPlan p, XmlDocument doc) { if (p.UseConfigurationSet && Inspect(doc).Ambiguous) throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.d714cb58f773")); }
+    public static void ValidateImported(InstallPlan p, XmlDocument doc) { if (p.UseConfigurationSet && Inspect(doc).Ambiguous && !GeneratedPeSettings.OwnsImported(p)) throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.d714cb58f773")); }
     public static void NormalizeLoaded(InstallPlan p, JsonElement json)
     {
         if (json.TryGetProperty(nameof(InstallPlan.UseConfigurationSet), out _) || p.ImportedXml is not { OriginalOmitted: false } data || data.SourceXml.Length == 0 || data.BaselineXml.Length == 0 || !Inspect(XmlMerge.Read(data.SourceXml)).Enabled) return;

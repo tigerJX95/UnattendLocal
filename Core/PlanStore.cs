@@ -33,6 +33,7 @@ public static class PlanStore {
    // because a migration can update the editable baseline for the next step.
    var parsedSource=p.ImportedXml is {OriginalOmitted:false,SourceXml.Length:>0} original
     ? XmlMerge.Read(original.SourceXml) : null;
+   JapaneseKeyboard.RestoreSavedPlan(p,parsedSource,document.RootElement.TryGetProperty(nameof(p.JapaneseKeyboardLayout),out _));
    XmlPlanImport.RecoverLanguageBaseline(p,parsedSource);
    CompactOsSettings.NormalizeLoaded(p,document.RootElement.TryGetProperty(nameof(InstallPlan.CompactOsMode),out _), parsedSource);
    CommonSystemSettings.NormalizeLoaded(p,document.RootElement);

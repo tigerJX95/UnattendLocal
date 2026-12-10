@@ -70,7 +70,10 @@ try {
         Assert-Release ($testState.Posts -eq 0) 'Preflight error must never upload'
     }
     Reset-ReleaseTest
-    foreach($tag in 'v1.22;echo bad','../v1.22','v1.22-pre1') { Expect-ReleaseFailure { Get-ReleaseBuildDecision 'test/project' 101 $tag } 'Reject invalid version tag' }
+    $release.tag_name='v1.60-rc1'
+    Assert-Release (Get-ReleaseBuildDecision 'test/project' 101 'v1.60-rc1').Build 'Matching release candidate tag is accepted'
+    Reset-ReleaseTest
+    foreach($tag in 'v1.22;echo bad','../v1.22','v1.22-pre1','v1.60-rc0','v1.60-rc01','v1.60-RC1') { Expect-ReleaseFailure { Get-ReleaseBuildDecision 'test/project' 101 $tag } 'Reject invalid version tag' }
     Assert-Release ($testState.Calls.Count -eq 0) 'Invalid identifiers must not reach GitHub'
     Reset-ReleaseTest
     Publish-ReleaseExecutables 'test/project' 101 'v1.22' $root

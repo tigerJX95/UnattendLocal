@@ -1,6 +1,7 @@
 namespace UnattendLocal.Core;
 public class ImportedXml {
  public int NativePreferencesImportVersion {get;set;}
+ public bool JapaneseKeyboardReadOnly {get;set;}
  public bool PowerPlanReadOnly {get;set;}
  public bool ErrorReportingReadOnly {get;set;}
  public bool LegacyUpgradeReadOnly {get;set;}
@@ -18,6 +19,9 @@ public class ImportedXml {
  public bool SetupDriversReadOnly {get;set;}
  public bool AutoPartitionReadOnly {get;set;}
  public bool GeneratedPeEditable {get;set;}
+ [System.Text.Json.Serialization.JsonIgnore] public bool CanConvertToGeneratedPe {get;internal set;}
+ [System.Text.Json.Serialization.JsonIgnore] public bool CanConfirmPeConversion {get;internal set;}
+ [System.Text.Json.Serialization.JsonIgnore] public string PeConversionMessage {get;internal set;} = "";
  public int StaticIPv4ImportVersion {get;set;}
  public bool StaticIPv4ReadOnly {get;set;}
  public int FirstLogonImportVersion {get;set;}

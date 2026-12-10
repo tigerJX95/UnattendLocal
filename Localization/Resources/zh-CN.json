@@ -1,4 +1,15 @@
 {
+  "v160.pe.convertConfirm": "确认由 PE 接管导入方案的安装流程",
+  "v160.pe.convertHelp": "切换到 PE 后，导出前会检查原 XML 的分区、镜像选择和安装命令。取消勾选「使用 PE 脚本安装」可恢复原方案的 Setup 磁盘和镜像设置。",
+  "v160.pe.convertPending": "检测到常规 Setup 安装项（{0}）。请选择保留 Setup，或确认由 PE 接管并替换这些安装项。",
+  "v160.pe.convertEmpty": "当前方案来自常规 Windows Setup。请确认由 PE 接管安装流程，或取消勾选「使用 PE 脚本安装」。",
+  "v160.pe.convertConflict": "导入 XML 的 {0} 含无法可靠替换的安装设置。请取消勾选「使用 PE 脚本安装」以恢复 Setup，或修改原 XML 后重新导入。",
+  "v160.pe.convertMergedConflict": "合并后仍有与 PE 冲突的安装设置。请取消勾选「使用 PE 脚本安装」以恢复 Setup，或调整原 XML 后重新导入。",
+  "v160.pe.bootex": "请求写入 Windows UEFI CA 2023 引导文件",
+  "v160.pe.bootexHelp": "仅用于固定 UEFI / GPT 布局，默认关闭。需要支持 /bootex 的 Windows PE 和兼容的安装镜像。目标固件须信任 Windows UEFI CA 2023。此选项设置系统盘引导文件，安装介质需另外准备。",
+  "v160.pe.bootexLayout": "请求写入 Windows UEFI CA 2023 引导文件时，请选择固定 UEFI / GPT 布局，或关闭该选项。",
+  "v160.validation.wifiPassword": "无线网络密码",
+  "v160.validation.scriptContent": "自定义脚本内容",
   "text.54a8207458f7": "使用 Windows 默认设置",
   "text.86db4171d7fb": "使用 Windows 默认图标",
   "text.0b8312769b1d": "使用 Windows 默认文件夹",
@@ -2439,7 +2450,7 @@
   "text.b55baaa9f16b": "版本 · 使用说明 · 第三方许可",
   "text.52d25a9e30ba": "关于",
   "text.bf91a0c0460e": "Windows 无人值守配置工具",
-  "text.bf9d3bf450fd": "在本地离线编辑、保存和生成 Windows 10 / 11 的 autounattend.xml，方便复用安\u2060装\u2060方\u2060案。\n\n本工具用于准备配置，不在当前电脑执行生成的安装脚本。",
+  "text.bf9d3bf450fd": "在本地离线编辑、保存和生成 Windows 10 / 11 的 autounattend.xml，方便复用安⁠装⁠方⁠案。\n\n本工具用于准备配置，不在当前电脑执行生成的安装脚本。",
   "text.ef4b1999984a": "原项目与鸣谢",
   "text.02b056aa5848": "生成核心基于 Christoph Schneegans 的 UnattendGenerator。\n\n本项目的桌面界面与本地适配为独立开发，并非原作者的官方桌面发行版。\n\n感谢 ChatGPT Codex 提供开发协助。",
   "text.53389690ec85": "本项目 GitHub：https://github.com/tigerJX95/UnattendLocal\n原项目 GitHub：https://github.com/cschneegans/unattend-generator",
@@ -4211,5 +4222,12 @@
   "v159.firstLogonAnimation": "关闭首次登录动画",
   "v159.firstLogonAnimation.help": "默认不勾选。启用后，目标 Windows 在用户首次登录时跳过动画。此策略也会隐藏微软账户首次登录时的服务加入提示。",
   "v159.pins.duplicate": "开始菜单布局 JSON 包含重复字段，请为每个字段保留一个值。",
-  "v159.pins.applyOnce": "开始菜单布局 JSON 的 applyOnce 必须为布尔值 true 或 false。"
+  "v159.pins.applyOnce": "开始菜单布局 JSON 的 applyOnce 必须为布尔值 true 或 false。",
+  "v160.keyboard.title": "日语硬件键盘布局",
+  "v160.keyboard.help": "在常规 Windows Setup 中指定日语键盘型号。保持 Windows 默认设置可沿用安装程序的选择。",
+  "v160.keyboard.us": "英文键盘（101/102 键）",
+  "v160.keyboard.jis": "日语键盘（106/109 键）",
+  "v160.keyboard.invalid": "请检查日语硬件键盘布局。可选择 Windows 默认、101/102 键或 106/109 键。",
+  "v160.keyboard.preserved": "原 XML 中的键盘驱动设置已保留。请在原 XML 中编辑此项。",
+  "v160.pe.importLocked": "导入的 XML 含自定义 PE 安装命令。请在原 XML 中调整安装流程后重新导入，或新建配置。"
 }

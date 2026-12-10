@@ -18,8 +18,8 @@ $version = Get-ProjectProperty 'InformationalVersion'
 $projectVersion = Get-ProjectProperty 'Version'
 $fileVersion = Get-ProjectProperty 'FileVersion'
 $assemblyVersion = Get-ProjectProperty 'AssemblyVersion'
-if ($version -notmatch '^\d+\.\d+(?:\.\d+)?$' -or $fileVersion -notmatch '^\d+\.\d+\.\d+\.\d+$') {
-    throw 'Project release versions must use numeric major.minor[.patch] and a four-part FileVersion.'
+if ($version -cnotmatch '^\d+\.\d+(?:\.\d+)?(?:-rc[1-9][0-9]*)?\z' -or $fileVersion -notmatch '^\d+\.\d+\.\d+\.\d+$') {
+    throw 'Use major.minor[.patch] with an optional -rcN suffix and a four-part FileVersion.'
 }
 # A two-part version such as 1.17 has Build/Revision == -1 in
 # System.Version. Normalize omitted zero parts before comparing metadata.
@@ -30,8 +30,14 @@ function Normalize-ReleaseVersion([string]$Value) {
     $parsed = [version]$Value
     return '{0}.{1}.{2}.{3}' -f $parsed.Major, $parsed.Minor, [Math]::Max(0, $parsed.Build), [Math]::Max(0, $parsed.Revision)
 }
-$expectedVersion = Normalize-ReleaseVersion $version
-if ((Normalize-ReleaseVersion $projectVersion) -ne $expectedVersion -or
+$displayParts = $version.Split('-', 2)
+$projectParts = $projectVersion.Split('-', 2)
+if ($displayParts.Count -ne $projectParts.Count -or
+    ($displayParts.Count -eq 2 -and $displayParts[1] -cne $projectParts[1])) {
+    throw 'Version and InformationalVersion must use the same release candidate suffix.'
+}
+$expectedVersion = Normalize-ReleaseVersion $displayParts[0]
+if ((Normalize-ReleaseVersion $projectParts[0]) -ne $expectedVersion -or
     $fileVersion -ne $expectedVersion -or $assemblyVersion -ne $expectedVersion) {
     throw 'Version, InformationalVersion, AssemblyVersion and FileVersion do not match. Update Desktop.csproj before publishing.'
 }
@@ -86,7 +92,7 @@ try {
         $output = Join-Path $staging $variant.Name
         # Keep intermediate outputs separate when switching runtime modes.
         $artifacts = Join-Path $staging ('artifacts-' + $variant.Name)
-        & dotnet publish $project -c Release -m:1 -nr:false --artifacts-path $artifacts -r win-x64 --self-contained $variant.SelfContained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o $output
+        & dotnet publish $project -c Release -m:1 -nr:false --artifacts-path $artifacts -r win-x64 "-p:SelfContained=$($variant.SelfContained)" "-p:PublishSelfContained=$($variant.SelfContained)" -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o $output
         if ($LASTEXITCODE -ne 0) { throw "Publishing failed: $($variant.Name)" }
         $publishedExe = Join-Path $output 'UnattendLocal.exe'
         if (-not (Test-Path -LiteralPath $publishedExe -PathType Leaf)) { throw "Published EXE not found: $publishedExe" }

@@ -33,9 +33,10 @@ public class GeneratorService {
  internal byte[] GenerateV134PeBaseline(InstallPlan p)=>GenerateDocument(p,true,false,false,false,false,true);
  internal byte[] GenerateV156PeBaseline(InstallPlan p)=>GenerateDocument(p,false,false,legacyMedia:true);
  internal byte[] GenerateV157PeBaseline(InstallPlan p)=>GenerateDocument(p,false,false,legacyAnswerCopy:true);
- private byte[] GenerateDocument(InstallPlan p,bool includeImport,bool checkDeployment=true,bool legacyTargetChain=false,bool unguardedSelector=false,bool legacyPePaging=false,bool previousFirmwareGuard=false,bool legacyMedia=false,bool legacyAnswerCopy=false) =>
-  UnattendGenerator.Serialize(BuildDocument(p,includeImport,checkDeployment,legacyTargetChain,unguardedSelector,legacyPePaging,previousFirmwareGuard,legacyMedia,legacyAnswerCopy));
- private XmlDocument BuildDocument(InstallPlan p,bool includeImport,bool checkDeployment=true,bool legacyTargetChain=false,bool unguardedSelector=false,bool legacyPePaging=false,bool previousFirmwareGuard=false,bool legacyMedia=false,bool legacyAnswerCopy=false,bool editableDraft=false) {
+ internal byte[] GenerateLegacyBootExBaseline(InstallPlan p)=>GenerateDocument(p,false,false,legacyBootExGuard:true);
+ private byte[] GenerateDocument(InstallPlan p,bool includeImport,bool checkDeployment=true,bool legacyTargetChain=false,bool unguardedSelector=false,bool legacyPePaging=false,bool previousFirmwareGuard=false,bool legacyMedia=false,bool legacyAnswerCopy=false,bool legacyBootExGuard=false) =>
+  UnattendGenerator.Serialize(BuildDocument(p,includeImport,checkDeployment,legacyTargetChain,unguardedSelector,legacyPePaging,previousFirmwareGuard,legacyMedia,legacyAnswerCopy,legacyBootExGuard:legacyBootExGuard));
+ private XmlDocument BuildDocument(InstallPlan p,bool includeImport,bool checkDeployment=true,bool legacyTargetChain=false,bool unguardedSelector=false,bool legacyPePaging=false,bool previousFirmwareGuard=false,bool legacyMedia=false,bool legacyAnswerCopy=false,bool editableDraft=false,bool legacyBootExGuard=false) {
   legacyMedia=legacyMedia||legacyTargetChain||unguardedSelector||legacyPePaging||previousFirmwareGuard;
   GeneratedPeSettings.Validate(p);
   NativePreferences.Validate(p);
@@ -43,14 +44,14 @@ public class GeneratorService {
   if(checkDeployment)StaticIPv4Settings.ValidateDeployment(p);
   AppRemovalSettings.Validate(p);
   if(includeImport)ConfigurationValidationException.Check(nameof(InstallPlan.ImportedXml),()=>XmlPlanImport.ValidateImported(p));
-  CompactOsSettings.Validate(p);
+  ConfigurationValidationException.Check(nameof(p.CompactOsMode),()=>CompactOsSettings.Validate(p));
   DeploymentTuningSettings.Validate(p);
   StaticIPv4Settings.Validate(p);
   SetupDriverSettings.Validate(p);
   SetupDynamicUpdateSettings.Validate(p);
   RegisteredInformationSettings.Validate(p);
-  WorkgroupSettings.Validate(p);
-  PeLogSettings.Validate(p);
+  ConfigurationValidationException.Check(nameof(p.WorkgroupName),()=>WorkgroupSettings.Validate(p));
+  ConfigurationValidationException.Check(nameof(p.PeLogPath),()=>PeLogSettings.Validate(p));
   InstallationSettings.Validate(p);
   ShellSettings.Validate(p);
   LanguagePreferences.ValidateRequired(p);
@@ -63,14 +64,14 @@ public class GeneratorService {
    _=>throw new ConfigurationValidationException(nameof(InstallPlan.AccountMode), global::UnattendLocal.Localization.UiText.Source("text.7258f2371efc"))
   };
   IWifiSettings wifi=WifiSettings.Build(p);
-  if(p.BypassNetwork&&p.AccountMode==global::UnattendLocal.Localization.UiText.Source("text.5f78e95b6bd9"))throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.83e750e69158"));
+  if(p.BypassNetwork&&p.AccountMode==global::UnattendLocal.Localization.UiText.Source("text.5f78e95b6bd9"))throw new ConfigurationValidationException(nameof(p.AccountMode),global::UnattendLocal.Localization.UiText.Source("text.83e750e69158"));
   if(p.AccountMode==global::UnattendLocal.Localization.UiText.Source("text.cdaa9a6700f6")&&p.PasswordExpiration==global::UnattendLocal.Localization.UiText.Source("text.5fb01e314f6b")&&(p.PasswordDays<1||p.PasswordDays>999))throw new ConfigurationValidationException(nameof(InstallPlan.PasswordDays), global::UnattendLocal.Localization.UiText.Source("text.d3f7ce11167b"));
   if(p.AccountMode==global::UnattendLocal.Localization.UiText.Source("text.cdaa9a6700f6")&&!p.AutoLogon&&!p.KeepSensitiveFiles)throw new ConfigurationValidationException(nameof(InstallPlan.KeepSensitiveFiles), global::UnattendLocal.Localization.UiText.Source("text.548f2416d7e2"));
   var config=Configuration.Default with {
    Bloatwares=AppRemovalSettings.Build(generator,p),
    DeleteJunctions=p.DeleteJunctions,
    UseConfigurationSet=p.UseConfigurationSet,AppLockerSettings=AppControlSettings.Build(p),
-   ProcessAuditSettings=ProcessAuditSettings.Build(p),
+   ProcessAuditSettings=ConfigurationValidationException.Read(nameof(p.ProcessAuditMode),()=>ProcessAuditSettings.Build(p)),
    UseNarrator=p.UseNarrator,MakeEdgeUninstallable=p.MakeEdgeUninstallable,DisableSystemRestore=p.DisableSystemRestore,
    DisableUac=p.DisableUac,DisableWpbt=p.DisableWpbt,
    DisableSac=p.DisableSac,DisableSmartScreen=p.DisableSmartScreen,DisableCoreIsolation=p.DisableCoreIsolation,HardenSystemDriveAcl=p.HardenSystemDriveAcl,
@@ -88,11 +89,11 @@ public class GeneratorService {
    DisableWindowsUpdate=p.DisableWindowsUpdate,
    DisableAppSuggestions=p.DisableAppSuggestions,
    DisableAutomaticRestartSignOn=p.DisableAutomaticRestartSignOn,PreventDeviceApps=p.PreventDeviceApps,DeleteWindowsOld=p.DeleteWindowsOld,
-   Effects=VisualEffectsSettings.Build(p),
+   Effects=ConfigurationValidationException.Read(nameof(p.VisualEffectsMode),()=>VisualEffectsSettings.Build(p)),
    ColorSettings=ColorSettings.Build(p),
    WallpaperSettings=WallpaperSettings.Build(p),
    LockScreenSettings=ImageBackgroundSettings.BuildLockScreen(p),
-   LockKeySettings=KeyboardLockSettings.Build(p),
+   LockKeySettings=ConfigurationValidationException.Read(nameof(p.LockKeyMode),()=>KeyboardLockSettings.Build(p)),
    StickyKeysSettings=StickyKeySettings.Build(p),
    DisablePointerPrecision=p.DisablePointerPrecision,
    LockoutSettings=AccountLockoutPolicy.Build(p),
@@ -101,20 +102,20 @@ public class GeneratorService {
    TaskbarIcons=ShellSettings.Taskbar(p),StartTilesSettings=ShellSettings.Tiles(p),StartPinsSettings=ShellSettings.Pins(p),
    DisableWidgets=p.DisableWidgets,LeftTaskbar=p.LeftTaskbar,HideTaskViewButton=p.HideTaskViewButton,
    ShowAllTrayIcons=p.ShowAllTrayIcons,DisableBingResults=p.DisableBingResults,
-   HideFiles=ExplorerSettings.HiddenFiles(p.HideFilesMode),ShowFileExtensions=p.ShowFileExtensions,
+   HideFiles=ConfigurationValidationException.Read(nameof(p.HideFilesMode),()=>ExplorerSettings.HiddenFiles(p.HideFilesMode)),ShowFileExtensions=p.ShowFileExtensions,
    ClassicContextMenu=p.ClassicContextMenu,HideInfoTip=p.HideInfoTip,LaunchToThisPC=p.LaunchToThisPC,ShowEndTask=p.ShowEndTask,
    DesktopIcons=DesktopSettings.BuildIcons(generator,p),StartFolderSettings=DesktopSettings.BuildFolders(generator,p),DeleteEdgeDesktopIcon=p.DeleteEdgeDesktopIcon,
    AccountSettings=accounts,WifiSettings=wifi,
    ComputerNameSettings=ComputerNamingSettings.Build(p),
    LanguageSettings=LanguagePreferences.Build(generator,p),
-   TimeZoneSettings=p.TimeZoneMode switch {"由 Windows 决定"=>new ImplicitTimeZoneSettings(),"指定时区"=>generator.CreateExplicitTimeZoneSettings(p.TimeZone),_=>throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.dc0e2226d004"))},
-   PasswordExpirationSettings=p.AccountMode!=global::UnattendLocal.Localization.UiText.Source("text.cdaa9a6700f6")?new DefaultPasswordExpirationSettings():p.PasswordExpiration switch {"永不过期"=>new UnlimitedPasswordExpirationSettings(),"Windows 默认"=>new DefaultPasswordExpirationSettings(),"指定天数"=>new CustomPasswordExpirationSettings(p.PasswordDays),_=>throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.ef0cd5829f6b"))},
-   ExpressSettings=p.PrivacyMode switch {"安装时手动选择"=>ExpressSettingsMode.Interactive,"关闭快捷隐私设置"=>ExpressSettingsMode.DisableAll,"启用快捷设置"=>ExpressSettingsMode.EnableAll,_=>throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.f46ca367fb9b"))},
+   TimeZoneSettings=p.TimeZoneMode switch {"由 Windows 决定"=>new ImplicitTimeZoneSettings(),"指定时区"=>generator.CreateExplicitTimeZoneSettings(p.TimeZone),_=>throw new ConfigurationValidationException(nameof(p.TimeZoneMode),global::UnattendLocal.Localization.UiText.Source("text.dc0e2226d004"))},
+   PasswordExpirationSettings=p.AccountMode!=global::UnattendLocal.Localization.UiText.Source("text.cdaa9a6700f6")?new DefaultPasswordExpirationSettings():p.PasswordExpiration switch {"永不过期"=>new UnlimitedPasswordExpirationSettings(),"Windows 默认"=>new DefaultPasswordExpirationSettings(),"指定天数"=>new CustomPasswordExpirationSettings(p.PasswordDays),_=>throw new ConfigurationValidationException(nameof(p.PasswordExpiration),global::UnattendLocal.Localization.UiText.Source("text.ef0cd5829f6b"))},
+   ExpressSettings=p.PrivacyMode switch {"安装时手动选择"=>ExpressSettingsMode.Interactive,"关闭快捷隐私设置"=>ExpressSettingsMode.DisableAll,"启用快捷设置"=>ExpressSettingsMode.EnableAll,_=>throw new ConfigurationValidationException(nameof(p.PrivacyMode),global::UnattendLocal.Localization.UiText.Source("text.f46ca367fb9b"))},
    BypassNetworkCheck=p.BypassNetwork,
    PESettings=GeneratedPeSettings.Build(p,CreateEdition(p),legacyTargetChain,unguardedSelector,legacyPePaging,legacyMedia),
    ProcessorArchitectures=ImmutableHashSet.Create(Enum.Parse<ProcessorArchitecture>(p.Architecture))
   };
-  var doc=GeneratedPeSettings.Generate(generator,config,p,legacyTargetChain,previousFirmwareGuard,legacyMedia,legacyAnswerCopy);
+  var doc=GeneratedPeSettings.Generate(generator,config,p,legacyTargetChain,previousFirmwareGuard,legacyMedia,legacyAnswerCopy,legacyBootExGuard);
   var ns=new XmlNamespaceManager(doc.NameTable);ns.AddNamespace("u","urn:schemas-microsoft-com:unattend");
   foreach(XmlElement oobe in doc.SelectNodes("//u:OOBE",ns)!) {
    SetOobe(doc,ns,oobe,"HideEULAPage",p.HideEula);
@@ -122,6 +123,7 @@ public class GeneratorService {
    SetOobe(doc,ns,oobe,"HideWirelessSetupInOOBE",p.WifiMode!=global::UnattendLocal.Localization.UiText.Source("text.fd17c35ec3cc"));
    SetOobe(doc,ns,oobe,"HideOnlineAccountScreens",p.AccountMode==global::UnattendLocal.Localization.UiText.Source("text.5f78e95b6bd9")?false:p.HideOnlineAccount);
   }
+  JapaneseKeyboard.Apply(doc,p);
   if(!p.UseGeneratedPe)HardwareSettings.Apply(doc,ns,p);
   LegacyUpgradeSettings.Apply(doc,p);
   if(!p.UseGeneratedPe)InstallationSettings.Apply(doc,ns,p);
@@ -135,7 +137,7 @@ public class GeneratorService {
   NativePreferences.Apply(doc,p);
   AdditionalXmlSettings.Apply(doc,p);
   if(includeImport&&p.ImportedXml!=null){
-   FirstLogonSettings.ValidateGenerated(p,doc);doc=AppRemovalSettings.MergeImported(p,doc);WorkgroupSettings.FinishImported(doc,p);NativePreferences.FinishImported(doc,p);
+   FirstLogonSettings.ValidateGenerated(p,doc);doc=ConfigurationValidationException.Read(nameof(p.ImportedXml),()=>AppRemovalSettings.MergeImported(p,doc));WorkgroupSettings.FinishImported(doc,p);NativePreferences.FinishImported(doc,p);
    if(!editableDraft){
     var finalNamespaces=new XmlNamespaceManager(doc.NameTable);finalNamespaces.AddNamespace("u",XmlMerge.Namespace);
     var credentialErrors=ImportedCredentialReview.FindErrors(doc,finalNamespaces);

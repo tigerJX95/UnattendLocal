@@ -1,4 +1,15 @@
 {
+  "v160.pe.convertConfirm": "確認由 PE 接管匯入方案的安裝流程",
+  "v160.pe.convertHelp": "切換到 PE 後，匯出前會檢查原 XML 的分割區、映像選擇和安裝命令。取消勾選「使用 PE 指令碼安裝」可還原原方案的 Setup 磁碟與映像設定。",
+  "v160.pe.convertPending": "偵測到一般 Setup 安裝項目（{0}）。請選擇保留 Setup，或確認由 PE 接管並取代這些安裝項目。",
+  "v160.pe.convertEmpty": "目前方案來自一般 Windows Setup。請確認由 PE 接管安裝流程，或取消勾選「使用 PE 指令碼安裝」。",
+  "v160.pe.convertConflict": "匯入 XML 的 {0} 含無法可靠取代的安裝設定。請取消勾選「使用 PE 指令碼安裝」以還原 Setup，或修改原 XML 後重新匯入。",
+  "v160.pe.convertMergedConflict": "合併後仍有與 PE 衝突的安裝設定。請取消勾選「使用 PE 指令碼安裝」以還原 Setup，或調整原 XML 後重新匯入。",
+  "v160.pe.bootex": "要求寫入 Windows UEFI CA 2023 開機檔案",
+  "v160.pe.bootexHelp": "僅用於固定 UEFI / GPT 配置，預設關閉。需要支援 /bootex 的 Windows PE 和相容的安裝映像。目標韌體須信任 Windows UEFI CA 2023。此選項設定系統磁碟的開機檔案，安裝媒體需另外準備。",
+  "v160.pe.bootexLayout": "要求寫入 Windows UEFI CA 2023 開機檔案時，請選擇固定 UEFI / GPT 配置，或關閉該選項。",
+  "v160.validation.wifiPassword": "無線網路密碼",
+  "v160.validation.scriptContent": "自訂指令碼內容",
   "text.54a8207458f7": "使用 Windows 預設設定",
   "text.86db4171d7fb": "使用 Windows 預設圖示",
   "text.0b8312769b1d": "使用 Windows 預設資料夾",
@@ -4211,5 +4222,12 @@
   "v159.firstLogonAnimation": "關閉首次登入動畫",
   "v159.firstLogonAnimation.help": "預設不核取。啟用後，目標 Windows 在使用者首次登入時跳過動畫。此策略也會隱藏微軟帳戶首次登入時的服務加入提示。",
   "v159.pins.duplicate": "開始功能表佈局 JSON 包含重複欄位，請為每個欄位保留一個值。",
-  "v159.pins.applyOnce": "開始功能表佈局 JSON 的 applyOnce 必須為布林值 true 或 false。"
+  "v159.pins.applyOnce": "開始功能表佈局 JSON 的 applyOnce 必須為布林值 true 或 false。",
+  "v160.keyboard.title": "日文硬體鍵盤配置",
+  "v160.keyboard.help": "在一般 Windows Setup 中指定日文鍵盤型號。保留 Windows 預設設定即可沿用安裝程式的選擇。",
+  "v160.keyboard.us": "英文鍵盤（101/102 鍵）",
+  "v160.keyboard.jis": "日文鍵盤（106/109 鍵）",
+  "v160.keyboard.invalid": "請檢查日文硬體鍵盤配置。可選擇 Windows 預設、101/102 鍵或 106/109 鍵。",
+  "v160.keyboard.preserved": "已保留原 XML 中的鍵盤驅動程式設定。請在原 XML 中編輯此項。",
+  "v160.pe.importLocked": "匯入的 XML 含自訂 PE 安裝命令。請在原 XML 中調整安裝流程後重新匯入，或建立新設定。"
 }

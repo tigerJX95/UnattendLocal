@@ -44,6 +44,14 @@ static class ErrorLocationTests
         p=Plan();p.TimeZone="";p.TimeZoneMode="指定时区";Expect(p,nameof(p.TimeZone),"SettingAnchor022");
         p=Plan();string original=Encoding.UTF8.GetString(generator.Generate(p)).Replace("192.168.100.20/24","192.168.100.20/0");
         p.UseStaticIPv4=false;p.ImportedXml=new ImportedXml{SourceXml=original,StaticIPv4ReadOnly=true};Expect(p,nameof(p.ImportedXml),"SettingAnchor000");
+        foreach (string field in new[] { nameof(InstallPlan.ImageLanguage), nameof(InstallPlan.Locale), nameof(InstallPlan.Keyboard),
+            nameof(InstallPlan.GeoId), nameof(InstallPlan.WifiPassword), nameof(InstallPlan.WifiProfileXml),
+            nameof(InstallPlan.TaskbarIconsXml), nameof(InstallPlan.StartTilesXml), nameof(InstallPlan.AppLockerPolicyXml),
+            nameof(InstallPlan.Scripts), nameof(InstallPlan.HideEdgeFre), nameof(InstallPlan.DisableUac) })
+            Check(ConfigurationErrorLocation.FromField(field)?.ActionText == "前往修改", "editable validation target " + field);
+        p=Plan();p.InteractiveLanguage=false;p.GeoId="";Expect(p,nameof(p.GeoId),"SettingAnchor020");
+        p=Plan();p.WifiMode=WifiSettings.Wpa2;p.Ssid="Test";p.WifiPassword="short";Expect(p,nameof(p.WifiPassword),"WifiPassword");
+        p=Plan();p.TaskbarIconsMode=ShellSettings.CustomXml;p.TaskbarIconsXml="<invalid />";Expect(p,nameof(p.TaskbarIconsXml),"TaskbarExampleEditor");
         Check(ConfigurationErrorLocation.FromException(new ArgumentException("MAC 前缀 /24 密码错误")) is null,"free text is never guessed into a field");
         Check(ConfigurationErrorLocation.FromField("unknown-property") is null,"unknown field provides no misleading destination");
         var binding=ConfigurationErrorLocation.FromField("SettingAnchor057");

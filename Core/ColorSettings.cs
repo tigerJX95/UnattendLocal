@@ -23,10 +23,10 @@ public static class ColorSettings
     public static IColorSettings Build(InstallPlan plan)
     {
         if (plan.ColorSettingsMode == Default) return new DefaultColorSettings();
-        if (!IsCustom(plan)) throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.5c1ae03ec732"));
-        var system = Theme(plan.WindowsColorTheme, global::UnattendLocal.Localization.UiText.Source("text.fac85ce99e72"));
-        var apps = Theme(plan.AppsColorTheme, global::UnattendLocal.Localization.UiText.Source("text.68357d2d3318"));
-        if (!TryNormalize(plan.AccentColorHex, out var hex)) throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.c2556d8fe330"));
+        if (!IsCustom(plan)) throw new ConfigurationValidationException(nameof(InstallPlan.ColorSettingsMode),global::UnattendLocal.Localization.UiText.Source("text.5c1ae03ec732"));
+        var system = ConfigurationValidationException.Read(nameof(plan.WindowsColorTheme),()=>Theme(plan.WindowsColorTheme, global::UnattendLocal.Localization.UiText.Source("text.fac85ce99e72")));
+        var apps = ConfigurationValidationException.Read(nameof(plan.AppsColorTheme),()=>Theme(plan.AppsColorTheme, global::UnattendLocal.Localization.UiText.Source("text.68357d2d3318")));
+        if (!TryNormalize(plan.AccentColorHex, out var hex)) throw new ConfigurationValidationException(nameof(InstallPlan.AccentColorHex),global::UnattendLocal.Localization.UiText.Source("text.c2556d8fe330"));
         int rgb = int.Parse(hex.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
         return new CustomColorSettings(system, apps, plan.EnableColorTransparency, StartAccentEnabled(plan), plan.AccentColorOnBorders, Color.FromArgb(rgb >> 16, (rgb >> 8) & 255, rgb & 255));
     }

@@ -204,6 +204,8 @@ public class MainViewModel : Observable {
  public string ComputerNameExample=>ComputerNamingSettings.Example;
  public string ComputerNameSummary=>ComputerNamingSettings.Summary(Plan);
  public string LanguagePreferencesSummary=>LanguagePreferences.Summary(Plan);
+ public bool HasReadonlyJapaneseKeyboard=>Plan.ImportedXml?.JapaneseKeyboardReadOnly==true;
+ public bool CanEditJapaneseKeyboard=>!Plan.InteractiveLanguage&&!Plan.UseGeneratedPe&&!HasReadonlyJapaneseKeyboard;
  public bool IsSecondLanguage=>Plan.UseSecondLanguage&&!Plan.InteractiveLanguage;
  public bool IsThirdLanguage=>Plan.UseThirdLanguage&&!Plan.InteractiveLanguage;
  public bool IsPasswordWifi=>WifiSettings.NeedsPassword(Plan);
@@ -303,14 +305,39 @@ public class MainViewModel : Observable {
     // Generated PE applies one explicit DISM image index. Switching to PE mode
     // selects the compatible UI choice without guessing or clearing the index.
     // Loading a saved plan does not silently rewrite persisted settings.
-    if(e.PropertyName==nameof(InstallPlan.UseGeneratedPe) && Plan.UseGeneratedPe)
-     Plan.ImageSelection=global::UnattendLocal.Localization.UiText.Source("text.9cbbdbe44e5d");
+    if(e.PropertyName==nameof(InstallPlan.UseGeneratedPe))
+    {
+     if(Plan.UseGeneratedPe)
+      Plan.ImageSelection=global::UnattendLocal.Localization.UiText.Source("text.9cbbdbe44e5d");
+     else if(Plan.ImportedXml is {GeneratedPeEditable:false,CanConvertToGeneratedPe:true} imported)
+      RestoreImportedSetup(imported.SourceXml);
+    }
     if(e.PropertyName==nameof(InstallPlan.WifiMode)&&WifiSettings.IsPreset(Plan))Plan.ConnectWifi=true;
    }
   }finally{updating=false;}
   RefreshAll();InvalidatePreview();
  }
- private void RefreshAll(){foreach(var name in new[]{nameof(IsFixedComputerName),nameof(IsPromptComputerName),nameof(IsScriptComputerName),nameof(IsMacComputerName),nameof(IsIpv4ComputerName),nameof(ComputerNameSummary),nameof(LanguagePreferencesSummary),nameof(IsSecondLanguage),nameof(IsThirdLanguage)})Notify(name);Notify(nameof(IsAuditCommandLine));RefreshXmlImport();RefreshRecommendations();Notify(nameof(ShowCanadianTimeZoneUpdateHint));RefreshEdition();RefreshNetwork();RefreshShell();RefreshDesktop();RefreshVisualEffects();RefreshColors();RefreshWallpaper();RefreshLockKeys();RefreshStickyKeys();RefreshAccountLockout();RefreshCompactOs();RefreshHelp();}
+ private void RestoreImportedSetup(string source)
+ {
+  var setup=XmlPlanImport.Import(source,Service);
+  Plan.EditionMode=setup.EditionMode;
+  Plan.EditionId=setup.EditionId;
+  Plan.CustomProductKey=setup.CustomProductKey;
+  Plan.NeedsInstallationKey=setup.NeedsInstallationKey;
+  Plan.ImageSelection=setup.ImageSelection;
+  Plan.ImageName=setup.ImageName;
+  Plan.ImageIndex=setup.ImageIndex;
+  Plan.DiskMode=setup.DiskMode;
+  Plan.TargetDiskId=setup.TargetDiskId;
+  Plan.TargetPartitionId=setup.TargetPartitionId;
+  Plan.DiskLayout=setup.DiskLayout;
+  Plan.SystemPartitionSizeMB=setup.SystemPartitionSizeMB;
+  Plan.RecoverySizeMB=setup.RecoverySizeMB;
+  Plan.PauseBeforeFormatting=setup.PauseBeforeFormatting;
+  Plan.DiskPartScript=setup.DiskPartScript;
+  Plan.FormatExistingPartition=setup.FormatExistingPartition;
+ }
+ private void RefreshAll(){foreach(var name in new[]{nameof(IsFixedComputerName),nameof(IsPromptComputerName),nameof(IsScriptComputerName),nameof(IsMacComputerName),nameof(IsIpv4ComputerName),nameof(ComputerNameSummary),nameof(LanguagePreferencesSummary),nameof(CanEditJapaneseKeyboard),nameof(HasReadonlyJapaneseKeyboard),nameof(IsSecondLanguage),nameof(IsThirdLanguage)})Notify(name);Notify(nameof(IsAuditCommandLine));RefreshXmlImport();RefreshRecommendations();Notify(nameof(ShowCanadianTimeZoneUpdateHint));RefreshEdition();RefreshNetwork();RefreshShell();RefreshDesktop();RefreshVisualEffects();RefreshColors();RefreshWallpaper();RefreshLockKeys();RefreshStickyKeys();RefreshAccountLockout();RefreshCompactOs();RefreshHelp();}
  public bool IsCustomAccountLockout=>Plan.AccountLockoutMode==AccountLockoutPolicy.Custom;
  public bool IsAccountLockoutDisabled=>AccountLockoutPolicy.IsDisabled(Plan);
  public string AccountLockoutSummary=>AccountLockoutPolicy.ModeSummary(Plan);
@@ -408,15 +435,19 @@ public class MainViewModel : Observable {
  public bool IsScriptDisk {get=>isScriptDisk;private set=>Set(ref isScriptDisk,value);} public bool IsPartitionTarget {get=>isPartitionTarget;private set=>Set(ref isPartitionTarget,value);}
  private bool isImageName,isImageIndex,isTargetDisk,isExistingDisk,isWipeDisk,isFormatDisk,isDestructiveDisk;
  public bool IsImageName {get=>isImageName;private set=>Set(ref isImageName,value);} public bool IsImageIndex {get=>isImageIndex;private set=>Set(ref isImageIndex,value);}
- public bool HasReadonlyAutoPartition=>Plan.ImportedXml?.AutoPartitionReadOnly==true;
+ public bool HasReadonlyAutoPartition=>!IsImportedPeConversion&&Plan.ImportedXml?.AutoPartitionReadOnly==true;
  public bool IsPeMatch=>Plan.UseGeneratedPe&&Plan.PeTargetMode=="match";
  public bool IsPeScript=>Plan.UseGeneratedPe&&Plan.PeTargetMode=="script";
- public bool CanEditPeInstall=>Plan.ImportedXml==null||Plan.ImportedXml.GeneratedPeEditable;
- public bool CanEditAutoPartition=>IsWipeDisk&&AutoPartitionSettings.CanEdit(Plan);
+ public bool CanEditPeInstall=>Plan.ImportedXml==null||Plan.ImportedXml.GeneratedPeEditable||Plan.ImportedXml.CanConvertToGeneratedPe;
+ public bool IsImportedPeConversion=>Plan.UseGeneratedPe&&Plan.ImportedXml is {GeneratedPeEditable:false,CanConvertToGeneratedPe:true};
+ public bool CanConfirmPeConversion=>Plan.ImportedXml?.CanConfirmPeConversion==true;
+ public string PeConversionMessage=>Plan.ImportedXml?.PeConversionMessage??"";
+ public bool CanConfigurePeBootEx=>Plan.DiskLayout=="UEFI / GPT"||Plan.PeUseBootEx;
+ public bool CanEditAutoPartition=>IsWipeDisk&&(IsImportedPeConversion||AutoPartitionSettings.CanEdit(Plan));
  public string AutoPartitionSummary=>AutoPartitionSettings.Summary(Plan);
  public bool IsTargetDisk {get=>isTargetDisk;private set=>Set(ref isTargetDisk,value);} public bool IsExistingDisk {get=>isExistingDisk;private set=>Set(ref isExistingDisk,value);} public bool IsWipeDisk {get=>isWipeDisk;private set=>Set(ref isWipeDisk,value);} public bool IsFormatDisk {get=>isFormatDisk;private set=>Set(ref isFormatDisk,value);} public bool IsDestructiveDisk {get=>isDestructiveDisk;private set=>Set(ref isDestructiveDisk,value);}
  private string diskRisk="";public string DiskRisk {get=>diskRisk;private set=>Set(ref diskRisk,value);}
- private void RefreshInstallation(){Notify(nameof(IsPeRecoveryDisabled));Notify(nameof(ShowRecoverySize));Notify(nameof(IsPeIntegrityCheckDisabled));foreach(var name in new[]{nameof(CanEditPowerPlan),nameof(IsCustomPowerPlan),nameof(CanEditErrorReporting),nameof(PowerPlanSummary),nameof(ErrorReportingSummary)})Notify(name);Notify(nameof(ExportXmlButtonText));Notify(nameof(ExportUsage));foreach(var name in new[]{nameof(CanEditWorkgroup),nameof(IsWorkgroup),nameof(HasReadonlyWorkgroup),nameof(WorkgroupSummary),nameof(CanEditPeLog),nameof(IsPeLog),nameof(HasReadonlyPeLog),nameof(PeLogSummary)})Notify(name);Notify(nameof(CanEditRegisteredInformation));Notify(nameof(IsRegisteredOwner));Notify(nameof(IsRegisteredOrganization));Notify(nameof(HasReadonlyRegisteredInformation));Notify(nameof(RegisteredInformationSummary));Notify(nameof(CanEditSetupDynamicUpdate));Notify(nameof(HasReadonlySetupDynamicUpdate));Notify(nameof(SetupDynamicUpdateSummary));Notify(nameof(CanEditSetupDrivers));Notify(nameof(IsSetupDrivers));Notify(nameof(HasReadonlySetupDrivers));Notify(nameof(SetupDriversSummary));Notify(nameof(FirstLogonModes));Notify(nameof(SelectedFirstLogon));Notify(nameof(CanEditFirstLogon));Notify(nameof(IsBuiltinAdministrator));Notify(nameof(HasReadonlyFirstLogon));IsAutomaticAccounts=Plan.AccountMode==global::UnattendLocal.Localization.UiText.Source("text.cdaa9a6700f6");NeedsRetentionConsent=IsAutomaticAccounts&&!Plan.AutoLogon&&!Plan.KeepSensitiveFiles;IsPasswordDays=IsAutomaticAccounts&&Plan.PasswordExpiration==global::UnattendLocal.Localization.UiText.Source("text.5fb01e314f6b");var wasEnabled=CanBypassNetwork;CanBypassNetwork=Plan.AccountMode!=global::UnattendLocal.Localization.UiText.Source("text.5f78e95b6bd9");if(wasEnabled!=CanBypassNetwork)Notify(nameof(CanHideOnlineAccount));IsCustomConfiguration=Plan.ConfigurationMode==global::UnattendLocal.Localization.UiText.Source("text.cb1e0e22c7de");IsFixedLanguage=!Plan.InteractiveLanguage;IsFixedTimeZone=Plan.TimeZoneMode==global::UnattendLocal.Localization.UiText.Source("text.980f34c4425d");Notify(nameof(CanUseSetupImageSelection));IsImageName=Plan.ImageSelection==global::UnattendLocal.Localization.UiText.Source("text.5965e61aee4c");IsImageIndex=Plan.ImageSelection==global::UnattendLocal.Localization.UiText.Source("text.9cbbdbe44e5d");IsExistingDisk=Plan.DiskMode==InstallationSettings.Existing;IsWipeDisk=Plan.DiskMode==InstallationSettings.Wipe;Notify(nameof(CanEditPeInstall));Notify(nameof(IsPeMatch));Notify(nameof(IsPeScript));Notify(nameof(CanEditAutoPartition));Notify(nameof(HasReadonlyAutoPartition));Notify(nameof(AutoPartitionSummary));IsScriptDisk=Plan.DiskMode==DiskScriptSettings.Mode;IsPartitionTarget=IsExistingDisk||IsScriptDisk;IsTargetDisk=IsExistingDisk||(IsWipeDisk&&(!Plan.UseGeneratedPe||Plan.PeTargetMode=="fixed"))||IsScriptDisk;IsFormatDisk=IsExistingDisk&&Plan.FormatExistingPartition;IsDestructiveDisk=InstallationSettings.Destructive(Plan)||HasImportedXmlRisk;DiskRisk=global::UnattendLocal.Localization.UiText.Concat(new object?[] { InstallationSettings.DiskSummary(Plan), (HasImportedXmlRisk?global::UnattendLocal.Localization.UiText.Source("text.e0f733509d5c"):"") },new bool[] { false, false });}
+ private void RefreshInstallation(){Notify(nameof(IsPeRecoveryDisabled));Notify(nameof(ShowRecoverySize));Notify(nameof(IsPeIntegrityCheckDisabled));foreach(var name in new[]{nameof(CanEditPowerPlan),nameof(IsCustomPowerPlan),nameof(CanEditErrorReporting),nameof(PowerPlanSummary),nameof(ErrorReportingSummary)})Notify(name);Notify(nameof(ExportXmlButtonText));Notify(nameof(ExportUsage));foreach(var name in new[]{nameof(CanEditWorkgroup),nameof(IsWorkgroup),nameof(HasReadonlyWorkgroup),nameof(WorkgroupSummary),nameof(CanEditPeLog),nameof(IsPeLog),nameof(HasReadonlyPeLog),nameof(PeLogSummary)})Notify(name);Notify(nameof(CanEditRegisteredInformation));Notify(nameof(IsRegisteredOwner));Notify(nameof(IsRegisteredOrganization));Notify(nameof(HasReadonlyRegisteredInformation));Notify(nameof(RegisteredInformationSummary));Notify(nameof(CanEditSetupDynamicUpdate));Notify(nameof(HasReadonlySetupDynamicUpdate));Notify(nameof(SetupDynamicUpdateSummary));Notify(nameof(CanEditSetupDrivers));Notify(nameof(IsSetupDrivers));Notify(nameof(HasReadonlySetupDrivers));Notify(nameof(SetupDriversSummary));Notify(nameof(FirstLogonModes));Notify(nameof(SelectedFirstLogon));Notify(nameof(CanEditFirstLogon));Notify(nameof(IsBuiltinAdministrator));Notify(nameof(HasReadonlyFirstLogon));IsAutomaticAccounts=Plan.AccountMode==global::UnattendLocal.Localization.UiText.Source("text.cdaa9a6700f6");NeedsRetentionConsent=IsAutomaticAccounts&&!Plan.AutoLogon&&!Plan.KeepSensitiveFiles;IsPasswordDays=IsAutomaticAccounts&&Plan.PasswordExpiration==global::UnattendLocal.Localization.UiText.Source("text.5fb01e314f6b");var wasEnabled=CanBypassNetwork;CanBypassNetwork=Plan.AccountMode!=global::UnattendLocal.Localization.UiText.Source("text.5f78e95b6bd9");if(wasEnabled!=CanBypassNetwork)Notify(nameof(CanHideOnlineAccount));IsCustomConfiguration=Plan.ConfigurationMode==global::UnattendLocal.Localization.UiText.Source("text.cb1e0e22c7de");IsFixedLanguage=!Plan.InteractiveLanguage;IsFixedTimeZone=Plan.TimeZoneMode==global::UnattendLocal.Localization.UiText.Source("text.980f34c4425d");Notify(nameof(CanUseSetupImageSelection));IsImageName=Plan.ImageSelection==global::UnattendLocal.Localization.UiText.Source("text.5965e61aee4c");IsImageIndex=Plan.ImageSelection==global::UnattendLocal.Localization.UiText.Source("text.9cbbdbe44e5d");IsExistingDisk=Plan.DiskMode==InstallationSettings.Existing;IsWipeDisk=Plan.DiskMode==InstallationSettings.Wipe;Notify(nameof(CanEditPeInstall));Notify(nameof(IsImportedPeConversion));Notify(nameof(HasReadonlyAutoPartition));Notify(nameof(CanConfirmPeConversion));Notify(nameof(PeConversionMessage));Notify(nameof(CanConfigurePeBootEx));Notify(nameof(IsPeMatch));Notify(nameof(IsPeScript));Notify(nameof(CanEditAutoPartition));Notify(nameof(HasReadonlyAutoPartition));Notify(nameof(AutoPartitionSummary));IsScriptDisk=Plan.DiskMode==DiskScriptSettings.Mode;IsPartitionTarget=IsExistingDisk||IsScriptDisk;IsTargetDisk=IsExistingDisk||(IsWipeDisk&&(!Plan.UseGeneratedPe||Plan.PeTargetMode=="fixed"))||IsScriptDisk;IsFormatDisk=IsExistingDisk&&Plan.FormatExistingPartition;IsDestructiveDisk=InstallationSettings.Destructive(Plan)||HasImportedXmlRisk;DiskRisk=global::UnattendLocal.Localization.UiText.Concat(new object?[] { InstallationSettings.DiskSummary(Plan), (HasImportedXmlRisk?global::UnattendLocal.Localization.UiText.Source("text.e0f733509d5c"):"") },new bool[] { false, false });}
  private string pendingRecommendation="wired";
  public string PendingRecommendation {get=>pendingRecommendation;set{
   if(pendingRecommendation==value||!Recommendations.Known(value))return;

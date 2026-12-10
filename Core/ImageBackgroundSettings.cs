@@ -84,8 +84,8 @@ public static class ImageBackgroundSettings
     public static ILockScreenSettings BuildLockScreen(InstallPlan plan) => plan.LockScreenMode switch
     {
         LockDefault => new DefaultLockScreenSettings(),
-        LockScript => new ScriptLockScreenSettings(ValidateScript(plan.LockScreenImageScript, global::UnattendLocal.Localization.UiText.Source("text.c7a90b8fdf58"))),
-        _ => throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.766afc1b8793"))
+        LockScript => new ScriptLockScreenSettings(ConfigurationValidationException.Read(nameof(plan.LockScreenImageScript),()=>ValidateScript(plan.LockScreenImageScript, global::UnattendLocal.Localization.UiText.Source("text.c7a90b8fdf58")))),
+        _ => throw new ConfigurationValidationException(nameof(InstallPlan.LockScreenMode),global::UnattendLocal.Localization.UiText.Source("text.766afc1b8793"))
     };
     public static string LockSummary(InstallPlan p) => p.LockScreenMode switch
     {

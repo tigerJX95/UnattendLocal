@@ -1,5 +1,6 @@
 using System.Text;using System.Xml;using UnattendLocal.Core;
 int count=0;var g=new GeneratorService();
+if(args.Contains("--v160-only")){Console.WriteLine($"V1.60 focused checks: {GeneratedPeTests.CheckV160Deployment(g)+ErrorLocationTests.Run(g)} passed.");return;}
 if(args.Contains("--offline-package-directory-only")){Console.WriteLine($"Offline package directory: {OfflinePackageDirectoryReviewTests.Run()} checks passed.");return;}
 if(args.Contains("--deployment-review-only")){Console.WriteLine($"Deployment review: {DeploymentReviewTests.Run(g)} checks passed.");return;}
 if(args.Contains("--sidebar-navigation-only")){Console.WriteLine($"Sidebar navigation: {SidebarNavigationTests.Run()} checks passed.");return;}

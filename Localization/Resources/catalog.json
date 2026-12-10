@@ -1,4 +1,96 @@
 {
+  "v160.pe.convertConfirm": {
+    "Source": "确认由 PE 接管导入方案的安装流程",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "4f80df9005a422f127e0ecb8e21beb524845289f1aded0efca11ca022ce01af1"
+  },
+  "v160.pe.convertHelp": {
+    "Source": "切换到 PE 后，导出前会检查原 XML 的分区、镜像选择和安装命令。取消勾选「使用 PE 脚本安装」可恢复原方案的 Setup 磁盘和镜像设置。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "b0d0bdac2a25bb09b0234757501f287f902c7d7b5878cedcdd96b9a8eeb88ded"
+  },
+  "v160.pe.convertPending": {
+    "Source": "检测到常规 Setup 安装项（{0}）。请选择保留 Setup，或确认由 PE 接管并替换这些安装项。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [
+      true
+    ],
+    "SourceHash": "d34fd95de66c6e600d56f33c8cfbaf1fc321b72436364bd4a49fd8fe6de3bf24"
+  },
+  "v160.pe.convertEmpty": {
+    "Source": "当前方案来自常规 Windows Setup。请确认由 PE 接管安装流程，或取消勾选「使用 PE 脚本安装」。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "8f77946f34ddd351918b882152eea78c08e19d7cfc719af09c89d4db56ece940"
+  },
+  "v160.pe.convertConflict": {
+    "Source": "导入 XML 的 {0} 含无法可靠替换的安装设置。请取消勾选「使用 PE 脚本安装」以恢复 Setup，或修改原 XML 后重新导入。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [
+      true
+    ],
+    "SourceHash": "cb655372ac38a9639c501417358946721013feb2960d1523e8418474a8320a7b"
+  },
+  "v160.pe.convertMergedConflict": {
+    "Source": "合并后仍有与 PE 冲突的安装设置。请取消勾选「使用 PE 脚本安装」以恢复 Setup，或调整原 XML 后重新导入。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "af5a87adf2f92baebbdb055b9a4688e3a997a8514898146cdc77400455beb4bd"
+  },
+  "v160.pe.bootex": {
+    "Source": "请求写入 Windows UEFI CA 2023 引导文件",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "fa877813ad4f47777f9e586c69c9f1e7c2215cf831963545f2dc15d38e95a893"
+  },
+  "v160.pe.bootexHelp": {
+    "Source": "仅用于固定 UEFI / GPT 布局，默认关闭。需要支持 /bootex 的 Windows PE 和兼容的安装镜像。目标固件须信任 Windows UEFI CA 2023。此选项设置系统盘引导文件，安装介质需另外准备。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "25a723391dd5b330acf73294150f9035f565ffdfdf6db17b3f82234cf818b1df"
+  },
+  "v160.pe.bootexLayout": {
+    "Source": "请求写入 Windows UEFI CA 2023 引导文件时，请选择固定 UEFI / GPT 布局，或关闭该选项。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "5e499fd92cbe6ae2104405293579a6eeff77559ee12496aeb172572dcef8580b"
+  },
+  "v160.validation.wifiPassword": {
+    "Source": "无线网络密码",
+    "Contexts": [
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "db570803904f2c085c6cb615bc664e453e6daa07862a51ec8f294f11c2df33af"
+  },
+  "v160.validation.scriptContent": {
+    "Source": "自定义脚本内容",
+    "Contexts": [
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "93f65dfc41aa81c89b221149ec7b5b711d15ee92e5613eceaf726a4cd66685b0"
+  },
   "text.54a8207458f7": {
     "Source": "使用 Windows 默认设置",
     "Contexts": [
@@ -23479,7 +23571,7 @@
     "ProtectedTokens": []
   },
   "text.bf9d3bf450fd": {
-    "Source": "在本地离线编辑、保存和生成 Windows 10 / 11 的 autounattend.xml，方便复用安\u2060装\u2060方\u2060案。\n\n本工具用于准备配置，不在当前电脑执行生成的安装脚本。",
+    "Source": "在本地离线编辑、保存和生成 Windows 10 / 11 的 autounattend.xml，方便复用安⁠装⁠方⁠案。\n\n本工具用于准备配置，不在当前电脑执行生成的安装脚本。",
     "Contexts": [
       "Desktop/AboutWindow.xaml:Text"
     ],
@@ -39766,5 +39858,63 @@
     "RawArgs": [],
     "SourceHash": "c210c4c07750f9f51773599e4961d139b684d8bd4816f45252548f59eecc10b8",
     "ProtectedTokens": []
+  },
+  "v160.keyboard.title": {
+    "Source": "日语硬件键盘布局",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "189f8b397950c5313be71621d636231385f437146a8a3c3c64b00eca5d4d42b4"
+  },
+  "v160.keyboard.help": {
+    "Source": "在常规 Windows Setup 中指定日语键盘型号。保持 Windows 默认设置可沿用安装程序的选择。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "621507a5e8c106aed2701c3c56092d9ebb846bd69e9da5bd82369a1004f63f8d"
+  },
+  "v160.keyboard.us": {
+    "Source": "英文键盘（101/102 键）",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "dc22ed4fe8a4e64abd6b77aa2cdafb3feaa06116c69dbfe06ff7b036fe7aed5f"
+  },
+  "v160.keyboard.jis": {
+    "Source": "日语键盘（106/109 键）",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "34325bf3dc6b6e2ea950fbad85f622e37d8aac450eb93fc608ff0eb756f901b1"
+  },
+  "v160.keyboard.invalid": {
+    "Source": "请检查日语硬件键盘布局。可选择 Windows 默认、101/102 键或 106/109 键。",
+    "Contexts": [
+      "Core/JapaneseKeyboard.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "6d21e952ed1434ca7f7f9dd4bcef2e28f881d231a8ecaaa510e2ae5ba498069b"
+  },
+  "v160.keyboard.preserved": {
+    "Source": "原 XML 中的键盘驱动设置已保留。请在原 XML 中编辑此项。",
+    "Contexts": [
+      "Core/XmlPlanImport.cs",
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "b8ddf4eb13a2feef1fd408bc7044e0f3706025ca186e03d76d0222b3c74058f1"
+  },
+  "v160.pe.importLocked": {
+    "Source": "导入的 XML 含自定义 PE 安装命令。请在原 XML 中调整安装流程后重新导入，或新建配置。",
+    "Contexts": [
+      "Core/ImportedPeConversion.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "2bda0bc8f2673f7930afc82a016f190f2101a157c73d75f896af2458d7e1b02f"
   }
 }

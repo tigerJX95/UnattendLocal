@@ -12,6 +12,8 @@ public static class GeneratedPeSettings
     public static void Validate(InstallPlan p)
     {
         if (!p.UseGeneratedPe) return;
+        if (p.ImportedXml is { GeneratedPeEditable: false }) ImportedPeConversion.RequireConfirmation(p);
+        if (p.PeUseBootEx && p.DiskLayout != "UEFI / GPT") Fail(nameof(p.PeUseBootEx), "v160.pe.bootexLayout");
         if (p.ImageSelection != UiText.Source("text.9cbbdbe44e5d"))
             Fail(nameof(p.ImageSelection), "v125.pe.image");
         if (InstallationSettings.MissingImageIndex(p))
@@ -26,11 +28,17 @@ public static class GeneratedPeSettings
         if (p.PeApplyOfflinePackages) PeOfflinePackageSettings.Validate(p);
         if (p.EditionMode != UiText.Source("text.5056d73b13ec"))
             Fail(nameof(p.EditionMode), "v125.pe.edition");
-        if (HardwareSettings.Items.Any(i => HardwareSettings.Enabled(p, i)))
-            Fail(nameof(p.UseGeneratedPe), "v125.pe.hardware");
-        if (p.UseSetupDrivers || p.UsePeLogPath || p.SetupDynamicUpdateMode != SetupDynamicUpdateSettings.Default || p.SetupDynamicUpdateUi != SetupDynamicUpdateSettings.UiDefault || p.XmlComponents.Any(e => e.Enabled && e.Pass == "windowsPE"))
-            Fail(nameof(p.UseGeneratedPe), "v125.pe.conflict");
-        if (p.ImportedXml != null && !OwnsImported(p)) Fail(nameof(p.UseGeneratedPe), "v125.pe.import");
+        if (HardwareSettings.Items.FirstOrDefault(item => HardwareSettings.Enabled(p, item)) is { } bypass)
+            Fail(bypass.Property, "v125.pe.hardware");
+        if (p.UseSetupDrivers) Fail(nameof(p.UseSetupDrivers), "v125.pe.conflict");
+        if (p.UsePeLogPath) Fail(nameof(p.UsePeLogPath), "v125.pe.conflict");
+        if (p.SetupDynamicUpdateMode != SetupDynamicUpdateSettings.Default)
+            Fail(nameof(p.SetupDynamicUpdateMode), "v125.pe.conflict");
+        if (p.SetupDynamicUpdateUi != SetupDynamicUpdateSettings.UiDefault)
+            Fail(nameof(p.SetupDynamicUpdateUi), "v125.pe.conflict");
+        if (p.XmlComponents.Any(e => e.Enabled && e.Pass == "windowsPE"))
+            Fail(nameof(p.XmlComponents), "v125.pe.conflict");
+
     }
     public static IPESettings Build(InstallPlan p, IEditionSettings edition) => Build(p, edition, false);
     internal static IPESettings Build(InstallPlan p, IEditionSettings edition, bool legacyTargetChain, bool unguardedSelector = false, bool legacyPePaging = false, bool legacyMedia = false) => !p.UseGeneratedPe
@@ -52,7 +60,7 @@ public static class GeneratedPeSettings
     }
 
     public static XmlDocument Generate(Schneegans.Unattend.UnattendGenerator engine, Configuration config, InstallPlan p) => Generate(engine, config, p, false);
-    internal static XmlDocument Generate(Schneegans.Unattend.UnattendGenerator engine, Configuration config, InstallPlan p, bool legacyTargetChain, bool previousFirmwareGuard = false, bool legacyMedia = false, bool legacyAnswerCopy = false)
+    internal static XmlDocument Generate(Schneegans.Unattend.UnattendGenerator engine, Configuration config, InstallPlan p, bool legacyTargetChain, bool previousFirmwareGuard = false, bool legacyMedia = false, bool legacyAnswerCopy = false, bool legacyBootExGuard = false)
     {
         var doc = engine.GenerateXml(config);
         if (!p.UseGeneratedPe) return doc;
@@ -64,6 +72,14 @@ public static class GeneratedPeSettings
             if (!legacyAnswerCopy) script = PeAnswerStaging.MoveBeforeBoot(script);
         }
         if (p.PeApplyOfflinePackages) script = PeOfflinePackageSettings.InsertServicing(script, p, legacyMedia);
+        if (p.PeUseBootEx)
+        {
+            const string bootCommand = @"bcdboot.exe W:\Windows /s S:";
+            int bootAt = script.IndexOf(bootCommand, StringComparison.Ordinal);
+            if (bootAt < 0 || bootAt != script.LastIndexOf(bootCommand, StringComparison.Ordinal))
+                throw new InvalidOperationException("Unexpected BCDBoot command in generated PE script.");
+            script = script.Replace(bootCommand, bootCommand + " /f UEFI /bootex", StringComparison.Ordinal);
+        }
         const string anchor = "set \"OS_VERSION=11\"";
         int at = script.IndexOf(anchor, StringComparison.Ordinal);
         if (at < 0 || script.IndexOf(anchor, at + anchor.Length, StringComparison.Ordinal) >= 0) throw new InvalidOperationException("Unexpected PE installation script.");
@@ -100,6 +116,8 @@ public static class GeneratedPeSettings
         // This path is not exposed to user exports.
         if (previousFirmwareGuard)
             guard = RemoveKnownFirmwarePreflight(guard, FirmwareLayoutPreflight(p));
+        if (p.PeUseBootEx)
+            guard += "\r\n" + (legacyBootExGuard ? LegacyBootExGuard : PePreflight.BootExGuard()).ReplaceLineEndings("\r\n");
         if (!legacyMedia && !legacyAnswerCopy)
             guard += "\r\n" + PeAnswerStaging.Preflight.ReplaceLineEndings("\r\n") + "\r\n";
         if (p.PeApplyOfflinePackages)
@@ -136,6 +154,13 @@ public static class GeneratedPeSettings
     // Automatic mode already selects GPT or MBR at runtime; do not constrain it.
     // All checks run before target discovery and any destructive commands.
     internal static string FirmwareLayoutPreflight(InstallPlan p) => LayoutFirmwareGuard(PeDiskSafety.Layout(p));
+    // Recognition only for XML exported by the first V1.60 test build.
+    private const string LegacyBootExGuard = """
+
+        bcdboot.exe /? 2>&1 | findstr.exe /I /L /C:"/bootex" >nul || call :fail "This Windows PE does not support BCDBoot /bootex. No disk was formatted."
+
+        """;
+
     internal static string LayoutFirmwareGuard(PartitionLayout layout) => layout switch
     {
         PartitionLayout.GPT => "if /I not \"%UL_PE_FIRMWARE%\"==\"0x2\" call :fail \"Selected UEFI / GPT layout requires UEFI boot. No disk was formatted.\"",
@@ -159,10 +184,11 @@ public static class GeneratedPeSettings
         var source = XmlMerge.Read(data.SourceXml);
         var sourcePipeline = Pipeline(source);
         XmlDocument? predecessor = null;
-        for (int revision = 0; revision < (p.PeDisablePageFile ? 2 : 6); revision++)
+        for (int revision = p.PeUseBootEx ? -1 : 0; revision < (p.PeDisablePageFile ? 2 : 6); revision++)
         {
             var candidate = XmlMerge.Read(System.Text.Encoding.UTF8.GetString(revision switch
             {
+                -1 => service.GenerateLegacyBootExBaseline(baselinePlan),
                 0 => service.GenerateV157PeBaseline(baselinePlan),
                 1 => service.GenerateV156PeBaseline(baselinePlan),
                 2 => service.GeneratePrePagingPeBaseline(baselinePlan),
@@ -207,7 +233,11 @@ public static class GeneratedPeSettings
     public static void NormalizeLoaded(InstallPlan p)
     {
         bool owned = OwnsImported(p);
-        if (p.ImportedXml != null) p.ImportedXml.GeneratedPeEditable = owned;
+        if (p.ImportedXml != null)
+        {
+            p.ImportedXml.GeneratedPeEditable = owned;
+            if (!owned) ImportedPeConversion.Describe(p, p.ImportedXml);
+        }
         if (owned)
         {
             p.ImportedXml!.AutoPartitionReadOnly = false;
@@ -215,7 +245,7 @@ public static class GeneratedPeSettings
                 !(p.ImportedXml.CompactOsSourceKnown && n.StartsWith(UiText.Source("text.ffca52313ae7"), StringComparison.Ordinal))).ToArray();
         }
     }
-    public static string Summary(InstallPlan p) => p.PeApplyOfflinePackages
-        ? UiText.Join("\n", [PeDiskSafety.Summary(p), UiText.Source("v156.pePackages.review")])
-        : PeDiskSafety.Summary(p);
+    public static string Summary(InstallPlan p) => UiText.Join("\n",
+        new[] { PeDiskSafety.Summary(p), p.PeApplyOfflinePackages ? UiText.Source("v156.pePackages.review") : "",
+            p.PeUseBootEx ? UiText.Source("v160.pe.bootex") : "" }.Where(value => value.Length > 0));
 }

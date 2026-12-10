@@ -98,11 +98,12 @@ public partial class MainWindow : Window {
   menu.IsOpen = true;
  }
  private void AboutSectionClick(object s,RoutedEventArgs e){if(s is MenuItem {Tag:string section}&&int.TryParse(section,out var index))Run(()=>new AboutWindow(index){Owner=this}.ShowDialog());}
- private void Run(Action action, bool locateConfiguration=false){try{action();}catch(Exception e){
+ private void Run(Action action){try{action();}catch(Exception e){
   vm.Status=global::UnattendLocal.Localization.UiText.Source("text.63026f42b636");
-  var location=locateConfiguration?ConfigurationErrorLocation.FromException(e):null;
+  var location=ConfigurationErrorLocation.FromException(e);
   if(ErrorDialog.Show(this,e,location:location?.Path,actionText:location?.ActionText??global::UnattendLocal.Localization.UiText.Source("text.90e01acb5c9e"))&&location is not null){
    if(location.UserIndex is int index&&index>=0&&index<vm.Plan.Users.Count)vm.SelectedUser=vm.Plan.Users[index];
+   if(location.ScriptIndex is int scriptIndex&&scriptIndex>=0&&scriptIndex<vm.Plan.Scripts.Count)vm.SelectedScript=vm.Plan.Scripts[scriptIndex];
    NavigateToSetting(location.Setting, SettingNavigationMode.ValidationError);
   }
  }}
@@ -224,11 +225,11 @@ public partial class MainWindow : Window {
   else vm.Status=UiText.Source("plan.open.cancel");
  });
  private void ImportWifiProfileClick(object s,RoutedEventArgs e)=>Run(()=>{var d=new OpenFileDialog{Filter=global::UnattendLocal.Localization.UiText.Translate(global::UnattendLocal.Localization.UiText.Source("text.b05d59acd5ff")),Title=global::UnattendLocal.Localization.UiText.Translate(global::UnattendLocal.Localization.UiText.Source("text.83662e044811"))};if(d.ShowLocalized(this)!=true)return;var text=TextFileImport.Read(d.FileName,2L*1024*1024,global::UnattendLocal.Localization.UiText.Source("text.4d8c95c9efd6"));_=WifiSettings.ReadProfile(text);vm.Plan.WifiProfileXml=text;vm.Status=global::UnattendLocal.Localization.UiText.Source("text.21910a5ae514");});
- private void ValidateWifiProfileClick(object s,RoutedEventArgs e)=>Run(()=>{_=WifiSettings.ReadProfile(vm.Plan.WifiProfileXml);vm.Status=global::UnattendLocal.Localization.UiText.Source("text.2143ae1d0ce3");});
+ private void ValidateWifiProfileClick(object s,RoutedEventArgs e)=>Run(()=>{_=ConfigurationValidationException.Read(nameof(InstallPlan.WifiProfileXml),()=>WifiSettings.ReadProfile(vm.Plan.WifiProfileXml));vm.Status=global::UnattendLocal.Localization.UiText.Source("text.2143ae1d0ce3");});
  private void ImportAppLockerClick(object s,RoutedEventArgs e)=>Run(()=>{var d=new OpenFileDialog{Filter=global::UnattendLocal.Localization.UiText.Translate(global::UnattendLocal.Localization.UiText.Source("text.ab7f0e83ac46")),Title=global::UnattendLocal.Localization.UiText.Translate(global::UnattendLocal.Localization.UiText.Source("text.cc905c3b5184"))};if(d.ShowLocalized(this)!=true)return;var text=TextFileImport.Read(d.FileName,AppControlSettings.MaxLength*4L,global::UnattendLocal.Localization.UiText.Source("text.e2f2859ef687"));_=AppControlSettings.ReadPolicy(text);if(!string.IsNullOrWhiteSpace(vm.Plan.AppLockerPolicyXml)&&LocalizedMessageBox.Show(this,global::UnattendLocal.Localization.UiText.Source("text.cb4f9f9d7056"),global::UnattendLocal.Localization.UiText.Source("text.cc905c3b5184"),MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;vm.Plan.AppLockerPolicyXml=text;vm.Status=global::UnattendLocal.Localization.UiText.Source("text.f4eb02fd233e");});
  private void ValidateAppLockerClick(object sender, RoutedEventArgs e) => Run(() =>
  {
-  var review = AppControlSettings.ReviewPolicy(vm.Plan.AppLockerPolicyXml);
+  var review = ConfigurationValidationException.Read(nameof(InstallPlan.AppLockerPolicyXml),()=>AppControlSettings.ReviewPolicy(vm.Plan.AppLockerPolicyXml));
   vm.Status = global::UnattendLocal.Localization.UiText.Source("text.5c1b434854ec");
   LocalizedMessageBox.Show(this, review.Message, global::UnattendLocal.Localization.UiText.Source("applocker.review.title"),
    image: review.HasWarnings ? MessageBoxImage.Warning : MessageBoxImage.Information);
@@ -257,7 +258,7 @@ public partial class MainWindow : Window {
  }
  private byte[] Generate(){
   if(FindInvalidConfigurationInput() is {} invalid)throw new ConfigurationValidationException(invalid.Name,global::UnattendLocal.Localization.UiText.Source("text.4f7678afdc63"));return vm.Service.Generate(vm.Plan);}
- private void PreviewClick(object s,RoutedEventArgs e)=>Run(()=>{var review=vm.ShowXmlPreview(Generate());vm.Status=global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.66c560c48e92"), review.Target },new bool[]{false,false});ExportPage.IsSelected=true;}, locateConfiguration:true);
+ private void PreviewClick(object s,RoutedEventArgs e)=>Run(()=>{var review=vm.ShowXmlPreview(Generate());vm.Status=global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.66c560c48e92"), review.Target },new bool[]{false,false});ExportPage.IsSelected=true;});
  private void ApplyRecommendationClick(object s,RoutedEventArgs e)=>Run(()=>{
   if(LocalizedMessageBox.Show(this,global::UnattendLocal.Localization.UiText.Source("text.e99546b2272a"),global::UnattendLocal.Localization.UiText.Source("text.a9087ee41397"),MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
   Recommendations.Apply(vm.Plan,vm.PendingRecommendation);vm.Preview=global::UnattendLocal.Localization.UiText.Source("text.142f2839b283");vm.Status=global::UnattendLocal.Localization.UiText.Source("text.9c12b69de53e");
@@ -342,7 +343,7 @@ public partial class MainWindow : Window {
   if(!string.IsNullOrWhiteSpace(vm.Plan.DiskPartScript)&&LocalizedMessageBox.Show(this,global::UnattendLocal.Localization.UiText.Source("text.09aa7388671d"),global::UnattendLocal.Localization.UiText.Source("text.79226b2f898e"),MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
   vm.Plan.DiskPartScript=DiskScriptSettings.Example;vm.Plan.ClearDiskConsent();vm.Status=global::UnattendLocal.Localization.UiText.Source("text.49f5ba2b6d7a");
  });
- private void ValidateLayoutClick(object s,RoutedEventArgs e)=>Run(()=>{if(s is Button {Tag:string kind}){ShellSettings.ValidateDocument(kind,LayoutContent(kind));vm.Status=global::UnattendLocal.Localization.UiText.Source("text.6fabc8fd41e7");}});
+ private void ValidateLayoutClick(object s,RoutedEventArgs e)=>Run(()=>{if(s is Button {Tag:string kind}){ShellSettings.ValidateEditor(kind,LayoutContent(kind));vm.Status=global::UnattendLocal.Localization.UiText.Source("text.6fabc8fd41e7");}});
  private void StartFoldersIllustrationClick(object s,RoutedEventArgs e)=>Run(()=>new StartFoldersIllustrationWindow{Owner=this}.ShowDialog());
  private void ColorPickerClick(object s,RoutedEventArgs e)=>Run(()=>{
   bool accent=s is Button {Tag:"accent"};
@@ -394,7 +395,7 @@ public partial class MainWindow : Window {
    lines.Add(UiText.Concat(["• ", label], [true, false]));
   }
   LocalizedMessageBox.Show(this, UiText.Join("\n", lines), UiText.Source("plan.compare.title"));
- }, locateConfiguration:true);
+ });
 
  private void ExportAnswerFile(bool iso) => Run(() =>
  {
@@ -437,7 +438,7 @@ public partial class MainWindow : Window {
   if (iso) AnswerFileExport.WriteIso(dialog.FileName, bytes, manual, overwrite);
   else AnswerFileExport.WriteXml(dialog.FileName, bytes, overwrite);
   vm.Status = UiText.Concat([UiText.Source(iso ? "text.c1b71c21eff7" : "text.bc67c530f6df"), review.Target], [false, false]);
- }, locateConfiguration: true);
+ });
 
  private void ExportImportedDraftClick(object sender, RoutedEventArgs e) => Run(() =>
  {

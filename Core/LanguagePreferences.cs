@@ -1,3 +1,4 @@
+using UnattendLocal.Localization;
 using System.Text;
 using System.Text.Json;
 using System.Xml;
@@ -57,22 +58,36 @@ public static class LanguagePreferences
 
     internal static void ValidateRequired(InstallPlan plan)
     {
-        if (!plan.InteractiveLanguage && new[] { plan.ImageLanguage, plan.Locale, plan.Keyboard, plan.GeoId }.Any(string.IsNullOrWhiteSpace))
-            throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.dd5498e8054d"));
+        if (plan.InteractiveLanguage) return;
+        var required = new (string Field, string Value)[] {
+            (nameof(plan.ImageLanguage), plan.ImageLanguage), (nameof(plan.Locale), plan.Locale),
+            (nameof(plan.Keyboard), plan.Keyboard), (nameof(plan.GeoId), plan.GeoId)
+        };
+        foreach (var (field, value) in required)
+            if (string.IsNullOrWhiteSpace(value))
+                throw new ConfigurationValidationException(field, UiText.Source("text.dd5498e8054d"));
     }
 
     public static ILanguageSettings Build(UnattendGenerator g, InstallPlan p)
     {
         if (p.InteractiveLanguage) return new InteractiveLanguageSettings();
-        LocaleAndKeyboard Pair(string locale, string keyboard, string label)
+        LocaleAndKeyboard Pair(string locale, string keyboard, string localeField, string keyboardField, string label)
         {
-            if (!g.UserLocales.ContainsKey(locale ?? "") || !g.KeyboardIdentifiers.ContainsKey(keyboard ?? ""))
-                throw new ArgumentException(PairError(label));
+            if (!g.UserLocales.ContainsKey(locale ?? ""))
+                throw new ConfigurationValidationException(localeField, PairError(label));
+            if (!g.KeyboardIdentifiers.ContainsKey(keyboard ?? ""))
+                throw new ConfigurationValidationException(keyboardField, PairError(label));
             return new(g.Lookup<UserLocale>(locale!), g.Lookup<KeyboardIdentifier>(keyboard!));
         }
-        return new UnattendedLanguageSettings(g.Lookup<ImageLanguage>(p.ImageLanguage), Pair(p.Locale, p.Keyboard, global::UnattendLocal.Localization.UiText.Source("text.ed8e490189b7")),
-            p.UseSecondLanguage ? Pair(p.SecondLocale, p.SecondKeyboard, global::UnattendLocal.Localization.UiText.Source("text.a89d1ab08f71")) : null,
-            p.UseThirdLanguage ? Pair(p.ThirdLocale, p.ThirdKeyboard, global::UnattendLocal.Localization.UiText.Source("text.237c0a355fb4")) : null, g.Lookup<GeoLocation>(p.GeoId));
+        if (!g.ImageLanguages.ContainsKey(p.ImageLanguage))
+            throw new ConfigurationValidationException(nameof(p.ImageLanguage), PairError(UiText.Source("text.b38dcfba5a90")));
+        if (!g.GeoLocations.ContainsKey(p.GeoId))
+            throw new ConfigurationValidationException(nameof(p.GeoId), PairError(UiText.Source("text.228d61b9e981")));
+        return new UnattendedLanguageSettings(g.Lookup<ImageLanguage>(p.ImageLanguage),
+            Pair(p.Locale, p.Keyboard, nameof(p.Locale), nameof(p.Keyboard), UiText.Source("text.ed8e490189b7")),
+            p.UseSecondLanguage ? Pair(p.SecondLocale, p.SecondKeyboard, nameof(p.SecondLocale), nameof(p.SecondKeyboard), UiText.Source("text.a89d1ab08f71")) : null,
+            p.UseThirdLanguage ? Pair(p.ThirdLocale, p.ThirdKeyboard, nameof(p.ThirdLocale), nameof(p.ThirdKeyboard), UiText.Source("text.237c0a355fb4")) : null,
+            g.Lookup<GeoLocation>(p.GeoId));
     }
     private static string Token(UnattendGenerator g, string image, string locale, string keyboard)
     {

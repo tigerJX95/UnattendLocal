@@ -38,7 +38,7 @@ public static class AppControlSettings
         }
         catch (XmlException e) { throw new ArgumentException(global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.4a8494695212"), UiText.DescribeError(e) },new bool[]{false,false}), e); }
     }
-    public static IAppLockerSettings Build(InstallPlan p) => p.UseAppLocker ? new ConfigureAppLockerSettings(ReadPolicy(p.AppLockerPolicyXml).OuterXml) : new SkipAppLockerSettings();
+    public static IAppLockerSettings Build(InstallPlan p) => p.UseAppLocker ? new ConfigureAppLockerSettings(ConfigurationValidationException.Read(nameof(p.AppLockerPolicyXml),()=>ReadPolicy(p.AppLockerPolicyXml)).OuterXml) : new SkipAppLockerSettings();
 
     public record PolicyReview(string Message, bool HasWarnings);
 
