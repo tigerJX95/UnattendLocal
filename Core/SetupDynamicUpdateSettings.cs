@@ -23,7 +23,7 @@ public static class SetupDynamicUpdateSettings {
  public static bool CanEdit(InstallPlan p)=>p.ImportedXml?.SetupDynamicUpdateReadOnly!=true;
  private static bool Configured(InstallPlan p)=>p.SetupDynamicUpdateMode!=Default||p.SetupDynamicUpdateUi!=UiDefault;
  public static void Validate(InstallPlan p){
-  if(!Modes.Contains(p.SetupDynamicUpdateMode)||!UiModes.Contains(p.SetupDynamicUpdateUi))throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.c25a7cde28d1"));
+  if(!Modes.Contains(p.SetupDynamicUpdateMode)||!UiModes.Contains(p.SetupDynamicUpdateUi))throw new ConfigurationValidationException(!Modes.Contains(p.SetupDynamicUpdateMode)?nameof(p.SetupDynamicUpdateMode):nameof(p.SetupDynamicUpdateUi),global::UnattendLocal.Localization.UiText.Source("text.c25a7cde28d1"));
  }
  private static string? UiValue(string mode)=>mode switch {UiDefault=>null,UiOnError=>"OnError",UiNever=>"Never",UiAlways=>"Always",_=>throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.01d09529958c"))};
  public static string Summary(InstallPlan p)=>!CanEdit(p)?global::UnattendLocal.Localization.UiText.Source("text.d76eb772da6b"):global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.6ae881a5eaa2"), p.SetupDynamicUpdateMode, "；", p.SetupDynamicUpdateUi, "。" },new bool[]{false,false,false,false,false});

@@ -1,4 +1,15 @@
 {
+  "v160.pe.convertConfirm": "Confirm that PE takes over the imported installation",
+  "v160.pe.convertHelp": "Before exporting in PE mode, the app checks partitioning, image selection and installation commands from the source XML. Turn off PE script installation to restore the original Setup disk and image settings.",
+  "v160.pe.convertPending": "The source has Windows Setup installation settings ({0}). Keep Windows Setup or confirm that PE should take over and replace these settings.",
+  "v160.pe.convertEmpty": "This plan was imported from Windows Setup. Confirm that PE should take over, or turn off PE script installation.",
+  "v160.pe.convertConflict": "The imported XML contains installation settings at {0} that cannot be reliably replaced. Turn off PE script installation to restore Setup, or edit the source XML and import it again.",
+  "v160.pe.convertMergedConflict": "The merged file still contains installation settings that conflict with PE. Turn off PE script installation to restore Setup, or edit and reimport the source XML.",
+  "v160.pe.bootex": "Request Windows UEFI CA 2023 boot files",
+  "v160.pe.bootexHelp": "Available for a fixed UEFI / GPT layout and off by default. Requires Windows PE with /bootex support, a compatible image, and firmware that trusts Windows UEFI CA 2023. This option affects system-disk boot files. Prepare the installation media separately.",
+  "v160.pe.bootexLayout": "Select a fixed UEFI / GPT layout to request Windows UEFI CA 2023 boot files, or turn off the option.",
+  "v160.validation.wifiPassword": "Wi-Fi password",
+  "v160.validation.scriptContent": "Custom script content",
   "text.54a8207458f7": "Use Windows defaults",
   "text.86db4171d7fb": "Use Windows default icons",
   "text.0b8312769b1d": "Use Windows default folders",
@@ -4211,5 +4222,12 @@
   "v159.firstLogonAnimation": "Turn off the first sign-in animation",
   "v159.firstLogonAnimation.help": "Off by default. When enabled, the target Windows installation skips the animation when users first sign in. This policy also hides the service opt-in prompt during a Microsoft account’s first sign-in.",
   "v159.pins.duplicate": "Start layout JSON contains duplicate properties. Keep one value per property.",
-  "v159.pins.applyOnce": "The applyOnce property in Start layout JSON must be the boolean true or false."
+  "v159.pins.applyOnce": "The applyOnce property in Start layout JSON must be the boolean true or false.",
+  "v160.keyboard.title": "Japanese hardware keyboard layout",
+  "v160.keyboard.help": "Select the Japanese keyboard type for Windows Setup, or leave the choice to Windows.",
+  "v160.keyboard.us": "English keyboard (101/102 keys)",
+  "v160.keyboard.jis": "Japanese keyboard (106/109 keys)",
+  "v160.keyboard.invalid": "Choose Windows default, 101/102 keys, or 106/109 keys for the Japanese hardware keyboard.",
+  "v160.keyboard.preserved": "The original keyboard driver setting is preserved. Edit this setting in the source XML.",
+  "v160.pe.importLocked": "The imported XML contains a custom PE installation pipeline. Edit the original XML and import it again, or create a new plan."
 }

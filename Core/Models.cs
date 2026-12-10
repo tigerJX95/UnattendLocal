@@ -99,7 +99,7 @@ public class InstallPlan : Observable {
  private bool _ParallelsTools;public bool ParallelsTools {get=>_ParallelsTools;set=>Set(ref _ParallelsTools,value);}
  private bool _DisableUac;public bool DisableUac {get=>_DisableUac;set=>Set(ref _DisableUac,value);}
  private bool _DeleteJunctions;public bool DeleteJunctions {get=>_DeleteJunctions;set=>Set(ref _DeleteJunctions,value);}
- private bool _UseConfigurationSet;public bool UseConfigurationSet {get=>_UseConfigurationSet;set=>Set(ref _UseConfigurationSet,value);}
+ private bool _UseConfigurationSet;public bool UseConfigurationSet {get=>_UseConfigurationSet;set{if(value==_UseConfigurationSet)return;if(UseGeneratedPe)ClearDiskConsent();Set(ref _UseConfigurationSet,value);}}
  private bool _UseAppLocker;public bool UseAppLocker {get=>_UseAppLocker;set=>Set(ref _UseAppLocker,value);}
  private string _AppLockerPolicyXml="";public string AppLockerPolicyXml {get=>_AppLockerPolicyXml;set=>Set(ref _AppLockerPolicyXml,value);}
  private bool _DisableSac;public bool DisableSac {get=>_DisableSac;set=>Set(ref _DisableSac,value);}
@@ -237,6 +237,10 @@ public class InstallPlan : Observable {
  private bool _UseGeneratedPe; public bool UseGeneratedPe {get=>_UseGeneratedPe;set{if(_UseGeneratedPe==value)return;ClearDiskConsent();Set(ref _UseGeneratedPe,value);}}
  private bool _PeCreateRecoveryPartition=true; public bool PeCreateRecoveryPartition {get=>_PeCreateRecoveryPartition;set{if(_PeCreateRecoveryPartition==value)return;ClearDiskConsent();Set(ref _PeCreateRecoveryPartition,value);}}
  private bool _PeCheckImageIntegrity=true; public bool PeCheckImageIntegrity {get=>_PeCheckImageIntegrity;set{if(_PeCheckImageIntegrity==value)return;ClearDiskConsent();Set(ref _PeCheckImageIntegrity,value);}}
+ [System.Text.Json.Serialization.JsonIgnore] public bool ConfirmPeModeConversion {get=>confirmPeModeConversion;set=>Set(ref confirmPeModeConversion,value);}
+ private bool confirmPeModeConversion;
+ private bool _PeUseBootEx;
+ public bool PeUseBootEx {get=>_PeUseBootEx;set{if(_PeUseBootEx==value)return;ClearDiskConsent();Set(ref _PeUseBootEx,value);}}
  private bool _PeApplyOfflinePackages; public bool PeApplyOfflinePackages {get=>_PeApplyOfflinePackages;set{if(_PeApplyOfflinePackages==value)return;ClearDiskConsent();Set(ref _PeApplyOfflinePackages,value);}}
  private string _PeOfflinePackageNames=""; public string PeOfflinePackageNames {get=>_PeOfflinePackageNames;set{if(_PeOfflinePackageNames==value)return;if(PeApplyOfflinePackages)ClearDiskConsent();Set(ref _PeOfflinePackageNames,value);}}
  private bool _PauseBeforePeReboot; public bool PauseBeforePeReboot {get=>_PauseBeforePeReboot;set{if(_PauseBeforePeReboot==value)return;ClearDiskConsent();Set(ref _PauseBeforePeReboot,value);}}
@@ -255,7 +259,7 @@ public class InstallPlan : Observable {
  private bool _ConfirmFormatPartition; public bool ConfirmFormatPartition {get=>_ConfirmFormatPartition;set=>Set(ref _ConfirmFormatPartition,value);}
  private string _DiskPartScript=""; public string DiskPartScript {get=>_DiskPartScript;set{if(_DiskPartScript==value)return;ClearDiskConsent();Set(ref _DiskPartScript,value);}}
  private bool _ConfirmDiskScript; public bool ConfirmDiskScript {get=>_ConfirmDiskScript;set=>Set(ref _ConfirmDiskScript,value);}
- public void ClearDiskConsent(){ConfirmAdditionalXml=false;ConfirmImportedXmlRisk=false;ConfirmDiskScript=false;ConfirmWipeDisk=false;ConfirmFormatPartition=false;}
+ public void ClearDiskConsent(){ConfirmPeModeConversion=false;ConfirmAdditionalXml=false;ConfirmImportedXmlRisk=false;ConfirmDiskScript=false;ConfirmWipeDisk=false;ConfirmFormatPartition=false;}
  private string _CustomStartingPoint=global::UnattendLocal.Localization.UiText.Source("text.f0866be5e5a3"); public string CustomStartingPoint {get=>_CustomStartingPoint;set=>Set(ref _CustomStartingPoint,value);}
  private string _TimeZoneMode=global::UnattendLocal.Localization.UiText.Source("text.980f34c4425d"); public string TimeZoneMode {get=>_TimeZoneMode;set=>Set(ref _TimeZoneMode,value);}
  private string _ConfigurationMode=global::UnattendLocal.Localization.UiText.Source("text.cb1e0e22c7de"); public string ConfigurationMode {get=>_ConfigurationMode;set=>Set(ref _ConfigurationMode,value);}
@@ -281,6 +285,8 @@ public class InstallPlan : Observable {
  private string _Keyboard = "0804:{81d4e9c9-1d3b-41bc-9e6c-4b40bf79e35e}{fa550b04-5ad7-411f-a5ac-ca038ec515d7}"; public string Keyboard {get=>_Keyboard;set=>Set(ref _Keyboard,value);}
  private string _GeoId = "45"; public string GeoId {get=>_GeoId;set=>Set(ref _GeoId,value);}
  private string _TimeZone = "China Standard Time"; public string TimeZone {get=>_TimeZone;set=>Set(ref _TimeZone,value);}
+ private string japaneseKeyboardLayout = JapaneseKeyboard.Default;
+ public string JapaneseKeyboardLayout {get=>japaneseKeyboardLayout;set=>Set(ref japaneseKeyboardLayout,value);}
  private bool _InteractiveLanguage = false; public bool InteractiveLanguage {get=>_InteractiveLanguage;set=>Set(ref _InteractiveLanguage,value);}
  private string _AccountMode = global::UnattendLocal.Localization.UiText.Source("text.cdaa9a6700f6"); public string AccountMode {get=>_AccountMode;set=>Set(ref _AccountMode,value);}
  private bool _AutoLogon = true; public bool AutoLogon {get=>_AutoLogon;set=>Set(ref _AutoLogon,value);}

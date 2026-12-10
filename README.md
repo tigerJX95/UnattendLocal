@@ -2,13 +2,14 @@
 
 **简体中文** | [English](README_EN.md) · [参与翻译](Localization/README.md)
 
-## V1.59.1 繁体中文与设置搜索改进
+## V1.60 安装方式转换与校验定位
 
-发布日期待定。
-
-- 新增繁体中文界面。点击右上角语言按钮可立即切换到「繁體中文」。
-- 修复在搜索中选择分类时可能意外跳转的问题。选择分类后保留关键词并继续筛选，确认具体结果后才关闭搜索窗口并定位。
-- 设置搜索可先选分类再输入关键词。橡皮擦保留当前分类，重新打开窗口时恢复全部分类和空白搜索框。
+- 导入常规 Windows Setup 应答文件后，可切换到 PE 脚本安装。导出前检查分区、镜像选择与 PE 命令，要求确认替换已识别的 Setup 安装项。
+- PE 安装新增可选的 Windows UEFI CA 2023 引导文件设置，默认关闭，仅用于固定 UEFI / GPT 布局。已验证启用安全启动的虚拟机可在 PE 自动分区安装后，从带有 2023 签名引导文件的系统盘独立启动。 [#55](https://github.com/tigerJX95/UnattendLocal/issues/55)
+- 补齐语言与区域、无线网络、开始菜单和任务栏布局等配置错误的「前往修改」入口。弹窗保留「确定」。
+- 在「基础设置」中可为常规 Windows Setup 选择日语硬件键盘布局。可选英文 101/102 键或日语 JIS 106/109 键，并支持从已有 XML 回读键型、修改后导出 XML 或应答 ISO。默认沿用 Windows 设置。 [#56](https://github.com/tigerJX95/UnattendLocal/issues/56)
+- 修复重新导入本工具生成的 PE 应答文件时，启用 `$OEM$` 文件复制可能导致安装方式被锁定的问题。自定义 PE 命令仍保留在原 XML 中。 [#54](https://github.com/tigerJX95/UnattendLocal/issues/54)
+- 在 Windows 11 24H2、25H2、26H2 上验证了开始菜单固定项的 `"applyOnce": true` 行为，用户取消固定的项目在再次登录后保持移除。
 
 [历史版本](CHANGELOG.md)
 
@@ -64,12 +65,12 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 ## 📦 下载与使用
 
-已发布版本可从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载。V1.59.1 的程序文件及运行要求如下。
+已发布版本可从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载。V1.60 的程序文件及运行要求如下。
 
 | 程序文件 | 运行要求 |
 | --- | --- |
-| `UnattendLocal_V1.59.1_x64_SelfContained.exe` | 集成 .NET 运行时，无需单独安装；通常选择此版。 |
-| `UnattendLocal_V1.59.1_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
+| `UnattendLocal_V1.60_x64_SelfContained.exe` | 集成 .NET 运行时，无需单独安装；通常选择此版。 |
+| `UnattendLocal_V1.60_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
 
 两个版本提供相同的功能。
 

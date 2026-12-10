@@ -57,6 +57,7 @@ static class GeneratedPeTests
         Check(ConfigurationErrorLocation.FromField(nameof(InstallPlan.UseGeneratedPe))?.Setting.Target == "GeneratedPeMode", "validation field maps to mode control");
         Check(SettingsSearchCatalog.Search("PE install image index").Any(x => x.Target == "GeneratedPeMode"), "PE mode searchable");
         count += CheckValidationLocations(g);
+        count += CheckV160Deployment(g);
         count += CheckOfflinePackages(g, script);
         p.ConfirmWipeDisk = true; p.ImageIndex = 2; Check(!p.ConfirmWipeDisk, "image changes clear erase consent");
         p.ConfirmWipeDisk = true; p.UseGeneratedPe = false; Check(!p.ConfirmWipeDisk, "mode changes clear erase consent");
@@ -189,6 +190,152 @@ static class GeneratedPeTests
             Check(!Recommendations.InteractiveSteps(setupReview).Contains(UiText.Source("text.f4cc320ab93b")), "inactive partition pause is omitted from manual mode");
         }
         finally { UiText.SetLanguage(previousLanguage); }
+        return count;
+    }
+
+    internal static int CheckV160Deployment(GeneratorService g)
+    {
+        int count = 0;
+        void Check(bool result, string message)
+        {
+            if (!result) throw new Exception(message);
+            count++;
+        }
+
+        count += JapaneseKeyboardTests.Run(g);
+        var oem = Plan();
+        oem.UseConfigurationSet = true;
+        oem.ConfirmWipeDisk = true;
+        var ownedXml = Encoding.UTF8.GetString(g.Generate(oem));
+        var reopened = XmlPlanImport.Import(ownedXml, g);
+        Check(reopened.UseConfigurationSet && reopened.ImportedXml!.GeneratedPeEditable,
+            "An exact generated PE copy pipeline reopens with OEM copying selected");
+        reopened.ConfirmWipeDisk = reopened.ConfirmImportedXmlRisk = true;
+        Check(Script(g.Generate(reopened)).Contains("ROBOCOPY_ARGS"), "OEM copy survives re-export");
+        reopened.UseConfigurationSet = false;
+        Check(!reopened.ConfirmWipeDisk && !reopened.ConfirmImportedXmlRisk, "Changing PE file copying clears consent");
+        reopened.ConfirmWipeDisk = reopened.ConfirmImportedXmlRisk = true;
+        Check(!Script(g.Generate(reopened)).Contains("ROBOCOPY_ARGS"), "Unchecking removes the owned OEM copy step");
+        var editedXml = XmlMerge.Read(ownedXml);
+        editedXml.SelectSingleNode("//*[local-name()='PEScriptCopy']")!.InnerText += "\r\nrem Custom copy";
+        XmlPlanImport.AddSnapshot(editedXml, oem);
+        var customPe = XmlPlanImport.Import(editedXml.OuterXml, g);
+        Check(!customPe.ImportedXml!.GeneratedPeEditable, "Edited PE copy commands stay protected");
+        try { _ = g.Generate(customPe); throw new Exception("custom copy pipeline accepted"); }
+        catch (ConfigurationValidationException error) {
+            Check(error.Field == nameof(InstallPlan.ImportedXml), "Locked pipeline points to the imported XML");
+        }
+
+        var setup = Plan();
+        setup.UseGeneratedPe = false;
+        setup.DiskMode = InstallationSettings.Manual;
+        var xml = Encoding.UTF8.GetString(g.Generate(setup));
+        var imported = XmlPlanImport.Import(xml, g);
+        var vm = new MainViewModel { Plan = imported };
+        Check(vm.CanEditPeInstall && !imported.UseGeneratedPe, "imported Setup exposes the PE option");
+        imported.UseGeneratedPe = true;
+        Check(vm.IsImportedPeConversion && vm.CanConfirmPeConversion, "recognized Setup can be converted");
+        try
+        {
+            _ = g.Generate(imported);
+            throw new Exception("conversion without confirmation was accepted");
+        }
+        catch (ConfigurationValidationException error)
+        {
+            Check(ConfigurationErrorLocation.FromException(error)?.Setting.Target == "ConfirmPeModeConversionCheck",
+                "missing conversion confirmation navigates to the confirmation");
+        }
+        imported.DiskMode = InstallationSettings.Wipe;
+        imported.TargetDiskId = 0;
+        imported.ConfirmPeModeConversion = true;
+        imported.ConfirmWipeDisk = true;
+        imported.ConfirmImportedXmlRisk = true;
+        var deployment = g.Generate(imported);
+        Check(Script(deployment).Contains("bcdboot.exe"), "conversion emits the generated PE pipeline");
+        Check(!Encoding.UTF8.GetString(deployment).Contains("<ImageInstall>"), "conversion removes native image selection");
+        Check(imported.ImportedXml!.SourceXml.Contains("<ImageInstall>"), "the stored source Setup XML remains intact");
+        imported.UseGeneratedPe = false;
+        Check(imported.DiskMode == InstallationSettings.Manual && !imported.ConfirmWipeDisk && !imported.ConfirmPeModeConversion,
+            "return to Setup restores its disk mode and clears consent");
+
+        var custom = XmlMerge.Read(xml);
+        var component = (XmlElement)custom.SelectSingleNode("//*[local-name()='component'][@name='Microsoft-Windows-Setup']")!;
+        component.AppendChild(custom.CreateElement("RunAsynchronous", component.NamespaceURI));
+        var unknown = XmlPlanImport.Import(custom.OuterXml, g);
+        unknown.UseGeneratedPe = true;
+        unknown.ConfirmPeModeConversion = true;
+        try
+        {
+            _ = g.Generate(unknown);
+            throw new Exception("unknown PE commands were accepted");
+        }
+        catch (ConfigurationValidationException error)
+        {
+            Check(error.Field == nameof(InstallPlan.UseGeneratedPe) && error.Message.Contains("RunAsynchronous"),
+                "unknown original PE commands block deployment and identify the conflict: " + error.Field + " / " + error.Message);
+        }
+
+        var assembly = typeof(GeneratedPeTests).Assembly;
+        using var file = assembly.GetManifestResourceStream(assembly.GetManifestResourceNames().Single(name => name.EndsWith("upstream-import.xml")))!;
+        using var reader = new StreamReader(file);
+        var upstream = XmlPlanImport.Import(reader.ReadToEnd(), g);
+        Check(new MainViewModel { Plan = upstream }.CanEditPeInstall, "the upstream Setup fixture also exposes the PE conversion");
+        upstream.UseGeneratedPe = true;
+        upstream.DiskMode = InstallationSettings.Wipe;
+        upstream.TargetDiskId = 0;
+        upstream.ImageSelection = UiText.Source("text.9cbbdbe44e5d");
+        upstream.ImageIndex = 1;
+        upstream.EditionMode = UiText.Source("text.5056d73b13ec");
+        upstream.ConfirmPeModeConversion = true;
+        upstream.ConfirmWipeDisk = upstream.ConfirmImportedXmlRisk = true;
+        foreach (var account in upstream.Users.Where(user => user.NeedsPassword || string.IsNullOrEmpty(user.Password)))
+        {
+            account.Password = "LocalFixtureExample1";
+            account.NeedsPassword = false;
+        }
+        Check(Script(g.Generate(upstream)).Contains("bcdboot.exe"), "the upstream Setup fixture can deploy through the generated PE script");
+
+        var pe = Plan();
+        Check(!Script(g.Generate(pe)).Contains("/bootex"), "default PE plan keeps its original BCDBoot behavior");
+        pe.PeUseBootEx = true;
+        Check(!pe.ConfirmWipeDisk, "changing the boot file option clears consent");
+        pe.ConfirmWipeDisk = true;
+        deployment = g.Generate(pe);
+        string withBootEx = Script(deployment);
+        int captureAt = withBootEx.IndexOf(@"bcdboot.exe /? >X:\UL-bcdboot-help.txt 2>&1", StringComparison.Ordinal);
+        int checkAt = withBootEx.IndexOf(@"cscript.exe //E:vbscript //Nologo X:\UL-bootex.vbs", StringComparison.Ordinal);
+        int failureAt = withBootEx.IndexOf("Cannot verify BCDBoot /bootex support", StringComparison.Ordinal);
+        Check(captureAt >= 0 && captureAt < checkAt && checkAt < failureAt &&
+            failureAt < withBootEx.IndexOf("diskpart.exe /s", StringComparison.Ordinal),
+            "captures help and requires a successful BCDBoot capability check before disk erasure");
+        Check(!withBootEx.Contains("findstr.exe", StringComparison.OrdinalIgnoreCase),
+            "bootex works without Findstr in Windows Setup PE");
+        Check(withBootEx.Contains("WScript.Quit 0") && withBootEx.Contains(@"type X:\UL-bootex.out"),
+            "bootex preflight leaves its verification result in WinPE");
+        Check(withBootEx.Contains("bcdboot.exe W:\\Windows /s S: /f UEFI /bootex"), "requests bootex when writing to the EFI system partition");
+        var peImported = XmlPlanImport.Import(Encoding.UTF8.GetString(deployment), g);
+        Check(peImported.PeUseBootEx && new MainViewModel { Plan = peImported }.CanEditPeInstall,
+            "bootex XML keeps its editable PE pipeline on reimport");
+        var earlyTestXml = XmlMerge.Read(Encoding.UTF8.GetString(g.GenerateLegacyBootExBaseline(pe)));
+        XmlPlanImport.AddSnapshot(earlyTestXml, pe);
+        var migratedBootEx = XmlPlanImport.Import(earlyTestXml.OuterXml, g);
+        Check(migratedBootEx.PeUseBootEx && GeneratedPeSettings.OwnsImported(migratedBootEx) && !migratedBootEx.ConfirmWipeDisk,
+            "an exact V1.60 test XML remains editable and requires disk confirmation");
+        migratedBootEx.ConfirmWipeDisk = migratedBootEx.ConfirmImportedXmlRisk = true;
+        Check(Script(g.Generate(migratedBootEx)) == withBootEx,
+            "re-export upgrades the initial V1.60 test's BCDBoot check");
+        pe.DiskLayout = "BIOS / MBR";
+        pe.ConfirmWipeDisk = true;
+        try
+        {
+            _ = g.Generate(pe);
+            throw new Exception("BIOS accepted a bootex request");
+        }
+        catch (ConfigurationValidationException error)
+        {
+            Check(ConfigurationErrorLocation.FromException(error)?.Setting.Target == "PeUseBootExCheck",
+                "BIOS conflict points to the bootex setting");
+        }
         return count;
     }
 

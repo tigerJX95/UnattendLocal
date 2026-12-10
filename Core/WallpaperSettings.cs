@@ -12,9 +12,9 @@ public static class WallpaperSettings
     public static IWallpaperSettings Build(InstallPlan plan)
     {
         if (plan.WallpaperMode == Default) return new DefaultWallpaperSettings();
-        if (IsScript(plan)) return new ScriptWallpaperSettings(ImageBackgroundSettings.ValidateScript(plan.WallpaperImageScript, global::UnattendLocal.Localization.UiText.Source("text.e8af3df2fae6")));
-        if (!IsSolid(plan)) throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.c54c28634450"));
-        if (!ColorSettings.TryNormalize(plan.WallpaperColorHex, out var hex)) throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.4ba3adbcb03b"));
+        if (IsScript(plan)) return new ScriptWallpaperSettings(ConfigurationValidationException.Read(nameof(plan.WallpaperImageScript),()=>ImageBackgroundSettings.ValidateScript(plan.WallpaperImageScript, global::UnattendLocal.Localization.UiText.Source("text.e8af3df2fae6"))));
+        if (!IsSolid(plan)) throw new ConfigurationValidationException(nameof(InstallPlan.WallpaperMode),global::UnattendLocal.Localization.UiText.Source("text.c54c28634450"));
+        if (!ColorSettings.TryNormalize(plan.WallpaperColorHex, out var hex)) throw new ConfigurationValidationException(nameof(InstallPlan.WallpaperColorHex),global::UnattendLocal.Localization.UiText.Source("text.4ba3adbcb03b"));
         int rgb = int.Parse(hex.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
         return new SolidWallpaperSettings(Color.FromArgb(rgb >> 16, (rgb >> 8) & 255, rgb & 255));
     }

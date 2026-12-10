@@ -14,6 +14,10 @@
 
 现有“自定义 C 盘分页文件”设置可用于 PE 路径，容量规则与常规安装一致；作用范围及保留条目的区别见[部署设置](DeploymentTuning.md)。
 
+### Windows UEFI CA 2023
+
+固定选择 UEFI / GPT 时可启用「请求写入 Windows UEFI CA 2023 引导文件」。该选项默认关闭。启用后，PE 在清盘前检查当前介质的 BCDBoot 是否支持 `/bootex`，并在写入系统盘引导文件时传入该参数。还需使用兼容的安装镜像和信任该证书的目标固件。安装介质的签名需单独准备。 [BCDBoot 参数](https://learn.microsoft.com/windows-hardware/manufacture/desktop/bcdboot-command-line-options-techref-di?view=windows-11)
+
 ### 配置步骤
 
 1. 使用自定义配置，选择“按镜像索引”并填写介质中实际存在的索引。
@@ -81,11 +85,20 @@ XML 恢复记录仅包含实际启用的自定义选盘脚本，不包含停用�
 
 本程序导出的原始 XML，只有有效恢复记录及完整匹配的 PE 流程才可恢复编辑。修改过的、无法识别的流程保留原文。较早版本 PE XML 可能因流程基准变化而无法恢复编辑或安全导出，原始内容仍保留在导入记录中；此时用原 JSON 方案继续编辑。切回常规 Setup 时，需要重新填写常规路径所需的固定目标和布局，不能沿用动态选盘的假定。
 
+导入常规 Windows Setup XML 后，可以切换到 PE。导出前会报告相冲突的安装项。确认由 PE 接管后，已识别的常规安装项可被替换。无法可靠识别的安装命令会阻止安装文件导出，提示中会给出位置。取消勾选可恢复原 Setup 的磁盘与镜像设置。
+
 安装驱动目录、动态更新、PE 日志目录、硬件检查绕过和 windowsPE 额外 XML 仍不能混用；导出时明确报错。PE 驱动可按介质要求放入 `$WinPEDriver$`。目标 PE 必须包含 CMD、DISM、DiskPart、WMI、cscript 与 VBScript 所需组件。
 
 初次部署可使用带快照的临时虚拟机和可清空的磁盘。选盘条件与停止原因见 [PE 部署说明](PeDeploymentValidation.md)。
 
 ## English
+
+### Windows UEFI CA 2023 and imported Setup files
+
+For a fixed UEFI / GPT layout, the optional CA 2023 setting requests `BCDBoot /bootex` and checks that the Windows PE tool supports the option before disk erasure. Use a compatible Windows image and firmware that trusts the certificate. Prepare signed installation media separately. [BCDBoot options](https://learn.microsoft.com/windows-hardware/manufacture/desktop/bcdboot-command-line-options-techref-di?view=windows-11)
+
+After importing a regular Windows Setup answer file, you can select PE and confirm replacement of recognized Setup installation settings. Unrecognized deployment commands block installation export and are named in the error. Turn off PE to restore the source file's Setup disk and image settings.
+
 
 Enable **Install using a PE script** on Image and partitions. It is off by default. Existing plans retain their installation path, and missing selector fields default to fixed numbering. This application generates answer files; it does not inspect or modify disks on the configuration computer.
 

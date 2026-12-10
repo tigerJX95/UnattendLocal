@@ -9,7 +9,7 @@ function Invoke-ReleaseApi {
 }
 function Get-ReleaseSnapshot {
     param([string]$Repository, [long]$ReleaseId, [string]$Tag)
-    if ($Repository -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$' -or $ReleaseId -le 0 -or $Tag -notmatch '^v\d+\.\d+(?:\.\d+)?$') {
+    if ($Repository -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$' -or $ReleaseId -le 0 -or $Tag -cnotmatch '^v\d+\.\d+(?:\.\d+)?(?:-rc[1-9][0-9]*)?\z') {
         throw 'Invalid repository, release ID or version tag.'
     }
     $release = Invoke-ReleaseApi -Arguments @('api', "repos/$Repository/releases/$ReleaseId")

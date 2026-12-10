@@ -55,6 +55,9 @@ public static class XmlPlanImport {
   var firstLogonState=FirstLogonSettings.ReadIntoPlan(doc,p,notes);
   ComputerNamingSettings.ReadIntoPlan(doc,p,notes);
   LanguagePreferences.ReadIntoPlan(doc,p,notes);
+  var keyboardLayout=JapaneseKeyboard.Read(doc);
+  p.JapaneseKeyboardLayout=keyboardLayout is "1" or "6" && !JapaneseKeyboard.UsesFragment(p) ? keyboardLayout : JapaneseKeyboard.Default;
+  if(keyboardLayout==null)notes.Add(Localization.UiText.Source("v160.keyboard.preserved"));
   WifiSettings.ReadIntoPlan(doc,p,notes);
   CommonSystemSettings.ReadIntoPlan(doc,p,notes);
   ImageBackgroundSettings.ReadIntoPlan(doc,p,notes);
@@ -70,6 +73,7 @@ public static class XmlPlanImport {
   SecurityOptions.ReadIntoPlan(doc,p,notes);
   JunctionSettings.ReadIntoPlan(doc,p,notes);
   AppControlSettings.ReadIntoPlan(doc,p,notes);
+  bool snapshotPeCopiesOem=snapshot&&p.UseGeneratedPe&&p.UseConfigurationSet;
   ConfigurationSetSettings.ReadIntoPlan(doc,p,notes);
   var partitionState=AutoPartitionSettings.ReadIntoPlan(doc,p,notes);
   var compactState=CompactOsSettings.ReadIntoPlan(doc,p,notes);
@@ -96,6 +100,7 @@ public static class XmlPlanImport {
   bool disk=NeedsDiskReview(doc);
   // Generate an editable baseline without granting the user's risk consent.
   var clone=PlanStore.Deserialize(PlanStore.Serialize(p,true));clone.ImportedXml=null;
+  if(snapshotPeCopiesOem)clone.UseConfigurationSet=true;
   clone.ConfirmWipeDisk=true;clone.ConfirmFormatPartition=true;clone.ConfirmDiskScript=true;
   string baseline="";
   try{
@@ -112,11 +117,16 @@ public static class XmlPlanImport {
   XmlImportParameters.Reconcile(doc,p,appRemovalState,notes);
   if(baseline.Length>0)DescribeRemainder(doc,XmlMerge.Read(baseline),notes);
   p.ImportedXml=new ImportedXml{AppRemovalImportVersion=2,AppRemovalReadOnly=appRemovalState.Ambiguous,SourceXml=original.OuterXml,BaselineXml=baseline,Notices=notes.Distinct().ToArray(),Blockers=blockers.Distinct().ToArray(),RequiresDiskReview=disk};
+  p.ImportedXml.JapaneseKeyboardReadOnly=keyboardLayout==null;
   p.ImportedXml.LegacyUpgradeReadOnly=LegacyUpgradeSettings.Inspect(doc).Ambiguous;
   p.ImportedXml.AutoPartitionReadOnly=partitionState.Mentioned&&!partitionState.Known;
   if(snapshot&&baseline.Length>0)GeneratedPeSettings.RestoreLegacyImport(p,clone,service);
   CompactOsSettings.UpdateImportState(p.ImportedXml,compactState);
   GeneratedPeSettings.NormalizeLoaded(p);
+  if(snapshotPeCopiesOem && p.ImportedXml.GeneratedPeEditable){
+   p.UseConfigurationSet=true;
+   p.ImportedXml.Notices=p.ImportedXml.Notices.Where(n=>n!=Localization.UiText.Source("text.3dd4f1c36bc9")).ToArray();
+  }
   StaticIPv4Settings.UpdateImportState(p.ImportedXml,networkState);
   SetupDriverSettings.UpdateImportState(p.ImportedXml,driverState);
   SetupDynamicUpdateSettings.UpdateImportState(p.ImportedXml,dynamicUpdateState);
@@ -414,7 +424,8 @@ public static class XmlPlanImport {
   if(copy.DiskMode!=DiskScriptSettings.Mode)copy.DiskPartScript="";
   // Inactive PE drafts belong to JSON plans, not deployment recovery metadata.
   if(!copy.UseGeneratedPe || copy.PeTargetMode!="script")copy.PeTargetScript="";
-  if(!copy.UseGeneratedPe)copy.PeApplyOfflinePackages=false;
+  if(copy.UseGeneratedPe||copy.InteractiveLanguage)copy.JapaneseKeyboardLayout=JapaneseKeyboard.Default;
+  if(!copy.UseGeneratedPe){copy.PeApplyOfflinePackages=false;copy.PeUseBootEx=false;}
   if(!copy.PeApplyOfflinePackages)copy.PeOfflinePackageNames="";
   // Embedded images are restored from the actual loader files during XML import.
   if(!WallpaperSettings.IsScript(copy)||ImageBackgroundSettings.IsEmbeddedImageScript(copy.WallpaperImageScript))copy.WallpaperImageScript="";
@@ -473,10 +484,10 @@ public static class XmlPlanImport {
   if(data.Blockers.Length>0)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Join("\n", data.Blockers.Select(DescribeBlocker).Distinct(), false));
   if(data.BaselineXml.Length==0)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.76fd34fad718"));
   var source=XmlImportPaths.Inspection(XmlMerge.Read(data.SourceXml));
-  if(p.ImageSelection!=global::UnattendLocal.Localization.UiText.Source("text.cc65b6582544") &&
+  if(!p.UseGeneratedPe && p.ImageSelection!=global::UnattendLocal.Localization.UiText.Source("text.cc65b6582544") &&
      ImageSelectionXml.Read(source,NamespaceManager(source)).IsReadOnly)
    throw new ConfigurationValidationException(nameof(InstallPlan.ImageSelection),global::UnattendLocal.Localization.UiText.Source("import.imageSelection.conflict"));
-  AutoPartitionSettings.ValidateImported(p,source);
+  if(!p.UseGeneratedPe || data.GeneratedPeEditable)AutoPartitionSettings.ValidateImported(p,source);
   CompactOsSettings.ValidateImported(p,source);
   StaticIPv4Settings.ValidateImported(p,source);
   SetupDriverSettings.ValidateImported(p,source);

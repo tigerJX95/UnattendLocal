@@ -1,5 +1,16 @@
 {
   "en-US": {
+    "v160.pe.convertConfirm": "4f80df9005a422f127e0ecb8e21beb524845289f1aded0efca11ca022ce01af1",
+    "v160.pe.convertHelp": "b0d0bdac2a25bb09b0234757501f287f902c7d7b5878cedcdd96b9a8eeb88ded",
+    "v160.pe.convertPending": "d34fd95de66c6e600d56f33c8cfbaf1fc321b72436364bd4a49fd8fe6de3bf24",
+    "v160.pe.convertEmpty": "8f77946f34ddd351918b882152eea78c08e19d7cfc719af09c89d4db56ece940",
+    "v160.pe.convertConflict": "cb655372ac38a9639c501417358946721013feb2960d1523e8418474a8320a7b",
+    "v160.pe.convertMergedConflict": "af5a87adf2f92baebbdb055b9a4688e3a997a8514898146cdc77400455beb4bd",
+    "v160.pe.bootex": "fa877813ad4f47777f9e586c69c9f1e7c2215cf831963545f2dc15d38e95a893",
+    "v160.pe.bootexHelp": "25a723391dd5b330acf73294150f9035f565ffdfdf6db17b3f82234cf818b1df",
+    "v160.pe.bootexLayout": "5e499fd92cbe6ae2104405293579a6eeff77559ee12496aeb172572dcef8580b",
+    "v160.validation.wifiPassword": "db570803904f2c085c6cb615bc664e453e6daa07862a51ec8f294f11c2df33af",
+    "v160.validation.scriptContent": "93f65dfc41aa81c89b221149ec7b5b711d15ee92e5613eceaf726a4cd66685b0",
     "text.54a8207458f7": "54a8207458f77e6287f2831bac8ad34518c6b26dc24b1e68a51e9671557e1e32",
     "text.86db4171d7fb": "86db4171d7fb7c7ca0e3dbeb099c49c8451b5d5b1b6c6aa9d1f26df4b8d97757",
     "text.0b8312769b1d": "0b8312769b1d4aa7773cbea6e224ff8c284f519141a6e2d9b746ce87624b2dab",
@@ -4212,9 +4223,27 @@
     "v159.firstLogonAnimation": "1c060f588ac9f416e6034c320286454179f6c199550b755706fa5d4a677fffb1",
     "v159.firstLogonAnimation.help": "63a5ae585a1f301dd490baada83cdf3c8272e269283904ad44d9b66abc8a8e4b",
     "v159.pins.duplicate": "840b5ecdbe36697b7bdb6211f82985677191263ba7c45882cb981c878150ff19",
-    "v159.pins.applyOnce": "c210c4c07750f9f51773599e4961d139b684d8bd4816f45252548f59eecc10b8"
+    "v159.pins.applyOnce": "c210c4c07750f9f51773599e4961d139b684d8bd4816f45252548f59eecc10b8",
+    "v160.keyboard.title": "189f8b397950c5313be71621d636231385f437146a8a3c3c64b00eca5d4d42b4",
+    "v160.keyboard.help": "621507a5e8c106aed2701c3c56092d9ebb846bd69e9da5bd82369a1004f63f8d",
+    "v160.keyboard.us": "dc22ed4fe8a4e64abd6b77aa2cdafb3feaa06116c69dbfe06ff7b036fe7aed5f",
+    "v160.keyboard.jis": "34325bf3dc6b6e2ea950fbad85f622e37d8aac450eb93fc608ff0eb756f901b1",
+    "v160.keyboard.invalid": "6d21e952ed1434ca7f7f9dd4bcef2e28f881d231a8ecaaa510e2ae5ba498069b",
+    "v160.keyboard.preserved": "b8ddf4eb13a2feef1fd408bc7044e0f3706025ca186e03d76d0222b3c74058f1",
+    "v160.pe.importLocked": "2bda0bc8f2673f7930afc82a016f190f2101a157c73d75f896af2458d7e1b02f"
   },
   "zh-Hant": {
+    "v160.pe.convertConfirm": "4f80df9005a422f127e0ecb8e21beb524845289f1aded0efca11ca022ce01af1",
+    "v160.pe.convertHelp": "b0d0bdac2a25bb09b0234757501f287f902c7d7b5878cedcdd96b9a8eeb88ded",
+    "v160.pe.convertPending": "d34fd95de66c6e600d56f33c8cfbaf1fc321b72436364bd4a49fd8fe6de3bf24",
+    "v160.pe.convertEmpty": "8f77946f34ddd351918b882152eea78c08e19d7cfc719af09c89d4db56ece940",
+    "v160.pe.convertConflict": "cb655372ac38a9639c501417358946721013feb2960d1523e8418474a8320a7b",
+    "v160.pe.convertMergedConflict": "af5a87adf2f92baebbdb055b9a4688e3a997a8514898146cdc77400455beb4bd",
+    "v160.pe.bootex": "fa877813ad4f47777f9e586c69c9f1e7c2215cf831963545f2dc15d38e95a893",
+    "v160.pe.bootexHelp": "25a723391dd5b330acf73294150f9035f565ffdfdf6db17b3f82234cf818b1df",
+    "v160.pe.bootexLayout": "5e499fd92cbe6ae2104405293579a6eeff77559ee12496aeb172572dcef8580b",
+    "v160.validation.wifiPassword": "db570803904f2c085c6cb615bc664e453e6daa07862a51ec8f294f11c2df33af",
+    "v160.validation.scriptContent": "93f65dfc41aa81c89b221149ec7b5b711d15ee92e5613eceaf726a4cd66685b0",
     "text.54a8207458f7": "54a8207458f77e6287f2831bac8ad34518c6b26dc24b1e68a51e9671557e1e32",
     "text.86db4171d7fb": "86db4171d7fb7c7ca0e3dbeb099c49c8451b5d5b1b6c6aa9d1f26df4b8d97757",
     "text.0b8312769b1d": "0b8312769b1d4aa7773cbea6e224ff8c284f519141a6e2d9b746ce87624b2dab",
@@ -8427,6 +8456,13 @@
     "v159.firstLogonAnimation": "1c060f588ac9f416e6034c320286454179f6c199550b755706fa5d4a677fffb1",
     "v159.firstLogonAnimation.help": "63a5ae585a1f301dd490baada83cdf3c8272e269283904ad44d9b66abc8a8e4b",
     "v159.pins.duplicate": "840b5ecdbe36697b7bdb6211f82985677191263ba7c45882cb981c878150ff19",
-    "v159.pins.applyOnce": "c210c4c07750f9f51773599e4961d139b684d8bd4816f45252548f59eecc10b8"
+    "v159.pins.applyOnce": "c210c4c07750f9f51773599e4961d139b684d8bd4816f45252548f59eecc10b8",
+    "v160.keyboard.title": "189f8b397950c5313be71621d636231385f437146a8a3c3c64b00eca5d4d42b4",
+    "v160.keyboard.help": "621507a5e8c106aed2701c3c56092d9ebb846bd69e9da5bd82369a1004f63f8d",
+    "v160.keyboard.us": "dc22ed4fe8a4e64abd6b77aa2cdafb3feaa06116c69dbfe06ff7b036fe7aed5f",
+    "v160.keyboard.jis": "34325bf3dc6b6e2ea950fbad85f622e37d8aac450eb93fc608ff0eb756f901b1",
+    "v160.keyboard.invalid": "6d21e952ed1434ca7f7f9dd4bcef2e28f881d231a8ecaaa510e2ae5ba498069b",
+    "v160.keyboard.preserved": "b8ddf4eb13a2feef1fd408bc7044e0f3706025ca186e03d76d0222b3c74058f1",
+    "v160.pe.importLocked": "2bda0bc8f2673f7930afc82a016f190f2101a157c73d75f896af2458d7e1b02f"
   }
 }

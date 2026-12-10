@@ -47,8 +47,8 @@ public static class ComputerNamingSettings
         }
         if (p.ComputerNameMode == Mac) return new ScriptComputerNameSettings(MacScript);
         if (p.ComputerNameMode == Ipv4) return new ScriptComputerNameSettings(Ipv4Script);
-        if (p.ComputerNameMode != Script) throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.117da4559ecf"));
-        if (string.IsNullOrWhiteSpace(p.ComputerNameScript) || p.ComputerNameScript.Length > 65536) throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.7ff84f51cb52"));
+        if (p.ComputerNameMode != Script) throw new ConfigurationValidationException(nameof(p.ComputerNameMode),global::UnattendLocal.Localization.UiText.Source("text.117da4559ecf"));
+        if (string.IsNullOrWhiteSpace(p.ComputerNameScript) || p.ComputerNameScript.Length > 65536) throw new ConfigurationValidationException(nameof(p.ComputerNameScript),global::UnattendLocal.Localization.UiText.Source("text.7ff84f51cb52"));
         return new ScriptComputerNameSettings(p.ComputerNameScript);
     }
     public static readonly string Description = global::UnattendLocal.Localization.UiText.Source("text.69801855c5ca");

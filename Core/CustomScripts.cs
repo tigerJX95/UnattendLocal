@@ -33,15 +33,21 @@ public static class CustomScripts {
   var copy=new ScriptEntry{Name=source.Name,Enabled=false,Phase=source.Phase,Type=source.Type,Content=source.Content};p.Scripts.Insert(index+1,copy);return copy;
  }
  public static ScriptSettings Build(InstallPlan p){
-  if(p.Scripts==null||p.Scripts.Any(s=>s==null)||p.Scripts.Count>60)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.1cdf8549adec"));
+  if(p.Scripts==null||p.Scripts.Any(s=>s==null)||p.Scripts.Count>60)throw new ConfigurationValidationException(nameof(p.Scripts),global::UnattendLocal.Localization.UiText.Source("text.1cdf8549adec"));
   var result=new List<Script>();
-  foreach(var row in p.Scripts.Where(s=>s.Enabled)){
+  for(int index=0;index<p.Scripts.Count;index++){
+   var row=p.Scripts[index];
+   if(!row.Enabled)continue;
+   try {
    if(row.IsRemovedType)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.e6495adccb35"));
    if(!Enum.TryParse<ScriptPhase>(row.Phase,out var phase)||!Enum.IsDefined(phase)||row.Phase!=phase.ToString())throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.fd772a42d227"));
    if(!Enum.TryParse<ScriptType>(row.Type,out var type)||!Enum.IsDefined(type)||row.Type!=type.ToString()||!phase.GetAllowedTypes().Contains(type))throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.92a3d9fff9ef"));
    ScriptFiles.ValidateContent(row.Content);
    if(result.Count(s=>s.Phase==phase)>=15)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.589016ad3a88"));
    result.Add(new Script(row.Content,phase,type));
+   } catch(ArgumentException error) {
+    throw new ConfigurationValidationException(nameof(p.Scripts),error.Message,error,scriptIndex:index);
+   }
   }
   return new ScriptSettings(result,p.RestartExplorerAfterScripts);
  }

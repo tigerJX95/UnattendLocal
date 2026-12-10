@@ -104,10 +104,22 @@ Set-ItemProperty -LiteralPath $key -Name 'ConfigureStartPins' -Value $json -Type
      data.Data = original.Insert(original.TrimEnd().Length, newline + providerWrite);
  }
  public static void Validate(InstallPlan p){
-  _=Search(p.TaskbarSearch);_=Taskbar(p);_=Tiles(p);_=Pins(p);
-  if(p.TaskbarIconsMode==CustomXml)ValidateDocument("taskbar",p.TaskbarIconsXml);
-  if(p.StartTilesMode==CustomXml)ValidateDocument("tiles",p.StartTilesXml);
-  if(p.StartPinsMode==CustomJson)ConfigurationValidationException.Check(nameof(InstallPlan.StartPinsJson),()=>ValidateDocument("pins",p.StartPinsJson));
+  _=ConfigurationValidationException.Read(nameof(p.TaskbarSearch),()=>Search(p.TaskbarSearch));
+  _=ConfigurationValidationException.Read(nameof(p.TaskbarIconsMode),()=>Taskbar(p));
+  _=ConfigurationValidationException.Read(nameof(p.StartTilesMode),()=>Tiles(p));
+  _=ConfigurationValidationException.Read(nameof(p.StartPinsMode),()=>Pins(p));
+  if(p.TaskbarIconsMode==CustomXml)ValidateEditor("taskbar",p.TaskbarIconsXml);
+  if(p.StartTilesMode==CustomXml)ValidateEditor("tiles",p.StartTilesXml);
+  if(p.StartPinsMode==CustomJson)ValidateEditor("pins",p.StartPinsJson);
+ }
+ public static void ValidateEditor(string kind,string content)
+ {
+  var field = kind switch {
+   "taskbar" => nameof(InstallPlan.TaskbarIconsXml),
+   "tiles" => nameof(InstallPlan.StartTilesXml),
+   _ => nameof(InstallPlan.StartPinsJson)
+  };
+  ConfigurationValidationException.Check(field,()=>ValidateDocument(kind,content));
  }
  public static void ValidateDocument(string kind,string content){
   string label=kind switch {"taskbar"=>global::UnattendLocal.Localization.UiText.Source("text.0ec7d9ab7696"),"tiles"=>global::UnattendLocal.Localization.UiText.Source("text.eaff4584199a"),"pins"=>global::UnattendLocal.Localization.UiText.Source("text.b4ab0abe0171"),_=>throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.041423d2ccdd"))};

@@ -321,10 +321,12 @@ internal static class Program
                     var dialog = window.OwnedWindows.OfType<Window>().Single();
                     var locate = VisualDescendants<Button>(dialog).SingleOrDefault(button =>
                         Equals(button.Content, UiText.Get("text.90e01acb5c9e")));
-                    if (locate == null)
+                    var confirm = VisualDescendants<Button>(dialog).SingleOrDefault(button =>
+                        Equals(button.Content, UiText.Get("text.fac2a67ad878")));
+                    if (locate == null || confirm == null || !confirm.IsDefault)
                     {
                         dialog.Close();
-                        throw new Exception("Duplicate Start layout fields must offer navigation from the export dialog.");
+                        throw new Exception("The export dialog must offer Go to and keep OK as the default button.");
                     }
                     locate.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 }, DispatcherPriority.ApplicationIdle);
@@ -338,6 +340,37 @@ internal static class Program
                 if (pages.SelectedItem != layoutPage || top < -1 || top + expected.ActualHeight > viewport.ActualHeight + 1 ||
                     editor.SelectedText != plan.StartPinsJson || plan.StartPinsJson != """{"pinnedList":[],"pinnedList":[]}""")
                     throw new Exception($"Export navigation clipped {expected.GetType().Name} or changed the JSON selection: top={top}, height={expected.ActualHeight}, viewport={viewport.ActualHeight}.");
+            }
+
+            plan.StartPinsMode = InstallPlan.New().StartPinsMode;
+            plan.InteractiveLanguage = false;
+            plan.ImageLanguage = "";
+            var languagePage = pages.Items.OfType<TabItem>().Single(tab => Equals(tab.Header, UiText.Source("text.692873ddd8f4")));
+
+            foreach (bool navigate in new[] { false, true })
+            {
+                pages.SelectedItem = exportPage;
+                DrainDispatcher();
+                var export = VisualDescendants<Button>((ScrollViewer)exportPage.Content).Single(button =>
+                    button.GetBindingExpression(ContentControl.ContentProperty)?.ParentBinding.Path.Path == nameof(MainViewModel.ExportXmlButtonText));
+                var accept = window.Dispatcher.InvokeAsync(() =>
+                {
+                    var dialog = window.OwnedWindows.OfType<Window>().Single();
+                    var buttons = VisualDescendants<Button>(dialog).ToArray();
+                    var confirm = buttons.SingleOrDefault(button => Equals(button.Content, UiText.Get("text.fac2a67ad878")));
+                    var locate = buttons.SingleOrDefault(button => Equals(button.Content, UiText.Get("text.90e01acb5c9e")));
+                    if (confirm == null || locate == null)
+                    {
+                        dialog.Close();
+                        throw new Exception("An empty display language must offer both OK and Go to.");
+                    }
+                    (navigate ? locate : confirm).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                }, DispatcherPriority.ApplicationIdle);
+                export.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                DrainDispatcher();
+                accept.Task.GetAwaiter().GetResult();
+                if (pages.SelectedItem != (navigate ? languagePage : exportPage))
+                    throw new Exception("OK must stay on export; Go to must open Basic settings.");
             }
         }
         finally

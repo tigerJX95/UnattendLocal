@@ -2,6 +2,15 @@
 
 [返回首页](README.md) · [English](CHANGELOG_EN.md)
 
+## V1.60 安装方式转换与校验定位
+
+- 导入常规 Windows Setup 应答文件后，可切换到 PE 脚本安装。导出前检查分区、镜像选择与 PE 命令，并要求确认替换已识别的 Setup 安装项。转换时保留源文件中的生成器提交信息。存在无法安全转换的设置时，停止导出并指出冲突项。
+- PE 安装新增可选的 Windows UEFI CA 2023 引导文件设置，默认关闭，仅用于固定 UEFI / GPT 布局。已验证启用安全启动的虚拟机可在 PE 自动分区安装后，从带有 2023 签名引导文件的系统盘独立启动。 [#55](https://github.com/tigerJX95/UnattendLocal/issues/55)
+- 补齐语言与区域、无线网络、开始菜单和任务栏布局等配置错误的「前往修改」入口。弹窗保留「确定」。
+- 在「基础设置」中可为常规 Windows Setup 选择日语硬件键盘布局。可选英文 101/102 键或日语 JIS 106/109 键，并支持从已有 XML 回读键型、修改后导出 XML 或应答 ISO。默认沿用 Windows 设置。 [#56](https://github.com/tigerJX95/UnattendLocal/issues/56)
+- 修复重新导入本工具生成的 PE 应答文件时，启用 `$OEM$` 文件复制可能导致安装方式被锁定的问题。自定义 PE 命令仍保留在原 XML 中。安装方式锁定时，校验提示会定位到导入说明。 [#54](https://github.com/tigerJX95/UnattendLocal/issues/54)
+- 在 Windows 11 24H2（26100.9711）、25H2（26200.9974）、26H2（26300.9974）上验证了开始菜单固定项的 `"applyOnce": true` 行为，用户取消固定的项目在再次登录后保持移除。 [#48](https://github.com/tigerJX95/UnattendLocal/issues/48) [#49](https://github.com/tigerJX95/UnattendLocal/issues/49)
+
 ## V1.59.1 繁体中文与设置搜索改进
 
 - 新增繁体中文界面。点击右上角语言按钮可立即切换到「繁體中文」。

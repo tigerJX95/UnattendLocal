@@ -25,18 +25,18 @@ public static class WifiSettings
     {
         "安装时手动选择" => new InteractiveWifiSettings(),
         "隐藏无线网络选择页" => new SkipWifiSettings(),
-        Profile => p.NeedsWifiProfile ? throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.3066b4594dd9")) : ReadProfile(p.WifiProfileXml),
+        Profile => p.NeedsWifiProfile ? throw new ConfigurationValidationException(nameof(p.WifiProfileXml), global::UnattendLocal.Localization.UiText.Source("text.3066b4594dd9")) : ConfigurationValidationException.Read(nameof(p.WifiProfileXml), () => ReadProfile(p.WifiProfileXml)),
         Wpa2 or Wpa3 or Open => Parameters(p),
-        _ => throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.0ac5d1e1861d"))
+        _ => throw new ConfigurationValidationException(nameof(p.WifiMode), global::UnattendLocal.Localization.UiText.Source("text.0ac5d1e1861d"))
     };
     private static ParameterizedWifiSettings Parameters(InstallPlan p)
     {
-        ValidateName(p.Ssid, true);
+        ConfigurationValidationException.Check(nameof(p.Ssid), () => ValidateName(p.Ssid, true));
         if (NeedsPassword(p))
         {
-            if (p.NeedsWifiPassword) throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.1ba3c3011f2d"));
+            if (p.NeedsWifiPassword) throw new ConfigurationValidationException(nameof(p.WifiPassword), global::UnattendLocal.Localization.UiText.Source("text.1ba3c3011f2d"));
             if (p.WifiPassword.Length is < 8 or > 63 || p.WifiPassword.Any(c => c < 32 || c > 126))
-                throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.a0bf8006e998"));
+                throw new ConfigurationValidationException(nameof(p.WifiPassword), global::UnattendLocal.Localization.UiText.Source("text.a0bf8006e998"));
         }
         return new(p.Ssid, NeedsPassword(p) ? p.WifiPassword : "", p.ConnectWifi,
             p.WifiMode == Wpa3 ? WifiAuthentications.WPA3SAE : p.WifiMode == Open ? WifiAuthentications.Open : WifiAuthentications.WPA2PSK, p.HiddenWifi);

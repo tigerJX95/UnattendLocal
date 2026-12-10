@@ -324,6 +324,14 @@
                 <ComboBox x:Name="SettingAnchor012" ItemsSource="{Binding Locales}"  SelectedValuePath="Id" SelectedValue="{Binding Plan.Locale}" ToolTip="{Binding DataContext.HelpTips[language],RelativeSource={RelativeSource AncestorType=Window}}"  loc:LocalizedItems.DisplayPath="Label"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{loc:Display Value={Binding Label}}" TextWrapping="Wrap"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
                 <TextBlock Text="{loc:Text text.996de30d0eb7}" Foreground="{DynamicResource SecondaryBrush}" ToolTip="{Binding DataContext.HelpTips[language],RelativeSource={RelativeSource AncestorType=Window}}" />
                 <ComboBox x:Name="SettingAnchor013" ItemsSource="{Binding Keyboards}"  SelectedValuePath="Id" SelectedValue="{Binding Plan.Keyboard}" ToolTip="{Binding DataContext.HelpTips[language],RelativeSource={RelativeSource AncestorType=Window}}"  loc:LocalizedItems.DisplayPath="Label"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{loc:Display Value={Binding Label}}" TextWrapping="Wrap"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+                <TextBlock Text="{loc:Text v160.keyboard.title}" Foreground="{DynamicResource SecondaryBrush}"/>
+                <ComboBox x:Name="JapaneseKeyboardLayoutEditor" SelectedValue="{Binding Plan.JapaneseKeyboardLayout}" SelectedValuePath="Tag" IsEnabled="{Binding CanEditJapaneseKeyboard}" ToolTipService.ShowOnDisabled="True">
+                  <ComboBox.ToolTip><ToolTip ContentTemplate="{x:Null}" Content="{loc:Text v160.keyboard.help}"/></ComboBox.ToolTip>
+                  <ComboBoxItem Tag="default" Content="{loc:Source text.54a8207458f7}"/>
+                  <ComboBoxItem Tag="1" Content="{loc:Source v160.keyboard.us}"/>
+                  <ComboBoxItem Tag="6" Content="{loc:Source v160.keyboard.jis}"/>
+                </ComboBox>
+                <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v160.keyboard.preserved}" Foreground="{DynamicResource WarningBrush}" Visibility="{Binding HasReadonlyJapaneseKeyboard,Converter={StaticResource VisibleWhen}}"/>
                 <CheckBox x:Name="SettingAnchor014" Content="{loc:Source text.cd3f0251d73e}" IsChecked="{Binding Plan.UseSecondLanguage}" ToolTip="{Binding DataContext.HelpTips[extralanguages],RelativeSource={RelativeSource AncestorType=Window}}"/>
                 <StackPanel IsEnabled="{Binding IsSecondLanguage}">
                   <TextBlock Text="{loc:Text text.d83e179cf65d}"/>
@@ -612,6 +620,13 @@
             </StackPanel></Border>
             <ComboBox x:Name="SettingAnchor061" SelectedValue="{Binding Plan.DiskMode}" SelectedValuePath="Content" ToolTip="{Binding DataContext.HelpTips[diskmode],RelativeSource={RelativeSource AncestorType=Window}}"><ComboBoxItem Content="{loc:Source text.4a9df1058984}"/><ComboBoxItem Content="{loc:Source text.75134d9ce045}"/><ComboBoxItem Content="{loc:Source text.208c78ac056d}"/><ComboBoxItem Content="{loc:Source text.c74c19056e32}"/></ComboBox>
             <CheckBox x:Name="GeneratedPeMode" Content="{loc:Source v125.pe.name}" IsChecked="{Binding Plan.UseGeneratedPe}" IsEnabled="{Binding CanEditPeInstall}" ToolTipService.ShowOnDisabled="True"><CheckBox.ToolTip><ToolTip ContentTemplate="{x:Null}" Content="{loc:Text v125.pe.help}"/></CheckBox.ToolTip></CheckBox>
+            <CheckBox x:Name="ConfirmPeModeConversionCheck" Content="{loc:Source v160.pe.convertConfirm}"
+                      IsChecked="{Binding Plan.ConfirmPeModeConversion}" IsEnabled="{Binding CanConfirmPeConversion}"
+                      Visibility="{Binding IsImportedPeConversion,Converter={StaticResource VisibleWhen}}" />
+            <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Display Value={Binding PeConversionMessage}}"
+                       Visibility="{Binding IsImportedPeConversion,Converter={StaticResource VisibleWhen}}" />
+            <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v160.pe.convertHelp}"
+                       Visibility="{Binding IsImportedPeConversion,Converter={StaticResource VisibleWhen}}" />
             <WrapPanel Margin="0,8,0,12" Visibility="{Binding Plan.UseGeneratedPe,Converter={StaticResource VisibleWhen}}">
               <TextBlock x:Name="PePageFileStatus" VerticalAlignment="Center" Margin="0,0,12,0" Style="{StaticResource DiagnosticSummary}" Text="{loc:Display Value={Binding PageFileStatus}}"/>
               <Button Content="{loc:Text v131.pagefile.goto}" Click="PageFileSettingsClick" HorizontalAlignment="Left"><Button.ToolTip><ToolTip ContentTemplate="{x:Null}" Content="{loc:Text v131.pagefile.gotoHelp}"/></Button.ToolTip></Button>
@@ -628,6 +643,9 @@
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v137.pagefile.help}" Foreground="{DynamicResource WarningBrush}" Visibility="{Binding Plan.PeDisablePageFile,Converter={StaticResource VisibleWhen}}"/>
               <CheckBox x:Name="PeImageIntegrityCheck" Content="{loc:Source v132.integrity.name}" IsChecked="{Binding Plan.PeCheckImageIntegrity}"><CheckBox.ToolTip><ToolTip ContentTemplate="{x:Null}" Content="{loc:Text v132.integrity.help}"/></CheckBox.ToolTip></CheckBox>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v132.integrity.warning}" Foreground="{DynamicResource WarningBrush}" Visibility="{Binding IsPeIntegrityCheckDisabled,Converter={StaticResource VisibleWhen}}"/>
+              <CheckBox x:Name="PeUseBootExCheck" Content="{loc:Source v160.pe.bootex}"
+                        IsChecked="{Binding Plan.PeUseBootEx}" IsEnabled="{Binding CanConfigurePeBootEx}" />
+              <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v160.pe.bootexHelp}" />
               <CheckBox x:Name="PeOfflinePackagesCheck" Content="{loc:Source v156.pePackages.name}" IsChecked="{Binding Plan.PeApplyOfflinePackages}"/>
               <StackPanel Visibility="{Binding Plan.PeApplyOfflinePackages,Converter={StaticResource VisibleWhen}}">
                 <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v156.pePackages.help}"/>
