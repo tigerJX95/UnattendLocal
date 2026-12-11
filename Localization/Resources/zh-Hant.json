@@ -4229,5 +4229,6 @@
   "v160.keyboard.jis": "日文鍵盤（106/109 鍵）",
   "v160.keyboard.invalid": "請檢查日文硬體鍵盤配置。可選擇 Windows 預設、101/102 鍵或 106/109 鍵。",
   "v160.keyboard.preserved": "已保留原 XML 中的鍵盤驅動程式設定。請在原 XML 中編輯此項。",
-  "v160.pe.importLocked": "匯入的 XML 含自訂 PE 安裝命令。請在原 XML 中調整安裝流程後重新匯入，或建立新設定。"
+  "v160.pe.importLocked": "匯入的 XML 含自訂 PE 安裝命令。請在原 XML 中調整安裝流程後重新匯入，或建立新設定。",
+  "example.copyHint": "按右鍵可複製範例"
 }

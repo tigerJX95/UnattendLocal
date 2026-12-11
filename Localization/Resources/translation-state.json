@@ -4230,7 +4230,8 @@
     "v160.keyboard.jis": "34325bf3dc6b6e2ea950fbad85f622e37d8aac450eb93fc608ff0eb756f901b1",
     "v160.keyboard.invalid": "6d21e952ed1434ca7f7f9dd4bcef2e28f881d231a8ecaaa510e2ae5ba498069b",
     "v160.keyboard.preserved": "b8ddf4eb13a2feef1fd408bc7044e0f3706025ca186e03d76d0222b3c74058f1",
-    "v160.pe.importLocked": "2bda0bc8f2673f7930afc82a016f190f2101a157c73d75f896af2458d7e1b02f"
+    "v160.pe.importLocked": "2bda0bc8f2673f7930afc82a016f190f2101a157c73d75f896af2458d7e1b02f",
+    "example.copyHint": "5790600835fe153d4b3c533f82945ef4030d365a9e48bb8bdb4bed0618fd508a"
   },
   "zh-Hant": {
     "v160.pe.convertConfirm": "4f80df9005a422f127e0ecb8e21beb524845289f1aded0efca11ca022ce01af1",
@@ -8463,6 +8464,7 @@
     "v160.keyboard.jis": "34325bf3dc6b6e2ea950fbad85f622e37d8aac450eb93fc608ff0eb756f901b1",
     "v160.keyboard.invalid": "6d21e952ed1434ca7f7f9dd4bcef2e28f881d231a8ecaaa510e2ae5ba498069b",
     "v160.keyboard.preserved": "b8ddf4eb13a2feef1fd408bc7044e0f3706025ca186e03d76d0222b3c74058f1",
-    "v160.pe.importLocked": "2bda0bc8f2673f7930afc82a016f190f2101a157c73d75f896af2458d7e1b02f"
+    "v160.pe.importLocked": "2bda0bc8f2673f7930afc82a016f190f2101a157c73d75f896af2458d7e1b02f",
+    "example.copyHint": "5790600835fe153d4b3c533f82945ef4030d365a9e48bb8bdb4bed0618fd508a"
   }
 }

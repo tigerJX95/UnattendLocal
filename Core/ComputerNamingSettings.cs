@@ -62,11 +62,12 @@ public static class ComputerNamingSettings
         _ => global::UnattendLocal.Localization.UiText.Source("text.6c98d3e90840")
     }) },new bool[]{false,false});
     private static string Normal(string text) => global::UnattendLocal.Localization.UiText.Join('\n', text.Replace("\r\n", "\n").Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0), false);
+    private static readonly Lazy<string> LegacySetter = new(() => Normal(ReadResource("LegacySetComputerName.ps1")));
     private record Template(string Setter, string Block);
     private static readonly Lazy<Template> Expected = new(() =>
     {
         var doc = new UnattendGenerator().GenerateXml(Configuration.Default with { ComputerNameSettings = new ScriptComputerNameSettings(Example) });
-        return new(Normal(Files(doc, "SetComputerName.ps1").Single().InnerText), SystemMaintenanceSettings.KnownSpecializeBlocks(doc).Single(b => b.Contains("GetComputerName.ps1", StringComparison.Ordinal)));
+        return new(Files(doc, "SetComputerName.ps1").Single().InnerText, SystemMaintenanceSettings.KnownSpecializeBlocks(doc).Single(b => b.Contains("GetComputerName.ps1", StringComparison.Ordinal)));
     });
     private static XmlElement[] Files(XmlDocument doc, string name) => doc.SelectNodes("//*[local-name()='File']")!.Cast<XmlElement>().Where(f => f.GetAttribute("path").Equals(Root + name, StringComparison.OrdinalIgnoreCase)).ToArray();
     private static string Name(XmlDocument doc) { var ns = new XmlNamespaceManager(doc.NameTable); ns.AddNamespace("u", XmlMerge.Namespace); return doc.SelectSingleNode("//u:settings[@pass='specialize']/u:component[@name='Microsoft-Windows-Shell-Setup']/u:ComputerName", ns)?.InnerText ?? ""; }
@@ -80,7 +81,7 @@ public static class ComputerNamingSettings
         bool Related(string l) => new[] { "GetComputerName.ps1", "SetComputerName.ps1", "ComputerName.txt" }.Any(m => l.Contains(m, StringComparison.OrdinalIgnoreCase));
         var refs = lines.Where(Related).ToArray(); var expected = Expected.Value; var expectedRefs = expected.Block.Split('\n').Where(Related).ToArray();
         bool mentioned = getter.Length + setter.Length > 0 || refs.Length > 0;
-        bool enabled = getter.Length == 1 && !string.IsNullOrWhiteSpace(getter[0].InnerText) && getter[0].InnerText.Length <= 65536 && setter.Length == 1 && Normal(setter[0].InnerText) == expected.Setter && Name(doc) == "TEMPNAME" && SystemMaintenanceSettings.KnownSpecializeBlocks(doc).Count(b => b == expected.Block) == 1 && refs.Length == expectedRefs.Length && expectedRefs.All(l => refs.Count(v => v == l) == 1);
+        bool enabled = getter.Length == 1 && !string.IsNullOrWhiteSpace(getter[0].InnerText) && getter[0].InnerText.Length <= 65536 && setter.Length == 1 && (Normal(setter[0].InnerText) == Normal(expected.Setter) || Normal(setter[0].InnerText) == LegacySetter.Value) && Name(doc) == "TEMPNAME" && SystemMaintenanceSettings.KnownSpecializeBlocks(doc).Count(b => b == expected.Block) == 1 && refs.Length == expectedRefs.Length && expectedRefs.All(l => refs.Count(v => v == l) == 1);
         return new(enabled, mentioned && !enabled, enabled ? getter[0].InnerText : "");
     }
     public static void ReadIntoPlan(XmlDocument doc, InstallPlan p, List<string> notes)
@@ -98,6 +99,11 @@ public static class ComputerNamingSettings
     {
         // Upgrade only the original getter in a complete, recognized naming pipeline.
         // Leave the saved source and baseline intact; callers pass working XML documents.
+        var setters = doc.SelectNodes("//*[local-name()='File']")!.Cast<XmlElement>()
+            .Where(f => XmlImportPaths.Path(f.GetAttribute("path")).Equals(Root + "SetComputerName.ps1", StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (setters.Length == 1 && setters[0].ChildNodes.Cast<XmlNode>().All(n => n is XmlText or XmlCDataSection)
+            && Normal(setters[0].InnerText) == LegacySetter.Value && Inspect(XmlImportPaths.Inspection(doc)).Enabled)
+            setters[0].InnerText = Expected.Value.Setter;
         var getters = doc.SelectNodes("//*[local-name()='File']")!.Cast<XmlElement>()
             .Where(f => XmlImportPaths.Path(f.GetAttribute("path")).Equals(Root + "GetComputerName.ps1", StringComparison.OrdinalIgnoreCase))
             .ToArray();

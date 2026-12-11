@@ -2,14 +2,12 @@
 
 **简体中文** | [English](README_EN.md) · [参与翻译](Localization/README.md)
 
-## V1.60 安装方式转换与校验定位
+## V1.61 计算机名校验与应答文件兼容性
 
-- 导入常规 Windows Setup 应答文件后，可切换到 PE 脚本安装。导出前检查分区、镜像选择与 PE 命令，要求确认替换已识别的 Setup 安装项。
-- PE 安装新增可选的 Windows UEFI CA 2023 引导文件设置，默认关闭，仅用于固定 UEFI / GPT 布局。已验证启用安全启动的虚拟机可在 PE 自动分区安装后，从带有 2023 签名引导文件的系统盘独立启动。 [#55](https://github.com/tigerJX95/UnattendLocal/issues/55)
-- 补齐语言与区域、无线网络、开始菜单和任务栏布局等配置错误的「前往修改」入口。弹窗保留「确定」。
-- 在「基础设置」中可为常规 Windows Setup 选择日语硬件键盘布局。可选英文 101/102 键或日语 JIS 106/109 键，并支持从已有 XML 回读键型、修改后导出 XML 或应答 ISO。默认沿用 Windows 设置。 [#56](https://github.com/tigerJX95/UnattendLocal/issues/56)
-- 修复重新导入本工具生成的 PE 应答文件时，启用 `$OEM$` 文件复制可能导致安装方式被锁定的问题。自定义 PE 命令仍保留在原 XML 中。 [#54](https://github.com/tigerJX95/UnattendLocal/issues/54)
-- 在 Windows 11 24H2、25H2、26H2 上验证了开始菜单固定项的 `"applyOnce": true` 行为，用户取消固定的项目在再次登录后保持移除。
+- Windows 安装期间会校验脚本生成的计算机名。超过 15 个字符或含非法字符的名称会在写入注册表前被拦截。继续支持旧应答文件中的已知命名脚本。 [#59](https://github.com/tigerJX95/UnattendLocal/issues/59)
+- 新生成的应答 XML 可记录实际构建仓库和提交号，支持 GitHub Actions 的派生仓库构建。离线生成无需 Git，重新导出时保留导入文件已有的生成器来源。 [#60](https://github.com/tigerJX95/UnattendLocal/issues/60)
+- 导入含有未知 `ImageInstall` 设置的应答文件时，切换到 PE 安装会报告冲突。切回 Windows Setup 后，导出会保留原来的设置。 [#58](https://github.com/tigerJX95/UnattendLocal/issues/58)
+- 将「复制示例」移至相关输入框的右键菜单。自定义脚本编辑器也可从右键菜单复制当前脚本内容。 [#61](https://github.com/tigerJX95/UnattendLocal/issues/61)
 
 [历史版本](CHANGELOG.md)
 
@@ -65,12 +63,12 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 ## 📦 下载与使用
 
-已发布版本可从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载。V1.60 的程序文件及运行要求如下。
+已发布版本可从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载。V1.61 的程序文件及运行要求如下。
 
 | 程序文件 | 运行要求 |
 | --- | --- |
-| `UnattendLocal_V1.60_x64_SelfContained.exe` | 集成 .NET 运行时，无需单独安装；通常选择此版。 |
-| `UnattendLocal_V1.60_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
+| `UnattendLocal_V1.61_x64_SelfContained.exe` | 集成 .NET 运行时，无需单独安装；通常选择此版。 |
+| `UnattendLocal_V1.61_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
 
 两个版本提供相同的功能。
 
@@ -199,7 +197,7 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 使用 Visual Studio 2026 与 .NET 10 SDK，安装“.NET 桌面开发”，打开仓库根目录的 `UnattendLocal.sln`。四个项目为 Desktop、Core、vendor/UnattendGenerator、Tests，默认将 Desktop 设为启动项目。
 
-在 Windows 上运行源码根目录的 `build.cmd`，可生成 x64 自包含版和依赖框架版 EXE。默认输出到源码目录旁的 `UnattendLocal-release/v1.41`。
+在 Windows 上运行源码根目录的 `build.cmd`，可生成 x64 自包含版和依赖框架版 EXE。默认输出到源码目录旁的 `UnattendLocal-release/v1.61`。
 
 也可在源码根目录手动执行：
 

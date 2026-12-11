@@ -275,6 +275,35 @@ static class GeneratedPeTests
                 "unknown original PE commands block deployment and identify the conflict: " + error.Field + " / " + error.Message);
         }
 
+        foreach (var (field, change) in new (string, Action<XmlElement>)[]
+        {
+            ("ImageInstall", element => element.SetAttribute("custom", "preserve")),
+            ("MetaData", element => element.SetAttribute("keyValue", "http://schemas.microsoft.com/WMIConfig/2002/State", "custom")),
+            ("WillShowUI", element => element.AppendChild(element.OwnerDocument!.CreateElement("Extension", element.NamespaceURI))),
+            ("WillShowUI", element => element.InnerText = "custom"),
+            ("OSImage", element => element.AppendChild(element.OwnerDocument!.CreateElement("InstallTo", "urn:custom")))
+        })
+        {
+            var extended = XmlMerge.Read(xml);
+            var original = (XmlElement)extended.SelectSingleNode("//*[local-name()='ImageInstall']/descendant-or-self::*[local-name()='" + field + "']")!;
+            change(original);
+            var candidate = XmlPlanImport.Import(extended.OuterXml, g);
+            candidate.UseGeneratedPe = true;
+            Check(!new MainViewModel { Plan = candidate }.CanConfirmPeConversion, "custom ImageInstall must prevent takeover: " + field);
+            candidate.ConfirmPeModeConversion = true;
+            try { _ = g.Generate(candidate); throw new Exception("custom ImageInstall accepted: " + field); }
+            catch (ConfigurationValidationException error)
+            {
+                Check(error.Field == nameof(InstallPlan.UseGeneratedPe) && error.Message.Contains("ImageInstall"),
+                    "export identifies the protected ImageInstall conflict: " + field);
+            }
+            candidate.UseGeneratedPe = false;
+            candidate.ConfirmImportedXmlRisk = true;
+            var restoredSetup = XmlMerge.Read(Encoding.UTF8.GetString(g.Generate(candidate)));
+            Check(XmlMerge.Equal((XmlElement)extended.SelectSingleNode("//*[local-name()='ImageInstall']")!,
+                (XmlElement)restoredSetup.SelectSingleNode("//*[local-name()='ImageInstall']")!), "Setup preserves custom ImageInstall: " + field);
+        }
+
         var assembly = typeof(GeneratedPeTests).Assembly;
         using var file = assembly.GetManifestResourceStream(assembly.GetManifestResourceNames().Single(name => name.EndsWith("upstream-import.xml")))!;
         using var reader = new StreamReader(file);

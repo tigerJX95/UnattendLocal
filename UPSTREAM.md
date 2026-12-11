@@ -8,3 +8,5 @@
 - 许可证：MIT，原文见 vendor/UnattendGenerator/LICENSE.txt。
 
 第三方组件及许可证见 [第三方声明](THIRD_PARTY_NOTICES.md)。
+
+V1.61 的动态计算机名校验及构建来源追溯分别参考上游 PR #417 和 #458。GitHub.com Actions 构建使用 `GITHUB_REPOSITORY` 和 `GITHUB_SHA`，包括派生仓库。本地构建可用 MSBuild 属性 `GeneratorSourceRevision` 指定完整的 40 位提交号，并用 `GeneratorSourceRepository` 指定 GitHub 仓库，格式为 `所有者/仓库名`。仅指定提交号时沿用 `tigerJX95/UnattendLocal`。源码包没有对应的已提交修订时应留空。生成 XML 可离线完成，重新导出时保留导入文件已有的来源。

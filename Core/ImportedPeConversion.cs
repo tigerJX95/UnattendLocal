@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Xml;
 using UnattendLocal.Localization;
 
@@ -147,9 +148,12 @@ internal static class ImportedPeConversion
                     continue;
                 }
                 var known = peer?.ChildNodes.OfType<XmlElement>().SingleOrDefault(x => x.LocalName == child.LocalName);
-                if (child.LocalName == "ImageInstall" && KnownImageInstall(child, source))
+                if (child.LocalName == "ImageInstall")
+                {
+                    if (!KnownImageInstall(child, known, source)) throw Conflict(child.LocalName);
                     remove.Add(child.LocalName);
-                else if (child.LocalName is "ImageInstall" or "DiskConfiguration" or "RunSynchronous" or "DynamicUpdate" or "LogPath")
+                }
+                else if (child.LocalName is "DiskConfiguration" or "RunSynchronous" or "DynamicUpdate" or "LogPath")
                 {
                     if (!XmlMerge.Equal(child, known)) throw Conflict(child.LocalName);
                     remove.Add(child.LocalName);
@@ -176,21 +180,60 @@ internal static class ImportedPeConversion
         });
     }
 
-    private static bool KnownImageInstall(XmlElement node, XmlDocument document)
+    private static bool KnownImageInstall(XmlElement node, XmlElement? baseline, XmlDocument document)
     {
         var ns = new XmlNamespaceManager(document.NameTable);
         ns.AddNamespace("u", XmlMerge.Namespace);
-        if (ImageSelectionXml.Read(document, ns).IsReadOnly) return false;
+        var selection = ImageSelectionXml.Read(document, ns);
+        if (selection.IsReadOnly) return false;
+        // The entire ImageInstall subtree is removed on takeover. Every setting in it
+        // must therefore belong to a supported shape, including attributes on leaves.
+        foreach (XmlElement element in node.SelectNodes("descendant-or-self::*")!)
+        {
+            if (element.NamespaceURI != XmlMerge.Namespace) return false;
+            foreach (XmlAttribute attribute in element.Attributes)
+            {
+                if (attribute.NamespaceURI == "http://www.w3.org/2000/xmlns/") continue;
+                if (element.LocalName != "MetaData" || attribute.NamespaceURI != "http://schemas.microsoft.com/WMIConfig/2002/State" ||
+                    attribute.LocalName != "action" || attribute.Value != "add") return false;
+            }
+            if (element.ChildNodes.OfType<XmlElement>().Any() && !NativeSetupXml.NoSignificantText(element)) return false;
+        }
         if (node.ChildNodes.OfType<XmlElement>().ToArray() is not [var image] || image.LocalName != "OSImage") return false;
         var children = image.ChildNodes.OfType<XmlElement>().ToArray();
-        return children.Select(child => child.LocalName).Distinct().Count() == children.Length &&
-            children.All(child => child.NamespaceURI == XmlMerge.Namespace && (child.LocalName switch
+        if (!NativeSetupXml.NoSignificantText(image) || children.Select(child => child.LocalName).Distinct().Count() != children.Length) return false;
+        foreach (var child in children)
+        {
+            var fields = child.ChildNodes.OfType<XmlElement>().ToArray();
+            switch (child.LocalName)
             {
-                "InstallFrom" => child.SelectNodes("*")!.OfType<XmlElement>().All(e => e.LocalName == "MetaData"),
-                "InstallTo" => child.SelectNodes("*")!.OfType<XmlElement>().Select(e => e.LocalName).Order().SequenceEqual(new[] { "DiskID", "PartitionID" }),
-                "InstallToAvailablePartition" or "WillShowUI" => true,
-                _ => false
-            }));
+                case "InstallFrom":
+                    if (fields.Length == 0 && NativeSetupXml.NoSignificantText(child)) break;
+                    if (fields is not [{ LocalName: "MetaData" }] ||
+                        selection.Method is not (ImageSelectionXml.Kind.Index or ImageSelectionXml.Kind.Name))
+                        return false;
+                    break;
+                case "InstallTo":
+                    if (!fields.Select(field => field.LocalName).Order().SequenceEqual(new[] { "DiskID", "PartitionID" }) ||
+                        fields.Any(field => field.ChildNodes.OfType<XmlElement>().Any() ||
+                            !int.TryParse(field.InnerText.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out int id) ||
+                            id < (field.LocalName == "DiskID" ? 0 : 1))) return false;
+                    break;
+                case "Compact":
+                    // CompactOS is carried by its own importer. Only replace its recognized baseline.
+                    if (fields.Length != 0 || !XmlMerge.Equal(child, baseline?["OSImage", XmlMerge.Namespace]?["Compact", XmlMerge.Namespace])) return false;
+                    break;
+                case "InstallToAvailablePartition":
+                    if (fields.Length != 0 || child.InnerText.Trim() is not ("true" or "false" or "0" or "1")) return false;
+                    break;
+                case "WillShowUI":
+                    if (fields.Length != 0 || child.InnerText.Trim() is not ("Always" or "OnError" or "Never")) return false;
+                    break;
+                default:
+                    return false;
+            }
+        }
+        return true;
     }
 
     private static XmlElement[] PeComponents(XmlDocument doc)

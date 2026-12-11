@@ -39916,5 +39916,14 @@
     ],
     "RawArgs": [],
     "SourceHash": "2bda0bc8f2673f7930afc82a016f190f2101a157c73d75f896af2458d7e1b02f"
+  },
+  "example.copyHint": {
+    "Source": "右键可复制示例",
+    "Contexts": [
+      "Desktop/Themes/Controls.xaml:Text"
+    ],
+    "RawArgs": [],
+    "SourceHash": "5790600835fe153d4b3c533f82945ef4030d365a9e48bb8bdb4bed0618fd508a",
+    "ProtectedTokens": []
   }
 }
