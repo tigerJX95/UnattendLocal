@@ -15,6 +15,10 @@ public static class ExampleText {
  public static bool GetHasCopyError(DependencyObject target)=>(bool)target.GetValue(HasCopyErrorProperty);
  public static void SetHasCopyError(DependencyObject target,bool value)=>target.SetValue(HasCopyErrorProperty,value);
 
+ public static readonly DependencyProperty AllowCopyContentProperty=DependencyProperty.RegisterAttached("AllowCopyContent",typeof(bool),typeof(ExampleText),new PropertyMetadata(false));
+ public static bool GetAllowCopyContent(DependencyObject target)=>(bool)target.GetValue(AllowCopyContentProperty);
+ public static void SetAllowCopyContent(DependencyObject target,bool value)=>target.SetValue(AllowCopyContentProperty,value);
+
  public static ICommand CopyCommand {get;}=new CopyExampleCommand();
  // Script editors copy their current raw text; placeholder/help text is never
  // executable content and must not be used as a fallback.

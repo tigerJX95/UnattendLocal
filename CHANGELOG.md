@@ -2,6 +2,13 @@
 
 [返回首页](README.md) · [English](CHANGELOG_EN.md)
 
+## V1.61 计算机名校验与应答文件兼容性
+
+- Windows 安装期间会校验脚本生成的计算机名。超过 15 个字符或含非法字符的名称会在写入注册表前被拦截。继续支持旧应答文件中的已知命名脚本。 [#59](https://github.com/tigerJX95/UnattendLocal/issues/59)
+- 新生成的应答 XML 可记录实际构建仓库和提交号，支持 GitHub Actions 的派生仓库构建。离线生成无需 Git，重新导出时保留导入文件已有的生成器来源。 [#60](https://github.com/tigerJX95/UnattendLocal/issues/60)
+- 导入含有未知 `ImageInstall` 设置的应答文件时，切换到 PE 安装会报告冲突。切回 Windows Setup 后，导出会保留原来的设置。 [#58](https://github.com/tigerJX95/UnattendLocal/issues/58)
+- 将「复制示例」移至相关输入框的右键菜单。自定义脚本编辑器也可从右键菜单复制当前脚本内容。 [#61](https://github.com/tigerJX95/UnattendLocal/issues/61)
+
 ## V1.60 安装方式转换与校验定位
 
 - 导入常规 Windows Setup 应答文件后，可切换到 PE 脚本安装。导出前检查分区、镜像选择与 PE 命令，并要求确认替换已识别的 Setup 安装项。转换时保留源文件中的生成器提交信息。存在无法安全转换的设置时，停止导出并指出冲突项。

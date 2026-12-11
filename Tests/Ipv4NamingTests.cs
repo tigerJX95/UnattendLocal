@@ -56,6 +56,21 @@ static class Ipv4NamingTests
             Check(!ComputerNamingSettings.Inspect(XmlMerge.Read(Encoding.UTF8.GetString(generator.Generate(imported)))).Enabled,
                 "other dynamic modes can switch back to a fixed name without metadata");
         }
+        var legacyPlan = QuickPresets.Create(QuickPresets.LocalAccount);
+        legacyPlan.Users[0].Password = "FixturePassword!";
+        legacyPlan.Users[0].AllowEmptyPassword = false;
+        legacyPlan.ComputerNameMode = ComputerNamingSettings.Mac;
+        var legacyXml = XmlMerge.Read(Encoding.UTF8.GetString(generator.GenerateStandalone(legacyPlan)));
+        const string setterPath = "//*[local-name()='File'][contains(@path, 'SetComputerName.ps1')]";
+        using var legacyStream = typeof(ComputerNamingSettings).Assembly.GetManifestResourceStream("UnattendLocal.Core.Resources.LegacySetComputerName.ps1")!;
+        using var legacyReader = new StreamReader(legacyStream);
+        legacyXml.SelectSingleNode(setterPath)!.InnerText = legacyReader.ReadToEnd();
+        var legacyImport = XmlPlanImport.Import(legacyXml.OuterXml, generator);
+        Check(legacyImport.ComputerNameMode == ComputerNamingSettings.Mac, "V1.60 MAC naming survives legacy setter import");
+        var upgraded = XmlMerge.Read(Encoding.UTF8.GetString(generator.Generate(legacyImport)));
+        Check(upgraded.SelectSingleNode(setterPath)!.InnerText.Contains("$newName.Length -gt 15"), "legacy setter gains runtime validation on export");
+        legacyXml.SelectSingleNode(setterPath)!.InnerText += "\n# local customization";
+        Check(ComputerNamingSettings.Inspect(legacyXml).Ambiguous, "modified legacy setter remains protected");
         var custom = QuickPresets.Create(QuickPresets.LocalAccount);
         custom.Users[0].Password = "FixturePassword!";
         custom.Users[0].AllowEmptyPassword = false;

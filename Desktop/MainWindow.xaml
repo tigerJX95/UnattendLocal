@@ -279,7 +279,6 @@
                 <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text naming.ipv4.help}" Visibility="{Binding IsIpv4ComputerName,Converter={StaticResource VisibleWhen}}"/>
                 <StackPanel Visibility="{Binding IsScriptComputerName,Converter={StaticResource VisibleWhen}}">
                   <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.f2cbb382976b}" Foreground="{DynamicResource SecondaryBrush}"/>
-                  <Button Content="{loc:Source text.2b8e47feaf07}" Command="{x:Static local:ExampleText.CopyCommand}" CommandParameter="{Binding ElementName=ComputerNameScriptEditor}"/>
                   <TextBox x:Name="ComputerNameScriptEditor" Text="{Binding Plan.ComputerNameScript,UpdateSourceTrigger=PropertyChanged}" local:ExampleText.Value="{Binding ComputerNameExample}" Style="{StaticResource ExampleEditor}" AcceptsReturn="True" AcceptsTab="True" Height="150" FontFamily="Consolas" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" ToolTip="{Binding DataContext.HelpTips[computer],RelativeSource={RelativeSource AncestorType=Window}}"/>
                 </StackPanel>
                 <TextBlock Text="{loc:Text text.b1f2f4b7e75b}" Foreground="{DynamicResource SecondaryBrush}" ToolTip="{Binding DataContext.HelpTips[architecture],RelativeSource={RelativeSource AncestorType=Window}}" />
@@ -693,7 +692,6 @@
               <TextBlock Text="{loc:Text text.30644afb05e9}" FontSize="16" Margin="0,12,0,6"/>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.a3a04f0a1bc9}" TextWrapping="Wrap" Foreground="{DynamicResource DangerBrush}"/>
               <DockPanel LastChildFill="True" Margin="0,4,0,4">
-                <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="{loc:Source text.2b8e47feaf07}" Command="{x:Static local:ExampleText.CopyCommand}" CommandParameter="{Binding ElementName=DiskPartExampleEditor}"/>
                 <TextBlock DockPanel.Dock="Right" Text="{loc:Display Value={Binding ElementName=DiskPartExampleEditor,Path=(local:ExampleText.CopyStatus)}}" VerticalAlignment="Center" Margin="8,0" MaxWidth="220" TextWrapping="Wrap" Style="{StaticResource CopyFeedback}" local:ExampleText.HasCopyError="{Binding ElementName=DiskPartExampleEditor,Path=(local:ExampleText.HasCopyError)}"/>
                 <WrapPanel><Button Content="{loc:Source text.a146f0457cab}" Tag="diskpart" Click="DiskScriptExampleClick" HorizontalAlignment="Left" ToolTip="{Binding DataContext.HelpTips[diskscriptexample],RelativeSource={RelativeSource AncestorType=Window}}"/></WrapPanel>
               </DockPanel>
@@ -1364,7 +1362,6 @@
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.daea070957f7}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" />
             <StackPanel IsEnabled="{Binding IsCustomTaskbar}">
               <DockPanel LastChildFill="True" Margin="0,4,0,4">
-                <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="{loc:Source text.2b8e47feaf07}" Command="{x:Static local:ExampleText.CopyCommand}" CommandParameter="{Binding ElementName=TaskbarExampleEditor}"/>
                 <TextBlock DockPanel.Dock="Right" Text="{loc:Display Value={Binding ElementName=TaskbarExampleEditor,Path=(local:ExampleText.CopyStatus)}}" VerticalAlignment="Center" Margin="8,0" MaxWidth="220" TextWrapping="Wrap" Style="{StaticResource CopyFeedback}" local:ExampleText.HasCopyError="{Binding ElementName=TaskbarExampleEditor,Path=(local:ExampleText.HasCopyError)}"/>
                 <WrapPanel><Button Content="{loc:Source text.1cba3cb1a174}" Tag="taskbar" Click="ImportLayoutClick" /><Button Content="{loc:Source text.a146f0457cab}" Tag="taskbar" Click="LayoutExampleClick" /><Button Content="{loc:Source text.bc451ef8c9ff}" Tag="taskbar" Click="ValidateLayoutClick" /></WrapPanel>
               </DockPanel>
@@ -1390,7 +1387,6 @@
             <StackPanel IsEnabled="{Binding IsCustomTiles}">
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.de5c75128f5d}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" />
               <DockPanel LastChildFill="True" Margin="0,4,0,4">
-                <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="{loc:Source text.2b8e47feaf07}" Command="{x:Static local:ExampleText.CopyCommand}" CommandParameter="{Binding ElementName=TilesExampleEditor}"/>
                 <TextBlock DockPanel.Dock="Right" Text="{loc:Display Value={Binding ElementName=TilesExampleEditor,Path=(local:ExampleText.CopyStatus)}}" VerticalAlignment="Center" Margin="8,0" MaxWidth="220" TextWrapping="Wrap" Style="{StaticResource CopyFeedback}" local:ExampleText.HasCopyError="{Binding ElementName=TilesExampleEditor,Path=(local:ExampleText.HasCopyError)}"/>
                 <WrapPanel><Button Content="{loc:Source text.1cba3cb1a174}" Tag="tiles" Click="ImportLayoutClick" /><Button Content="{loc:Source text.a146f0457cab}" Tag="tiles" Click="LayoutExampleClick" /><Button Content="{loc:Source text.bc451ef8c9ff}" Tag="tiles" Click="ValidateLayoutClick" /></WrapPanel>
               </DockPanel>
@@ -1404,7 +1400,6 @@
             <StackPanel IsEnabled="{Binding IsCustomPins}">
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.643ef78c868c}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" />
               <DockPanel LastChildFill="True" Margin="0,4,0,4">
-                <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="{loc:Source text.2b8e47feaf07}" Command="{x:Static local:ExampleText.CopyCommand}" CommandParameter="{Binding ElementName=PinsExampleEditor}"/>
                 <TextBlock DockPanel.Dock="Right" Text="{loc:Display Value={Binding ElementName=PinsExampleEditor,Path=(local:ExampleText.CopyStatus)}}" VerticalAlignment="Center" Margin="8,0" MaxWidth="220" TextWrapping="Wrap" Style="{StaticResource CopyFeedback}" local:ExampleText.HasCopyError="{Binding ElementName=PinsExampleEditor,Path=(local:ExampleText.HasCopyError)}"/>
                 <WrapPanel><Button Content="{loc:Source text.647496815020}" Tag="pins" Click="ImportLayoutClick" /><Button Content="{loc:Source text.a146f0457cab}" Tag="pins" Click="LayoutExampleClick" /><Button Content="{loc:Source text.879d7e67a2a0}" Tag="pins" Click="ValidateLayoutClick" /></WrapPanel>
               </DockPanel>
@@ -1576,7 +1571,6 @@
             <StackPanel Visibility="{Binding IsScriptWallpaper,Converter={StaticResource VisibleWhen}}">
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.63a31b3714b8}" Foreground="{DynamicResource SecondaryBrush}"/>
               <DockPanel LastChildFill="True" Margin="0,4,0,4">
-                <Button DockPanel.Dock="Right" Content="{loc:Source text.2b8e47feaf07}" Command="{x:Static local:ExampleText.CopyCommand}" CommandParameter="{Binding ElementName=WallpaperImageEditor}"/>
                 <TextBlock DockPanel.Dock="Right" Text="{loc:Display Value={Binding ElementName=WallpaperImageEditor,Path=(local:ExampleText.CopyStatus)}}" VerticalAlignment="Center" Margin="8,0" Style="{StaticResource CopyFeedback}" local:ExampleText.HasCopyError="{Binding ElementName=WallpaperImageEditor,Path=(local:ExampleText.HasCopyError)}"/>
                 <WrapPanel><Button Content="{loc:Source text.a146f0457cab}" Tag="wallpaper" Click="ImageScriptExampleClick" ToolTip="{Binding DataContext.HelpTips[imageexample],RelativeSource={RelativeSource AncestorType=Window}}"/></WrapPanel>
               </DockPanel>
@@ -1595,7 +1589,6 @@
             <StackPanel Visibility="{Binding IsScriptLockScreen,Converter={StaticResource VisibleWhen}}">
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.0caf211520c7}" Foreground="{DynamicResource SecondaryBrush}"/>
               <DockPanel LastChildFill="True" Margin="0,4,0,4">
-                <Button DockPanel.Dock="Right" Content="{loc:Source text.2b8e47feaf07}" Command="{x:Static local:ExampleText.CopyCommand}" CommandParameter="{Binding ElementName=LockScreenImageEditor}"/>
                 <TextBlock DockPanel.Dock="Right" Text="{loc:Display Value={Binding ElementName=LockScreenImageEditor,Path=(local:ExampleText.CopyStatus)}}" VerticalAlignment="Center" Margin="8,0" Style="{StaticResource CopyFeedback}" local:ExampleText.HasCopyError="{Binding ElementName=LockScreenImageEditor,Path=(local:ExampleText.HasCopyError)}"/>
                 <WrapPanel><Button Content="{loc:Source text.a146f0457cab}" Tag="lockscreen" Click="ImageScriptExampleClick" ToolTip="{Binding DataContext.HelpTips[imageexample],RelativeSource={RelativeSource AncestorType=Window}}"/></WrapPanel>
               </DockPanel>
@@ -1642,11 +1635,10 @@
               <ComboBox ToolTip="{Binding DataContext.HelpTips[customscripts],RelativeSource={RelativeSource AncestorType=Window}}" SelectedValue="{Binding Type}" SelectedValuePath="Tag"><ComboBoxItem Content="PowerShell（.ps1）" Tag="Ps1"/><ComboBoxItem Content="{loc:Source text.2950b9bd0861}" Tag="Cmd"/><ComboBoxItem Content="{loc:Source text.26fda2e65cd6}" Tag="Reg"/><ComboBoxItem Content="VBScript（.vbs）" Tag="Vbs"/></ComboBox>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.f5dd8a3395e4}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
               <DockPanel LastChildFill="True" Margin="0,4,0,4">
-                <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="{loc:Source v122.copyScriptContent}" Command="{x:Static local:ExampleText.CopyContentCommand}" CommandParameter="{Binding ElementName=ScriptExampleEditor}"/>
                 <TextBlock DockPanel.Dock="Right" Text="{loc:Display Value={Binding ElementName=ScriptExampleEditor,Path=(local:ExampleText.CopyStatus)}}" VerticalAlignment="Center" Margin="8,0" MaxWidth="220" TextWrapping="Wrap" Style="{StaticResource CopyFeedback}" local:ExampleText.HasCopyError="{Binding ElementName=ScriptExampleEditor,Path=(local:ExampleText.HasCopyError)}"/>
                 <TextBlock Text="{loc:Text text.35b4fca366d1}" VerticalAlignment="Center"/>
               </DockPanel>
-              <TextBox x:Name="ScriptExampleEditor" ToolTip="{Binding DataContext.HelpTips[scriptcontent],RelativeSource={RelativeSource AncestorType=Window}}" Text="{Binding Content,UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ExampleEditor}" local:ExampleText.Value="{Binding Example}" AcceptsReturn="True" AcceptsTab="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Height="260" FontFamily="Consolas" FontSize="16" SpellCheck.IsEnabled="False"/>
+              <TextBox x:Name="ScriptExampleEditor" local:ExampleText.AllowCopyContent="True" ToolTip="{Binding DataContext.HelpTips[scriptcontent],RelativeSource={RelativeSource AncestorType=Window}}" Text="{Binding Content,UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ExampleEditor}" local:ExampleText.Value="{Binding Example}" AcceptsReturn="True" AcceptsTab="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Height="260" FontFamily="Consolas" FontSize="16" SpellCheck.IsEnabled="False"/>
             </StackPanel>
             <CheckBox x:Name="SettingAnchor232" Content="{loc:Source text.e581099b978e}" IsChecked="{Binding Plan.RestartExplorerAfterScripts}"/>
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.6700fe71d3e2}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>

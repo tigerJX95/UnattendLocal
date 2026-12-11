@@ -6,6 +6,11 @@ Set-StrictMode -Version 'Latest';
 		throw "No computer name was provided.";
 	}
 
+	if( $newName.Length -gt 15 -or $newName -match '\s|^[0-9]+$' -or
+		$newName.IndexOfAny( '{|}~[\]^'':;<=>?@!"#$%`()+/.,*&'.ToCharArray() ) -ge 0 ) {
+		throw "Invalid computer name. Use at most 15 characters and a valid Windows computer name.";
+	}
+
 	$keys = @(
 		@{
 			LiteralPath = 'Registry::HKLM\SYSTEM\CurrentControlSet\Control\ComputerName\ComputerName';

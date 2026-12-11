@@ -8,6 +8,15 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(GeneratorSourceRevision)' == '' and '$(GeneratorSourceRepository)' == '' and '$(GITHUB_REPOSITORY)' != '' and ('$(GITHUB_SERVER_URL)' == '' or '$(GITHUB_SERVER_URL)' == 'https://github.com')">
+    <GeneratorSourceRevision>$(GITHUB_SHA)</GeneratorSourceRevision>
+    <GeneratorSourceRepository>$(GITHUB_REPOSITORY)</GeneratorSourceRepository>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(GeneratorSourceRevision)' != ''">
+    <AssemblyMetadata Include="GeneratorSourceRevision" Value="$(GeneratorSourceRevision)" />
+    <AssemblyMetadata Include="GeneratorSourceRepository" Value="$(GeneratorSourceRepository)" />
+  </ItemGroup>
+
   <ItemGroup>
     <None Remove="resource\AppLocker.xsd" />
     <None Remove="resource\DesktopIcon.json" />

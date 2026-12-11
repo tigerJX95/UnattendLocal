@@ -4229,5 +4229,6 @@
   "v160.keyboard.jis": "日语键盘（106/109 键）",
   "v160.keyboard.invalid": "请检查日语硬件键盘布局。可选择 Windows 默认、101/102 键或 106/109 键。",
   "v160.keyboard.preserved": "原 XML 中的键盘驱动设置已保留。请在原 XML 中编辑此项。",
-  "v160.pe.importLocked": "导入的 XML 含自定义 PE 安装命令。请在原 XML 中调整安装流程后重新导入，或新建配置。"
+  "v160.pe.importLocked": "导入的 XML 含自定义 PE 安装命令。请在原 XML 中调整安装流程后重新导入，或新建配置。",
+  "example.copyHint": "右键可复制示例"
 }

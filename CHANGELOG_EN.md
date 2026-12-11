@@ -2,6 +2,13 @@
 
 [Back to the README](README_EN.md) · [简体中文](CHANGELOG.md)
 
+## V1.61 Computer name validation and answer file compatibility
+
+- Validate script-generated computer names during Windows Setup. Names longer than 15 characters or containing invalid characters are rejected before registry writes. Recognized naming scripts in older answer files remain supported. [#59](https://github.com/tigerJX95/UnattendLocal/issues/59)
+- New answer XML can record the GitHub repository and commit used for the build, including GitHub Actions builds of forks. Offline export works without Git, and re-export preserves existing generator provenance from imported answer files. [#60](https://github.com/tigerJX95/UnattendLocal/issues/60)
+- Switching an imported answer file to PE installation reports a conflict if `ImageInstall` contains unrecognized settings. Switching back to Windows Setup preserves those settings on export. [#58](https://github.com/tigerJX95/UnattendLocal/issues/58)
+- Move Copy example to the context menu of the relevant editors. The custom script editor also offers a command to copy the current script content. [#61](https://github.com/tigerJX95/UnattendLocal/issues/61)
+
 ## V1.60 Installation mode conversion and validation navigation
 
 - Switch imported Windows Setup answer files to PE script installation. Export checks partitioning, image selection and PE commands, and asks for confirmation before replacing recognized Setup installation settings. If a setting cannot be converted safely, export stops and identifies the conflict. Conversion preserves the original generator commit information.

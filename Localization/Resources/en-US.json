@@ -4229,5 +4229,6 @@
   "v160.keyboard.jis": "Japanese keyboard (106/109 keys)",
   "v160.keyboard.invalid": "Choose Windows default, 101/102 keys, or 106/109 keys for the Japanese hardware keyboard.",
   "v160.keyboard.preserved": "The original keyboard driver setting is preserved. Edit this setting in the source XML.",
-  "v160.pe.importLocked": "The imported XML contains a custom PE installation pipeline. Edit the original XML and import it again, or create a new plan."
+  "v160.pe.importLocked": "The imported XML contains a custom PE installation pipeline. Edit the original XML and import it again, or create a new plan.",
+  "example.copyHint": "Right-click to copy the example"
 }
