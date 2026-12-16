@@ -64,12 +64,21 @@ static class OfficialWindowsSettingsTests
         Check(!Encoding.UTF8.GetString(generator.GenerateStandalone(apps)).Contains("/Import-DefaultAppAssociations:"),
             "disabled script omitted");
         draft.Enabled = true;
-        var output = Encoding.UTF8.GetString(generator.Generate(apps));
-        Check(XmlMerge.Read(output).SelectNodes("//*[local-name()='File']")!.Cast<XmlElement>()
-            .Any(e => e.InnerText.Contains(draft.Content)), "enabled import script embedded");
-        var restored = XmlPlanImport.Import(output, generator);
-        Check(restored.ImportedXml!.Blockers.Length == 0 && restored.Scripts.Any(s => s.Enabled && s.Content == draft.Content),
-            "default associations script round-trip");
+        // XML readers normalize CRLF to LF. The plan snapshot must still preserve the original script.
+        string original = draft.Content;
+        string expectedBody = original.Replace("\r\n", "\n", StringComparison.Ordinal);
+        foreach (var (format, content) in new[] {
+            ("original", original), ("LF", expectedBody), ("CRLF", expectedBody.Replace("\n", "\r\n", StringComparison.Ordinal)) })
+        {
+            draft.Content = content;
+            var output = Encoding.UTF8.GetString(generator.Generate(apps));
+            var file = XmlMerge.Read(output).SelectNodes("//*[local-name()='File']")!.Cast<XmlElement>()
+                .SingleOrDefault(e => e.GetAttribute("path").EndsWith(@"\unattend-01.ps1", StringComparison.OrdinalIgnoreCase));
+            Check(file?.InnerText.Trim(' ', '\t', '\n') == expectedBody, $"enabled import script embedded ({format})");
+            var restored = XmlPlanImport.Import(output, generator);
+            Check(restored.ImportedXml!.Blockers.Length == 0 && restored.Scripts.Any(s => s.Enabled && s.Content == content),
+                $"default associations script round-trip ({format})");
+        }
         foreach (var invalid in new[] {
             "<!DOCTYPE DefaultAssociations>" + associations,
             associations.Replace(entry, entry + entry.Replace(".txt", ".TXT")),
