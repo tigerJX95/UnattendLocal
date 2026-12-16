@@ -73,6 +73,10 @@ JSON 选择保存敏感内容时保留片段。选择不保存时清空片段，
 - [微软 OEMInformation](https://learn.microsoft.com/windows-hardware/customize/desktop/unattend/microsoft-windows-shell-setup-oeminformation)
 - [微软应答文件与 Windows SIM](https://learn.microsoft.com/windows-hardware/manufacture/desktop/update-windows-settings-and-scripts-create-your-own-answer-file-sxs)
 
+## Windows 11 开机音
+
+选择「添加关闭开机音草稿」，检查草稿中的 `Microsoft-Windows-Authentication-AuthUI` 组件和 `DisableStartupSound` 值。草稿默认停用。启用并确认额外 XML 后，导出会将该值写为 `true`，在 `specialize` 阶段生效。此设置保留其他系统声音。
+
 ## English
 
 The Configuration page provides minimal and local-account starting points. The minimal configuration defaults to creating a local account during Setup. To use a Microsoft account, change the account mode under Users and passwords. The advanced editor is below Custom scripts and accepts up to 15 component/pass XML fragments. New entries and the OEM example start disabled. Expand **Enter OEM support information**, provide an HTTP or HTTPS support website and an optional support name, then create and review the entry. Enabling and confirming it adds `OEMInformation` during `specialize`. It adds independent child settings and rejects duplicate top-level settings. The catalog reflects the bundled generator. Use Windows SIM and the target image to validate deployment.
@@ -88,3 +92,7 @@ To reuse an entry within the same plan, select it and choose **Duplicate XML fra
 Use **Move XML fragment up** and **Move XML fragment down** to organize the list. Saving the plan preserves the order. After moving an entry, confirm the enabled additional XML again before exporting.
 
 The editor lists only the passes supported by the selected component. Changing the component keeps a compatible pass. If the pass field becomes blank, choose a supported pass before enabling or exporting the entry.
+
+### Windows 11 startup sound
+
+Add the startup sound draft and review the `Microsoft-Windows-Authentication-AuthUI` component. Enable the draft and confirm additional XML to export `DisableStartupSound` as `true` in the `specialize` pass. Other system sounds remain unchanged.

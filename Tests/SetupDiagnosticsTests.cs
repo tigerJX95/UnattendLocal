@@ -63,6 +63,11 @@ static class SetupDiagnosticsTests
               SettingsSearchCatalog.Search("DISM").Any(row => row.Target == "SetupLogsButton"),
               "both entries are searchable");
 
+        string section = UiText.Source("setupLogs.section");
+        foreach (string query in new[] { section, UiText.TraditionalChineseText(section), UiText.EnglishText(section) })
+            Check(SettingsSearchCatalog.Search(query, 14).Any(row => row.Target == "SetupLogsButton"),
+                "log inspection heading finds its action in all three languages");
+
         string directory = Directory.CreateTempSubdirectory("ul149-setup-logs-").FullName;
         try
         {

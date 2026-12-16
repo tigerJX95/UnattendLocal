@@ -137,6 +137,7 @@ internal static class Program
             CheckExportErrorNavigation(window);
             CheckButtonToolTips(window);
             CheckTimeZoneBindings(window);
+            CheckScriptExampleCopy(window);
             CheckAdvancedXmlFormThemes(window);
             CheckSetupLogTheme(window);
             CheckDeploymentReviewWindows(window);
@@ -146,6 +147,44 @@ internal static class Program
         {
             window.Close();
         }
+    }
+
+    private static void CheckScriptExampleCopy(MainWindow window)
+    {
+        var editor = (TextBox)window.FindName("ScriptExampleEditor");
+        var script = new ScriptEntry();
+        editor.DataContext = script;
+        try
+        {
+            DrainDispatcher();
+            editor.ApplyTemplate();
+            var hint = (TextBlock)editor.Template.FindName("CopyExampleHint", editor);
+            if (string.IsNullOrEmpty(ExampleText.GetValue(editor)) || hint.Visibility != Visibility.Collapsed
+                || ExampleText.CopyCommand.CanExecute(editor) || ExampleText.CopyContentCommand.CanExecute(editor))
+                throw new Exception("A guide-only empty editor must display guidance without enabling either copy command.");
+
+            script.Content = "Write-Output 'User script'";
+            DrainDispatcher();
+            if (ExampleText.CopyCommand.CanExecute(editor) || !ExampleText.CopyContentCommand.CanExecute(editor))
+                throw new Exception("Typing a script must enable copying its content independently of the example.");
+
+            script.Content = "";
+            script.Type = "Cmd";
+            DrainDispatcher();
+            if (hint.Visibility != Visibility.Visible || !ExampleText.CopyCommand.CanExecute(editor)
+                || ExampleText.GetValue(editor) != CustomScripts.DirectoryExample || ExampleText.CopyContentCommand.CanExecute(editor))
+                throw new Exception("Switching to System CMD must enable only the built-in example copy command.");
+
+            script.Type = "Ps1";
+            DrainDispatcher();
+            if (hint.Visibility != Visibility.Collapsed || ExampleText.CopyCommand.CanExecute(editor))
+                throw new Exception("Returning to System PowerShell must disable copying guidance again.");
+        }
+        finally
+        {
+            editor.ClearValue(FrameworkElement.DataContextProperty);
+        }
+        Console.WriteLine("PASS script editor guidance, example and content copy availability.");
     }
 
     private static void CheckSearchInputLanguages()
@@ -572,11 +611,23 @@ internal static class Program
     {
         string language = UiText.Language;
         string themeBeforeTest = UiTheme.Current;
+        var pages = (TabControl)owner.FindName("Pages");
+        var selectedPage = pages.SelectedItem;
         var log = new SetupLogWindow { Owner = owner };
         log.Width = log.MinWidth;
         try
         {
+            pages.SelectedItem = pages.Items.OfType<TabItem>()
+                .Single(page => Equals(page.Header, UiText.Source("text.3228ab6ef3f1")));
             log.Show();
+            var heading = (TextBlock)owner.FindName("SetupLogsHeading");
+            var description = (TextBlock)owner.FindName("SetupLogsDescription");
+            var logButton = (Button)owner.FindName("SetupLogsButton");
+            var form = (Expander)log.FindName("SetupCopyLogsForm");
+            var answer = (TextBox)log.FindName("SetupAnswerPath");
+            var destination = (TextBox)log.FindName("SetupLogDestination");
+            var command = (TextBox)log.FindName("SetupLogCommand");
+            var commandStatus = (TextBlock)log.FindName("SetupLogCommandStatus");
             var filterLabel = (Label)log.FindName("LogFilterLabel");
             var logFilter = (TextBox)log.FindName("LogFilter");
             var openButton = (Button)log.FindName("OpenButton");
@@ -586,7 +637,7 @@ internal static class Program
             var status = (TextBlock)log.FindName("LogStatus");
             var intro = (TextBlock)owner.FindName("ExportIntro");
             var warning = (TextBlock)owner.FindName("ExportImportWarning");
-            foreach (string culture in new[] { "zh-CN", "en-US" })
+            foreach (string culture in new[] { "zh-CN", "zh-Hant", "en-US" })
             {
                 UiText.SetLanguage(culture);
                 foreach (string theme in new[] { "Dark", "Light", "Dark" })
@@ -596,6 +647,50 @@ internal static class Program
                     log.UpdateLayout();
                     string context = $"{culture}/{theme}/SetupLogWindow";
                     CheckDialogTheme(log, context);
+                    owner.UpdateLayout();
+                    if (!heading.IsVisible || heading.Text != UiText.Get("setupLogs.section") || heading.FontSize < 16
+                        || !logButton.IsVisible || !description.IsVisible || description.Text != UiText.Get("setupLogs.description")
+                        || description.TextWrapping != TextWrapping.Wrap || description.ActualWidth <= 0
+                        || heading.TranslatePoint(new Point(0, heading.ActualHeight), owner).Y > logButton.TranslatePoint(new Point(), owner).Y)
+                        throw new Exception($"{context}: log inspection needs a visible heading and a persistent description beside the button.");
+                    var card = (Brush)owner.FindResource("CardBrush");
+                    CheckTextContrast(heading.Foreground, card, $"{context}/section");
+                    CheckTextContrast(description.Foreground, card, $"{context}/description");
+                    foreach (bool expanded in new[] { false, true })
+                    {
+                        form.IsExpanded = expanded;
+                        DrainDispatcher();
+                        log.UpdateLayout();
+                        var header = VisualDescendants<ToggleButton>(form).First();
+                        CheckThemeText(header, UiText.Get("setupCopyLogs.title"), log.Background,
+                            ((SolidColorBrush)log.FindResource("ExpanderTextBrush")).Color, context);
+                        if (expanded)
+                            CheckThemeText(form, UiText.Get("setupCopyLogs.help"), log.Background,
+                                ((SolidColorBrush)log.Foreground).Color, context);
+                    }
+                    var converter = new ActionIconConverter();
+                    var folder = converter.Convert(UiText.Source("plan.open"), typeof(Geometry), null!, CultureInfo.InvariantCulture);
+                    var icon = VisualDescendants<System.Windows.Shapes.Path>(openButton).FirstOrDefault();
+                    if (icon?.Data is null || icon.Data.ToString() != folder.ToString()
+                        || VisualDescendants<Button>(form).Any(button => Equals(button.Content, UiText.Source("setupCopyLogs.copy"))))
+                        throw new Exception($"{context}: use the open-folder icon and no separate command copy button.");
+
+                    answer.Text = @"E:\My Config\Answer.xml";
+                    destination.Text = @"D:\Setup Logs";
+                    if (!command.IsVisible || !command.IsReadOnly || command.IsUndoEnabled
+                        || command.Text != SetupFailureLogs.BuildCommand(answer.Text, destination.Text)
+                        || command.ContextMenu?.Items[0] is not MenuItem copy || !Equals(copy.Header, UiText.Get("setupCopyLogs.copy")))
+                        throw new Exception($"{context}: valid paths must preview the full command with a localized copy action.");
+                    destination.Text = @"X:\Logs";
+                    if (command.IsVisible || command.Text.Length != 0 || commandStatus.Text != UiText.Get("setupCopyLogs.destinationError"))
+                        throw new Exception($"{context}: reject invalid paths without leaving an old command.");
+                    destination.Text = @"D:\Logs";
+                    if (!command.IsVisible || commandStatus.Text.Length != 0 || command.Text != SetupFailureLogs.BuildCommand(answer.Text, destination.Text))
+                        throw new Exception($"{context}: the preview must recover after correcting a path.");
+                    answer.Clear();
+                    if (command.Text.Length != 0 || command.IsVisible || commandStatus.Text.Length != 0)
+                        throw new Exception($"{context}: incomplete paths must clear the preview and feedback.");
+                    destination.Clear();
                     CheckThemeText(filterLabel, UiText.Get("setupLogs.filter"), log.Background,
                         ((SolidColorBrush)log.Foreground).Color, context);
                     CheckTextContrast(status.Foreground, log.Background, $"{context}/footer");
@@ -629,6 +724,7 @@ internal static class Program
         finally
         {
             if (log.IsVisible) log.Close();
+            pages.SelectedItem = selectedPage;
             UiText.SetLanguage(language);
             UiTheme.Apply(themeBeforeTest, save: false);
         }

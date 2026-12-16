@@ -1,6 +1,6 @@
 # 查看 Windows 安装日志
 
-在「检查与导出」点击「查看安装日志」，用窗口右上角的「打开日志文件」按钮选择日志。输入关键词后，窗口显示当前预览范围内匹配的行和数量，匹配不区分大小写。清空关键词可恢复预览。
+在「检查与导出」的「日志检查」分区点击「查看安装日志」，点击窗口右上角的文件夹图标选择日志文件。输入关键词后，窗口显示当前预览范围内匹配的行和数量，匹配不区分大小写。清空关键词可恢复预览。
 
 | 文件 | 内容 | 常见位置 |
 | --- | --- | --- |
@@ -15,9 +15,17 @@
 
 可打开从目标电脑复制出来的日志。窗口以只读方式打开文件，并显示文件名。支持 UTF-8 及带 BOM 的 UTF-16、UTF-32。较大的日志显示末尾 256 KiB 内的内容，筛选也仅作用于这个范围。点击「重新读取当前日志」可读取追加的记录，并保留筛选词。
 
+## 收集安装失败日志
+
+展开「Windows Setup 失败日志命令」，填写安装环境中的应答 XML 完整路径，以及安装失败后仍可访问的可写目录。可使用本地目录或 UNC 共享，避开 WinPE 的 `X:` 内存盘。
+
+两个路径通过格式检查后，窗口会自动显示命令。右键单击命令框，选择「复制完整命令」，无需先选中文字。修改路径后，命令会随之更新。
+
+在安装介质的 `setup.exe` 所在目录打开命令提示符，核对盘符和目录权限后运行。命令会启动 Windows Setup，安装失败时由 `/CopyLogs` 收集日志。从 WinPE 启动时使用 Windows 11 24H2 或更新的安装介质。
+
 ## English
 
-Under **Check and export**, select **View setup logs** and use the **Open a log file** button in the top right. Enter a keyword to show and count matching lines in the preview, ignoring case. Clear the filter to restore the preview.
+Under **Check and export → Log inspection**, select **View setup logs** and click the folder icon in the top right to open a log file. Enter a keyword to show and count matching lines in the preview, ignoring case. Clear the filter to restore the preview.
 
 Supported files include `setupact.log`, `setuperr.log`, and `cbs_unattend.log` from `%WINDIR%\Panther`, `setupapi.dev.log` and `setupapi.offline.log` from `%WINDIR%\INF`, `DISM.log` from `%WINDIR%\Logs\DISM`, and `CBS.log` from `%WINDIR%\Logs\CBS`. You can also open copies collected from the target computer.
 
@@ -28,3 +36,7 @@ The viewer opens files in read-only mode. It supports UTF-8 and BOM-marked UTF-1
 [Microsoft Learn · Deployment Troubleshooting and Log Files](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/deployment-troubleshooting-and-log-files)
 
 AppLocker 事件 XML 的复核入口位于“OOBE → AppLocker”，详见[配置集目录与 AppLocker 事件复核](DeploymentReview.md)。
+
+### Collect logs on Setup failure
+
+Expand the Windows Setup failure log command panel. Enter the full answer XML path and a writable local directory or UNC share that will survive installation. Avoid the WinPE RAM drive. Check drive letters and permissions in the installation environment. Once both paths are valid, right-click the command preview and choose **Copy full command**. The preview updates when either path changes. Run the copied command from Command Prompt in the directory containing `setup.exe`. This starts Setup with `/CopyLogs` for failure reporting. For WinPE, use Windows 11 24H2 or newer installation media.

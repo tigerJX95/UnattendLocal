@@ -16,7 +16,7 @@ The local UI and adaptation code use the [MIT License](LICENSE), Copyright (c) 2
 
 MIT License
 
-Copyright (c) 2024-2025 Christoph Schneegans
+Copyright (c) 2024-2026 Christoph Schneegans
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

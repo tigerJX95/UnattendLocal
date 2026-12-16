@@ -15,6 +15,11 @@ public static class ExampleText {
  public static bool GetHasCopyError(DependencyObject target)=>(bool)target.GetValue(HasCopyErrorProperty);
  public static void SetHasCopyError(DependencyObject target,bool value)=>target.SetValue(HasCopyErrorProperty,value);
 
+ public static readonly DependencyProperty AllowCopyExampleProperty = DependencyProperty.RegisterAttached(
+  "AllowCopyExample", typeof(bool), typeof(ExampleText), new PropertyMetadata(true, (_, _) => CommandManager.InvalidateRequerySuggested()));
+ public static bool GetAllowCopyExample(DependencyObject target) => (bool)target.GetValue(AllowCopyExampleProperty);
+ public static void SetAllowCopyExample(DependencyObject target, bool value) => target.SetValue(AllowCopyExampleProperty, value);
+
  public static readonly DependencyProperty AllowCopyContentProperty=DependencyProperty.RegisterAttached("AllowCopyContent",typeof(bool),typeof(ExampleText),new PropertyMetadata(false));
  public static bool GetAllowCopyContent(DependencyObject target)=>(bool)target.GetValue(AllowCopyContentProperty);
  public static void SetAllowCopyContent(DependencyObject target,bool value)=>target.SetValue(AllowCopyContentProperty,value);
@@ -33,7 +38,8 @@ public static class ExampleText {
  private sealed class CopyExampleCommand(bool copyContent=false):ICommand {
   private string Text(TextBox editor)=>copyContent?editor.Text:GetValue(editor);
   public event EventHandler? CanExecuteChanged {add=>CommandManager.RequerySuggested+=value;remove=>CommandManager.RequerySuggested-=value;}
-  public bool CanExecute(object? parameter)=>parameter is TextBox editor&&!string.IsNullOrEmpty(Text(editor));
+  public bool CanExecute(object? parameter) => parameter is TextBox editor
+   && (copyContent || GetAllowCopyExample(editor)) && !string.IsNullOrEmpty(Text(editor));
   public void Execute(object? parameter){
    if(parameter is not TextBox editor||!CanExecute(editor))return;
    try{Clipboard.SetText(Text(editor));feedback.GetValue(editor,e=>new Feedback(e)).Show(global::UnattendLocal.Localization.UiText.Source("text.8f6f8d979c98"));}

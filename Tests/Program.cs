@@ -44,6 +44,7 @@ if(args.Contains("--script-templates-only")){ScriptTemplateTests.Run(g);return;}
 if(args.Contains("--file-reliability-only")){FileReliabilityTests.Run();return;}
 if(args.Contains("--native-preferences-only")){Console.WriteLine($"V1.15 native preferences: {NativePreferencesTests.Run(g)} checks passed.");return;}
 if(args.Contains("--advanced-xml-only")){Console.WriteLine($"V1.14 presets and advanced XML: {AdvancedXmlTests.Run(g)} checks passed.");return;}
+if(args.Contains("--official-windows-settings-only")){Console.WriteLine($"Official Windows settings: {OfficialWindowsSettingsTests.Run(g)} checks passed.");return;}
 if(args.Contains("--answer-export-only")){var i=Array.IndexOf(args,"--export-samples");Console.WriteLine($"V1.13 export: {AnswerFileExportTests.Run(g,i>=0?args[i+1]:null)} checks passed.");return;}
 if(args.Contains("--security-audit-only")){Console.WriteLine($"V1.12.1 security audit: {SecurityAuditFixTests.Run(g)} checks passed.");return;}
 if(args.Contains("--script-merge-budget-only")){Console.WriteLine($"Script merge: {SecurityAuditFixTests.CheckScriptMergeBudget()} checks passed.");return;}
@@ -2178,6 +2179,7 @@ count+=AdvancedXmlTests.Run(g);
 Console.WriteLine($"V1.14 final total: {count} tests passed.");
 
 count+=NativePreferencesTests.Run(g);
+count+=OfficialWindowsSettingsTests.Run(g);
 Console.WriteLine($"V1.15 final total: {count} tests passed.");
 count+=FileReliabilityTests.Run();
 Console.WriteLine($"V1.16 final total: {count} tests passed.");

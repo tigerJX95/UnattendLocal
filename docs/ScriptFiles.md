@@ -19,6 +19,12 @@
 
 参考：[Microsoft PowerShell 字符编码说明](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_character_encoding?view=powershell-5.1)。
 
+## 默认应用关联
+
+使用与目标 Windows 版本一致的参考机，通过 DISM 导出完整的默认应用关联 XML。在「自定义脚本」选择「导入默认应用关联 XML」。每条关联必须包含 `Identifier`、`ProgId` 和 `ApplicationName`，文件类型或协议标识不能重复。
+
+导入后先核对目标镜像中是否已安装相应应用，再启用生成的系统阶段 PowerShell 草稿。安装时由 DISM 导入关联，新账户首次登录时应用。
+
 ## English
 
 Select one or more PS1, CMD, REG, or VBS files. Once every file passes validation, import appends disabled System-phase entries and selects the first new entry. If reading or validating a file fails, the message identifies the file and leaves the list intact. Review the content and adjust the pass before enabling an entry. Source paths are not stored.
@@ -26,3 +32,7 @@ Select one or more PS1, CMD, REG, or VBS files. Once every file passes validatio
 Supported encodings are strict UTF-8, with or without BOM, and BOM-marked UTF-16 LE/BE. Convert ANSI/GBK or UTF-32 first. Limits: 2 Mi UTF-16 code units per script, 8 MiB input, 60 total entries and 15 enabled scripts per stage. Invalid text is rejected before changing the list.
 
 Save-as writes text only, without enabled state or stage. PS1 uses UTF-8 BOM; REG/VBS use UTF-16 LE BOM; CMD uses UTF-8 without BOM and needs a matching target code page. A missing standard REG header is added to the output only. Text and line endings otherwise remain unchanged; saved bytes may differ due to encoding conversion. Writes complete a temporary file before replacing the selected destination. Script syntax and target behavior are not verified.
+
+### Default app associations
+
+Export the complete default app associations XML with DISM on a reference PC running the target Windows version. Import it under Custom scripts. Each entry must specify `Identifier`, `ProgId` and `ApplicationName`, with a unique identifier. Check that the target image contains the required applications before enabling the system-phase PowerShell draft. DISM imports the associations during deployment for new accounts at first sign-in.
