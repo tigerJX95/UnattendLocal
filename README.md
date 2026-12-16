@@ -2,12 +2,14 @@
 
 **简体中文** | [English](README_EN.md) · [参与翻译](Localization/README.md)
 
-## V1.61 计算机名校验与应答文件兼容性
+## V1.62 开机音、安装失败日志与默认应用关联
 
-- Windows 安装期间会校验脚本生成的计算机名。超过 15 个字符或含非法字符的名称会在写入注册表前被拦截。继续支持旧应答文件中的已知命名脚本。 [#59](https://github.com/tigerJX95/UnattendLocal/issues/59)
-- 新生成的应答 XML 可记录实际构建仓库和提交号，支持 GitHub Actions 的派生仓库构建。离线生成无需 Git，重新导出时保留导入文件已有的生成器来源。 [#60](https://github.com/tigerJX95/UnattendLocal/issues/60)
-- 导入含有未知 `ImageInstall` 设置的应答文件时，切换到 PE 安装会报告冲突。切回 Windows Setup 后，导出会保留原来的设置。 [#58](https://github.com/tigerJX95/UnattendLocal/issues/58)
-- 将「复制示例」移至相关输入框的右键菜单。自定义脚本编辑器也可从右键菜单复制当前脚本内容。 [#61](https://github.com/tigerJX95/UnattendLocal/issues/61)
+- 在「自定义脚本 → 额外 XML」添加关闭 Windows 11 开机音的草稿。默认停用，启用并确认后仅关闭开机音，保留其他系统声音。 [#63](https://github.com/tigerJX95/UnattendLocal/issues/63)
+- 「检查与导出」新增「日志检查」分区，常显安装日志入口的用途。修复深色模式下失败日志命令标题和说明文字难以辨认的问题。
+- 在安装日志窗口中点击文件夹图标打开日志。填写应答文件和日志目录后，自动预览带 `/Unattend` 和 `/CopyLogs` 的 Windows Setup 命令。右键选择「复制完整命令」，供安装失败时收集日志。工具不会自动启动安装。
+- 在「自定义脚本」导入 DISM 导出的默认应用关联 XML。校验通过后生成默认停用的系统阶段 PowerShell 脚本，供新账户首次登录时应用文件类型和协议关联。
+- 修复 PowerShell 编辑框将普通提示当作示例复制的问题。「复制示例」仅在有内置示例时可用，脚本正文仍可单独复制。
+- 同步上游 UnattendGenerator 的 MIT 版权年份至 2026 年。
 
 [历史版本](CHANGELOG.md)
 
@@ -63,12 +65,12 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 ## 📦 下载与使用
 
-已发布版本可从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载。V1.61 的程序文件及运行要求如下。
+已发布版本可从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载。V1.62 的程序文件及运行要求如下。
 
 | 程序文件 | 运行要求 |
 | --- | --- |
-| `UnattendLocal_V1.61_x64_SelfContained.exe` | 集成 .NET 运行时，无需单独安装；通常选择此版。 |
-| `UnattendLocal_V1.61_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
+| `UnattendLocal_V1.62_x64_SelfContained.exe` | 集成 .NET 运行时，无需单独安装；通常选择此版。 |
+| `UnattendLocal_V1.62_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
 
 两个版本提供相同的功能。
 
@@ -197,7 +199,7 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 使用 Visual Studio 2026 与 .NET 10 SDK，安装“.NET 桌面开发”，打开仓库根目录的 `UnattendLocal.sln`。四个项目为 Desktop、Core、vendor/UnattendGenerator、Tests，默认将 Desktop 设为启动项目。
 
-在 Windows 上运行源码根目录的 `build.cmd`，可生成 x64 自包含版和依赖框架版 EXE。默认输出到源码目录旁的 `UnattendLocal-release/v1.61`。
+在 Windows 上运行源码根目录的 `build.cmd`，可生成 x64 自包含版和依赖框架版 EXE。默认输出到源码目录旁的 `UnattendLocal-release/v1.62`。
 
 也可在源码根目录手动执行：
 

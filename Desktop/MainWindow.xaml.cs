@@ -193,6 +193,16 @@ public partial class MainWindow : Window {
  });
  private void SetupLogsClick(object sender, RoutedEventArgs e) =>
   Run(() => new SetupLogWindow { Owner = this }.ShowDialog());
+
+ private void AddStartupSoundDraftClick(object sender, RoutedEventArgs e) => Run(() =>
+ {
+  if (vm.Plan.XmlComponents.Count >= AdditionalXmlSettings.MaxCount)
+   throw new ArgumentException(UiText.Source("text.e0be0678cd02"));
+  var draft = AdditionalXmlSettings.CreateStartupSoundDraft();
+  vm.Plan.XmlComponents.Add(draft);
+  vm.SelectedXmlComponent = draft;
+  vm.Status = UiText.Source("xml.startupSound.added");
+ });
  private void CheckXmlComponentClick(object s,RoutedEventArgs e)=>Run(()=>{if(vm.SelectedXmlComponent is not {} row)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.d9c31bccd272"));_=AdditionalXmlSettings.Parse(row);vm.Status=global::UnattendLocal.Localization.UiText.Source("text.57e53e8bea9e");});
  private void QuickPresetClick(object s,RoutedEventArgs e){
   if(s is not FrameworkElement {Tag:string kind})return;
@@ -291,6 +301,21 @@ public partial class MainWindow : Window {
   }
   catch(Exception error){vm.Status=global::UnattendLocal.Localization.UiText.Source("text.cfe65a0b90d3");ErrorDialog.Show(this,error,global::UnattendLocal.Localization.UiText.Source("text.18c5568b93d5"),importing:true);}
  }
+ private void ImportDefaultAppAssociationsClick(object sender, RoutedEventArgs e) => Run(() =>
+ {
+  if (vm.Plan.Scripts.Count >= 60)
+   throw new ArgumentException(UiText.Source("script.import.capacity"));
+  var dialog = new OpenFileDialog
+  {
+   Title = UiText.Get("appAssociations.import"),
+   Filter = UiText.Get("xml.draftFilter"),
+   CheckFileExists = true
+  };
+  if (dialog.ShowLocalized(this) != true) return;
+  vm.SelectedScript = ScriptFiles.Append(vm.Plan, DefaultAppAssociations.ReadDraft(dialog.FileName));
+  vm.Status = UiText.Source("appAssociations.added");
+ });
+
  private void SaveScriptFileClick(object s,RoutedEventArgs e){
   if(vm.SelectedScript is not {} row){vm.Status=global::UnattendLocal.Localization.UiText.Source("text.83cabd7a568f");return;}
   try{

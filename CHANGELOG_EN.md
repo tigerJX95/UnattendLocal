@@ -2,6 +2,15 @@
 
 [Back to the README](README_EN.md) · [简体中文](CHANGELOG.md)
 
+## V1.62 Startup sound, Setup failure logs and default app associations
+
+- Add a draft to disable the Windows 11 startup sound under Custom scripts → Additional XML. It starts disabled. Enabling and confirming it leaves other system sounds unchanged. [#63](https://github.com/tigerJX95/UnattendLocal/issues/63)
+- The new **Log inspection** section under **Check and export** explains how to use the log viewer. The failure log command heading and instructions now follow the active theme.
+- Open a log with the folder icon. Enter the answer file and log directory to preview a Windows Setup command with `/Unattend` and `/CopyLogs`. Right-click the preview and choose **Copy full command**. Setup collects logs on failure. Copying the command does not start Setup.
+- Import a default app associations XML file exported by DISM. After validation, the editor creates a disabled system-phase PowerShell script for file and protocol associations at first sign-in for new accounts.
+- Fix the PowerShell editor copying placeholder text as an example. Copy example is available only for built-in examples. Script content can still be copied separately.
+- Update the upstream UnattendGenerator MIT copyright notice through 2026.
+
 ## V1.61 Computer name validation and answer file compatibility
 
 - Validate script-generated computer names during Windows Setup. Names longer than 15 characters or containing invalid characters are rejected before registry writes. Recognized naming scripts in older answer files remain supported. [#59](https://github.com/tigerJX95/UnattendLocal/issues/59)

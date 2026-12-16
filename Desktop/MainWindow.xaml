@@ -1619,6 +1619,10 @@
 
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.83c2d948857c}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.c3bf250e2238}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
+            <Button x:Name="ImportDefaultAppAssociationsButton" Content="{loc:Source appAssociations.import}"
+                    Click="ImportDefaultAppAssociationsClick" HorizontalAlignment="Left">
+              <Button.ToolTip><ToolTip ContentTemplate="{x:Null}" Content="{loc:Text appAssociations.help}" /></Button.ToolTip>
+            </Button>
             <WrapPanel Margin="0,4,0,4"><Button Content="{loc:Source text.19b1169c38e9}" Click="AddScriptClick"/><Button Content="{loc:Source text.204f0d0a35b5}" Click="DuplicateScriptClick"/><Button Content="{loc:Source text.0417f10f6716}" Click="RemoveScriptClick"/><Button Content="{loc:Source text.5dc52de1e037}" Tag="up" Click="MoveScriptClick"/><Button Content="{loc:Source text.90edd91dd0ca}" Tag="down" Click="MoveScriptClick"/><Button x:Name="ImportScriptFileButton" Content="{loc:Source text.cf81a0a44e7e}" Click="ImportScriptFileClick"><Button.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text script.import.help}" TextWrapping="Wrap"/></ToolTip></Button.ToolTip></Button><Button x:Name="SaveScriptFileButton" Content="{loc:Source text.7ff4f5a5151f}" Click="SaveScriptFileClick" IsEnabled="{Binding HasSelectedScript}"><Button.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text text.ee06ef3cbc8d}" TextWrapping="Wrap"/></ToolTip></Button.ToolTip></Button></WrapPanel>
             <ListBox ItemsSource="{Binding Plan.Scripts}" SelectedItem="{Binding SelectedScript}"  MaxHeight="170" MinHeight="65" loc:LocalizedItems.DisplayPath="Label"><ListBox.ItemTemplate><DataTemplate><TextBlock Text="{loc:Display Value={Binding Label}}" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate></ListBox>
             <StackPanel DataContext="{Binding SelectedScript}" Margin="0,12,0,0">
@@ -1638,7 +1642,7 @@
                 <TextBlock DockPanel.Dock="Right" Text="{loc:Display Value={Binding ElementName=ScriptExampleEditor,Path=(local:ExampleText.CopyStatus)}}" VerticalAlignment="Center" Margin="8,0" MaxWidth="220" TextWrapping="Wrap" Style="{StaticResource CopyFeedback}" local:ExampleText.HasCopyError="{Binding ElementName=ScriptExampleEditor,Path=(local:ExampleText.HasCopyError)}"/>
                 <TextBlock Text="{loc:Text text.35b4fca366d1}" VerticalAlignment="Center"/>
               </DockPanel>
-              <TextBox x:Name="ScriptExampleEditor" local:ExampleText.AllowCopyContent="True" ToolTip="{Binding DataContext.HelpTips[scriptcontent],RelativeSource={RelativeSource AncestorType=Window}}" Text="{Binding Content,UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ExampleEditor}" local:ExampleText.Value="{Binding Example}" AcceptsReturn="True" AcceptsTab="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Height="260" FontFamily="Consolas" FontSize="16" SpellCheck.IsEnabled="False"/>
+              <TextBox x:Name="ScriptExampleEditor" local:ExampleText.AllowCopyContent="True" local:ExampleText.AllowCopyExample="{Binding HasCopyableExample,FallbackValue=False}" ToolTip="{Binding DataContext.HelpTips[scriptcontent],RelativeSource={RelativeSource AncestorType=Window}}" Text="{Binding Content,UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ExampleEditor}" local:ExampleText.Value="{Binding Example}" AcceptsReturn="True" AcceptsTab="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Height="260" FontFamily="Consolas" FontSize="16" SpellCheck.IsEnabled="False"/>
             </StackPanel>
             <CheckBox x:Name="SettingAnchor232" Content="{loc:Source text.e581099b978e}" IsChecked="{Binding Plan.RestartExplorerAfterScripts}"/>
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.6700fe71d3e2}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
@@ -1693,6 +1697,10 @@
                          TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
               </StackPanel>
             </Expander>
+            <Button x:Name="AddStartupSoundDraftButton" Content="{loc:Source xml.startupSound.add}"
+                    Click="AddStartupSoundDraftClick" HorizontalAlignment="Left">
+              <Button.ToolTip><ToolTip ContentTemplate="{x:Null}" Content="{loc:Text xml.startupSound.help}" /></Button.ToolTip>
+            </Button>
             <ListBox x:Name="AdditionalXmlEntries" ItemsSource="{Binding Plan.XmlComponents}" SelectedItem="{Binding SelectedXmlComponent}" MinHeight="65" MaxHeight="170" loc:LocalizedItems.DisplayPath="Label"><ListBox.ItemTemplate><DataTemplate><TextBlock Text="{loc:Display Value={Binding Label}}" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate></ListBox>
             <StackPanel DataContext="{Binding SelectedXmlComponent}" IsEnabled="{Binding DataContext.HasSelectedXmlComponent,RelativeSource={RelativeSource AncestorType=Window}}">
               <CheckBox Content="{loc:Source text.f9d86af8e5f1}" IsChecked="{Binding Enabled}" />
@@ -1718,11 +1726,26 @@
               <StackPanel x:Name="SettingAnchor233">
                 <TextBlock Text="{loc:Text text.3228ab6ef3f1}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" />
                 <TextBlock x:Name="ExportIntro" Style="{StaticResource ExplanationText}" Text="{loc:Text text.6bce12e6bad2}" TextWrapping="Wrap" />
-                <Button x:Name="SetupLogsButton" Content="{loc:Source setupLogs.open}" Click="SetupLogsClick" HorizontalAlignment="Left">
-                  <Button.ToolTip><ToolTip ContentTemplate="{x:Null}" Content="{loc:Text setupLogs.hint}" /></Button.ToolTip>
-                </Button>
                 <TextBlock Text="{loc:Display Value={Binding XmlImportSummary}}" Visibility="{Binding HasImportedXml,Converter={StaticResource VisibleWhen}}"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource ExplanationText}"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/><Style.Triggers><DataTrigger Binding="{Binding HasXmlImportErrors}" Value="True"><Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
                 <TextBlock x:Name="ExportImportWarning" Style="{StaticResource ExplanationText}" Text="{loc:Text text.bc764c87e85b}" Visibility="{Binding HasImportedXmlRisk,Converter={StaticResource VisibleWhen}}" Foreground="{DynamicResource WarningBrush}"/>
+
+                <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,7" Margin="0,4,0,10">
+                  <TextBlock x:Name="SetupLogsHeading" Text="{loc:Text setupLogs.section}" FontSize="16" FontWeight="SemiBold"
+                             Foreground="{DynamicResource AccentTextBrush}" TextWrapping="Wrap" />
+                </Border>
+                <Grid Margin="0,0,0,16">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <Button x:Name="SetupLogsButton" Content="{loc:Source setupLogs.open}" Click="SetupLogsClick"
+                          HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,12,0"
+                          AutomationProperties.HelpText="{loc:Text setupLogs.description}">
+                    <Button.ToolTip><ToolTip ContentTemplate="{x:Null}" Content="{loc:Text setupLogs.hint}" /></Button.ToolTip>
+                  </Button>
+                  <TextBlock Grid.Column="1" x:Name="SetupLogsDescription" Text="{loc:Text setupLogs.description}"
+                             Foreground="{DynamicResource ForegroundBrush}" TextWrapping="Wrap" LineHeight="22" VerticalAlignment="Center" />
+                </Grid>
 
                 <local:ConfigurationSummaryView Summary="{Binding ConfigurationSummary}" ShowDetails="False" Margin="0,0,0,0"/>
                 <Border Margin="0,0,0,16">

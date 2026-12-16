@@ -165,6 +165,13 @@ public static class AdditionalXmlSettings
         };
     }
 
+    public static XmlComponentEntry CreateStartupSoundDraft() => new()
+    {
+        Component = "Microsoft-Windows-Authentication-AuthUI",
+        Pass = "specialize",
+        Content = "<DisableStartupSound>true</DisableStartupSound>"
+    };
+
     public static XmlDocument Parse(XmlComponentEntry row)
     {
         if (!SupportsPass(row.Component, row.Pass))

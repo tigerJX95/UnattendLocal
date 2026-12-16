@@ -39925,5 +39925,165 @@
     "RawArgs": [],
     "SourceHash": "5790600835fe153d4b3c533f82945ef4030d365a9e48bb8bdb4bed0618fd508a",
     "ProtectedTokens": []
+  },
+  "xml.startupSound.add": {
+    "Source": "添加关闭开机音草稿",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "a17ef588e9ca3144f9cd5b92931a27e5a893c4f322e8c5436c9bbb51df43eae9"
+  },
+  "xml.startupSound.help": {
+    "Source": "为 Windows 11 添加停用开机音的原生 XML 草稿。仅作用于开机音。启用前可在列表中检查内容。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "f3ea7d9a960d8038ada2912e1298dfb69b2276bbc21b2ec9eefda76a42a3010a"
+  },
+  "xml.startupSound.added": {
+    "Source": "已添加关闭开机音草稿，默认停用。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "14b394a690ae51cba7ef4e7ce5847d3099e5cb32288835e2199b03b2593e062c"
+  },
+  "appAssociations.import": {
+    "Source": "导入默认应用关联 XML",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "d690d996d6937a2169f72ca3fef5ef58c10336ff36e06e29b5498fbedbda25c3"
+  },
+  "appAssociations.name": {
+    "Source": "导入默认应用关联",
+    "Contexts": [
+      "Core/DefaultAppAssociations.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "5cb4de71f7e17f287167e90c2f97ac3b79682bb1e2668a5ff8396106e05746ac"
+  },
+  "appAssociations.help": {
+    "Source": "选择目标 Windows 同版本参考机导出的 DISM 关联 XML。启用草稿前，确认目标镜像已安装对应应用。关联在新账户首次登录时生效。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "dc7283f3c6de68cb9ac138424704bacd211222e788175fd1762c59310f33bc24"
+  },
+  "appAssociations.added": {
+    "Source": "已添加停用的默认应用关联脚本草稿。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "8ff42b9cf8c23b91a72fcd04719a0c5323eeb9a078f3a4ebf12428b64bc612ea"
+  },
+  "appAssociations.size": {
+    "Source": "默认应用关联 XML 过大。",
+    "Contexts": [
+      "Core/DefaultAppAssociations.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "0affb6dbaab6321b92f8d294f510db80c942f63e5d9b40c6ebfaeb8e6533fe25"
+  },
+  "appAssociations.invalid": {
+    "Source": "请选择由 DISM 导出的有效默认应用关联 XML。",
+    "Contexts": [
+      "Core/DefaultAppAssociations.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "cf5299583b9d5fafadbcf2013773c4754dabf6daf893f8d037855c32c34d9b8a"
+  },
+  "appAssociations.duplicate": {
+    "Source": "默认应用关联 XML 包含重复的文件类型或协议。",
+    "Contexts": [
+      "Core/DefaultAppAssociations.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "59468431356b27112f728dec7d2816810131253d76fbc060f824319f92c003ab"
+  },
+  "setupCopyLogs.title": {
+    "Source": "Windows Setup 失败日志命令",
+    "Contexts": [
+      "Desktop/SetupLogWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "b8399f130d0ebaf43141d742da5d410b844175b1cfbc6c8c070071cb150b3443"
+  },
+  "setupCopyLogs.help": {
+    "Source": "填写两个路径后，右键单击生成的命令即可复制。请在安装介质的 Setup.exe 所在目录中用命令提示符运行。WinPE 需使用 Windows 11 24H2 或更新的安装介质，日志目录须可写。",
+    "Contexts": [
+      "Desktop/SetupLogWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "9aa34a0a4f007c8be8bcdee3a5043185197ce101761c6edae89c30904192b0cc"
+  },
+  "setupCopyLogs.answer": {
+    "Source": "安装环境中的应答 XML 路径",
+    "Contexts": [
+      "Desktop/SetupLogWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "0c0657184f163845a5297bc0a2773cdd1e584c12bc50d48d255bbc6c8df1db08"
+  },
+  "setupCopyLogs.destination": {
+    "Source": "失败日志目标目录",
+    "Contexts": [
+      "Desktop/SetupLogWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "a8ed4f488f6217935dfda605c8dab955c520dd6eaebb21717628ad92f7072508"
+  },
+  "setupCopyLogs.copy": {
+    "Source": "复制完整命令",
+    "Contexts": [
+      "Desktop/SetupLogWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "349224831910e72b1f5fa28d8959d42bb23151b117213dee2b945fbce3d6d459"
+  },
+  "setupCopyLogs.copied": {
+    "Source": "已复制命令。",
+    "Contexts": [
+      "Desktop/SetupLogWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "701f1ccc6226b39c00380337d2e3042eceac8cdbb052cc31b10780d8ee8adcfe"
+  },
+  "setupCopyLogs.answerError": {
+    "Source": "请输入安装环境中应答 XML 的完整路径，例如 E:\\autounattend.xml。",
+    "Contexts": [
+      "Core/SetupFailureLogs.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "b7979113f6de26cd0738de71386e0400ec1b3e160b62936241bfda8a5a8793a2"
+  },
+  "setupCopyLogs.destinationError": {
+    "Source": "请输入可写的本地绝对目录或 UNC 路径，例如 D:\\SetupLogs。请避开 WinPE 的 X: 内存盘。",
+    "Contexts": [
+      "Core/SetupFailureLogs.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "35383b7e8e28f0c9979abb8c501befdce3d15da8ef8ff94e6aeb2d04a5254d36"
+  },
+  "setupLogs.section": {
+    "Source": "日志检查",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "2035dcd1e9919be4297b4255268e293c8191219827498246ff6e566ce6fccbce"
+  },
+  "setupLogs.description": {
+    "Source": "按关键词筛选 Windows 安装日志，或生成安装失败时收集日志的命令。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "8766c46620d731c2b9d610e303800d8e54d87029ac542e7a232f06a6251f1ef3"
   }
 }

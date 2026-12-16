@@ -1,4 +1,5 @@
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -21,6 +22,40 @@ public partial class SetupLogWindow : Window
     }
 
     private void CloseExecuted(object sender, ExecutedRoutedEventArgs e) => Close();
+
+    private void CopyLogsPathChanged(object sender, TextChangedEventArgs e)
+    {
+        if (SetupLogCommand is null || SetupLogCommandStatus is null) return;
+        SetupLogCommandStatus.Text = "";
+        SetupLogCommand.Clear();
+        SetupLogCommand.Visibility = Visibility.Collapsed;
+        if (SetupAnswerPath.Text.Length == 0 || SetupLogDestination.Text.Length == 0) return;
+
+        try
+        {
+            SetupLogCommand.Text = SetupFailureLogs.BuildCommand(SetupAnswerPath.Text, SetupLogDestination.Text);
+            SetupLogCommand.Visibility = Visibility.Visible;
+        }
+        catch (ArgumentException error)
+        {
+            SetupLogCommandStatus.Text = UiText.Translate(error.Message);
+        }
+    }
+
+    private void CopySetupLogsCommandClick(object sender, RoutedEventArgs e)
+    {
+        if (SetupLogCommand.Text.Length == 0) return;
+        try
+        {
+            Clipboard.SetText(SetupLogCommand.Text);
+            SetupLogCommandStatus.Text = UiText.Get("setupCopyLogs.copied");
+        }
+        catch (ExternalException error)
+        {
+            SetupLogCommandStatus.Text = "";
+            ErrorDialog.Show(this, error, UiText.Source("setupCopyLogs.title"));
+        }
+    }
 
     private async void OpenClick(object sender, RoutedEventArgs e)
     {

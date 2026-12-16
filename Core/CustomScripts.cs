@@ -5,8 +5,8 @@ public class ScriptEntry : Observable {
  private string name="";
  public string Name {get=>name;set{value??="";CustomScripts.ValidateName(value);Set(ref name,value);Notify(nameof(Label));}}
  private bool enabled=true;public bool Enabled {get=>enabled;set=>Set(ref enabled,value);}
- private string phase="System";public string Phase {get=>phase;set{Set(ref phase,value);Notify(nameof(Hint));Notify(nameof(Example));Notify(nameof(Label));}}
- private string type="Ps1";public string Type {get=>type;set{Set(ref type,value);Notify(nameof(Example));Notify(nameof(Label));Notify(nameof(Hint));Notify(nameof(IsRemovedType));}}
+ private string phase="System";public string Phase {get=>phase;set{Set(ref phase,value);Notify(nameof(Hint));Notify(nameof(Example));Notify(nameof(HasCopyableExample));Notify(nameof(Label));}}
+ private string type="Ps1";public string Type {get=>type;set{Set(ref type,value);Notify(nameof(Example));Notify(nameof(HasCopyableExample));Notify(nameof(Label));Notify(nameof(Hint));Notify(nameof(IsRemovedType));}}
  private string content="";public string Content {get=>content;set=>Set(ref content,value);}
  [JsonIgnore] public bool IsRemovedType=>string.Equals(Type,"Js",StringComparison.OrdinalIgnoreCase);
  [JsonIgnore] public string Label=>global::UnattendLocal.Localization.UiText.Concat(new object?[] { (string.IsNullOrWhiteSpace(Name)?"":Name.Trim()+" · "), (IsRemovedType?global::UnattendLocal.Localization.UiText.Source("text.f16e63ea9048"):$"{CustomScripts.PhaseLabel(Phase)} · .{Type.ToLowerInvariant()}") },new bool[] { true, false });
@@ -16,7 +16,14 @@ public class ScriptEntry : Observable {
   "FirstLogon"=>global::UnattendLocal.Localization.UiText.Source("text.99cfd7ccc574"),
   "UserOnce"=>global::UnattendLocal.Localization.UiText.Source("text.57f0b5c7ffba"),
   _=>global::UnattendLocal.Localization.UiText.Source("text.c04c267d85a1")};
- [JsonIgnore] public string Example=>Phase=="System"&&Type=="Cmd"?CustomScripts.DirectoryExample:Phase=="FirstLogon"&&Type=="Ps1"?CustomScripts.NetworkExample:global::UnattendLocal.Localization.UiText.Source("text.24458f3c07fe");
+ private string? CopyableExample => (Phase, Type) switch
+ {
+  ("System", "Cmd") => CustomScripts.DirectoryExample,
+  ("FirstLogon", "Ps1") => CustomScripts.NetworkExample,
+  _ => null
+ };
+ [JsonIgnore] public string Example => CopyableExample ?? global::UnattendLocal.Localization.UiText.Source("text.24458f3c07fe");
+ [JsonIgnore] public bool HasCopyableExample => CopyableExample != null;
 }
 public static class CustomScripts {
  public const int MaxNameLength=80;

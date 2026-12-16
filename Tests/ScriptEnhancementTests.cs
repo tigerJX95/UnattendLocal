@@ -38,6 +38,14 @@ static class ScriptEnhancementTests
         var legacy = PlanStore.Deserialize("{\"SchemaVersion\":1,\"Scripts\":[{\"Enabled\":false,\"Phase\":\"System\",\"Type\":\"Ps1\",\"Content\":\"Write-Host 'legacy'\"}]}");
         Check(legacy.Scripts.Single().Name == "" && legacy.Scripts.Single().Label == "系统安装时 · .ps1", "old plans without names retain existing labels");
         var script = legacy.Scripts.Single();
+        Check(!script.HasCopyableExample && script.Example == UnattendLocal.Localization.UiText.Source("text.24458f3c07fe"),
+            "System PowerShell shows guidance without a copyable example");
+        script.Type = "Cmd";
+        Check(script.HasCopyableExample && script.Example == CustomScripts.DirectoryExample, "System CMD retains its copyable example");
+        script.Phase = "FirstLogon";
+        Check(!script.HasCopyableExample, "switching away from a supported example disables copying it");
+        script.Type = "Ps1";
+        Check(script.HasCopyableExample && script.Example == CustomScripts.NetworkExample, "FirstLogon PowerShell retains its copyable example");
         bool labelChanged = false; script.PropertyChanged += (_, e) => labelChanged |= e.PropertyName == nameof(ScriptEntry.Label);
         script.Name = "测试";
         Check(labelChanged && script.Label.StartsWith("测试 · "), "name edits refresh list labels");

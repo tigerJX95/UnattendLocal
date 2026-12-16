@@ -2,12 +2,14 @@
 
 [简体中文](README.md) | **English** · [Contribute translations](Localization/README.md#english)
 
-## V1.61 Computer name validation and answer file compatibility
+## V1.62 Startup sound, Setup failure logs and default app associations
 
-- Validate script-generated computer names during Windows Setup. Names longer than 15 characters or containing invalid characters are rejected before registry writes. Recognized naming scripts in older answer files remain supported. [#59](https://github.com/tigerJX95/UnattendLocal/issues/59)
-- New answer XML can record the GitHub repository and commit used for the build, including GitHub Actions builds of forks. Offline export works without Git, and re-export preserves existing generator provenance from imported answer files. [#60](https://github.com/tigerJX95/UnattendLocal/issues/60)
-- Switching an imported answer file to PE installation reports a conflict if `ImageInstall` contains unrecognized settings. Switching back to Windows Setup preserves those settings on export. [#58](https://github.com/tigerJX95/UnattendLocal/issues/58)
-- Move Copy example to the context menu of the relevant editors. The custom script editor also offers a command to copy the current script content. [#61](https://github.com/tigerJX95/UnattendLocal/issues/61)
+- Add a draft to disable the Windows 11 startup sound under Custom scripts → Additional XML. It starts disabled. Enabling and confirming it leaves other system sounds unchanged. [#63](https://github.com/tigerJX95/UnattendLocal/issues/63)
+- The new **Log inspection** section under **Check and export** explains how to use the log viewer. The failure log command heading and instructions now follow the active theme.
+- Open a log with the folder icon. Enter the answer file and log directory to preview a Windows Setup command with `/Unattend` and `/CopyLogs`. Right-click the preview and choose **Copy full command**. Setup collects logs on failure. Copying the command does not start Setup.
+- Import a default app associations XML file exported by DISM. After validation, the editor creates a disabled system-phase PowerShell script for file and protocol associations at first sign-in for new accounts.
+- Fix the PowerShell editor copying placeholder text as an example. Copy example is available only for built-in examples. Script content can still be copied separately.
+- Update the upstream UnattendGenerator MIT copyright notice through 2026.
 
 [Version history](CHANGELOG_EN.md)
 
@@ -65,7 +67,7 @@ The displayed product key is a public generic installation key for selecting an 
 
 ## 📦 Download and usage
 
-Published Windows x64 builds are available on the [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page. For V1.61, choose `UnattendLocal_V1.61_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.61_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features.
+Published Windows x64 builds are available on the [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page. For V1.62, choose `UnattendLocal_V1.62_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.62_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features.
 
 1. Choose a recommended, custom, or minimal starting point from New configuration, or use Open configuration to continue editing an existing file.
 2. Adjust system, appearance, and application removal options as needed.
@@ -208,7 +210,7 @@ Open configuration accepts Windows answer XML and JSON plans. Open an answer XML
 
 Use Visual Studio 2026 and the .NET 10 SDK with the .NET desktop development workload. Open `UnattendLocal.sln` at the repository root. The solution contains Desktop, Core, vendor/UnattendGenerator, and Tests; Desktop is the default startup project.
 
-On Windows, run `build.cmd` from the source root to build the self-contained and framework-dependent x64 executables. By default, the output goes to `UnattendLocal-release/v1.61` next to the source directory.
+On Windows, run `build.cmd` from the source root to build the self-contained and framework-dependent x64 executables. By default, the output goes to `UnattendLocal-release/v1.62` next to the source directory.
 
 Alternatively, run these commands from the source root:
 
