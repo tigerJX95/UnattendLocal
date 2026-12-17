@@ -419,10 +419,13 @@ class OptimizationsModifier(ModifierContext context) : Modifier(context)
       string ps1File = EmbedTextFileFromResource("TurnOffSystemSounds.ps1");
       DefaultUserScript.InvokeFile(ps1File);
       UserOnceScript.Append(@"Set-ItemProperty -LiteralPath 'Registry::HKCU\AppEvents\Schemes' -Name '(Default)' -Type 'String' -Value '.None';");
-      SpecializeScript.Append("""
-        reg.exe add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Authentication\LogonUI\BootAnimation" /v DisableStartupSound /t REG_DWORD /d 1 /f;
-        reg.exe add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\EditionOverrides" /v UserSetting_DisableStartupSound /t REG_DWORD /d 1 /f;
-        """);
+      if (!Configuration.SeparateStartupSound)
+      {
+        SpecializeScript.Append("""
+          reg.exe add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Authentication\LogonUI\BootAnimation" /v DisableStartupSound /t REG_DWORD /d 1 /f;
+          reg.exe add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\EditionOverrides" /v UserSetting_DisableStartupSound /t REG_DWORD /d 1 /f;
+          """);
+      }
     }
 
     if (Configuration.DisableAppSuggestions)

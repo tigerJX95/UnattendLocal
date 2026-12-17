@@ -254,7 +254,7 @@ public class MainViewModel : Observable {
   get=>Plan.UseStaticIPv4SubnetMask?(Plan.StaticIPv4SubnetMask??""):"/"+Plan.StaticIPv4Prefix.ToString(System.Globalization.CultureInfo.InvariantCulture);
   set {
    value??="";
-   if(updating||IsLoadingPlan||!IsStaticIPv4||value==StaticIPv4SubnetInput)return;
+   if(updating||IsLoadingPlan||!CanEditStaticIPv4||value==StaticIPv4SubnetInput)return;
    updating=true;
    try {
     // Keep the raw text (including an incomplete edit) in the existing persisted text field.

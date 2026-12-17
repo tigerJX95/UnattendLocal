@@ -4243,14 +4243,17 @@
     "ProtectedTokens": []
   },
   "text.c079556169d5": {
-    "Source": "关闭系统声音",
+    "Source": "关闭系统提示音",
     "Contexts": [
+      "Core/Recommendations.cs",
       "Core/Recommendations.cs:33",
-      "Desktop/SettingsSearchCatalog.cs:174",
-      "Desktop/MainWindow.xaml:Content"
+      "Desktop/MainWindow.xaml",
+      "Desktop/MainWindow.xaml:Content",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Desktop/SettingsSearchCatalog.cs:174"
     ],
     "RawArgs": [],
-    "SourceHash": "c079556169d59d651e6c79dd5cbb4cae17a36a47e1f4997da812dae2b76b0581",
+    "SourceHash": "8c62a276fcce9bcb64d3e7ebc2e38ef777f9124279ac9be72ec343329d5224e7",
     "ProtectedTokens": []
   },
   "text.becacede81db": {
@@ -13045,12 +13048,13 @@
     "ProtectedTokens": []
   },
   "text.df56ec6a9c7d": {
-    "Source": "勾选后为目标系统的用户配置关闭系统提示音方案，同时关闭系统启动声音。不会静音扬声器，不影响音乐、视频和应用自行播放的音频；系统不在声音控制面板中展示的个别事件可能保留。安装后可在 Windows 声音设置中自行调整。未勾选时不写入此项覆盖，遵循 Windows 默认行为；不会修改当前电脑。",
+    "Source": "为用户选择“无声”方案，关闭系统事件的提示音。开机音、主音量和应用音频保持不变。",
     "Contexts": [
+      "Desktop/HelpCatalog.cs",
       "Desktop/HelpCatalog.cs:84"
     ],
     "RawArgs": [],
-    "SourceHash": "df56ec6a9c7d7f3aa26f9cb43ce82ec1c0e14ac3f195c7ca375f9a12c7534183",
+    "SourceHash": "94c554f96a6b68b1433375c8761df9820ea1d519efb36d64e720b9b57205db32",
     "ProtectedTokens": []
   },
   "text.fb672eaf5972": {
@@ -15066,12 +15070,13 @@
     "ProtectedTokens": []
   },
   "text.391f659989af": {
-    "Source": "当前：关闭系统提示音方案与系统启动声音。",
+    "Source": "当前：关闭系统提示音方案。",
     "Contexts": [
+      "Desktop/HelpCatalog.cs",
       "Desktop/HelpCatalog.cs:306"
     ],
     "RawArgs": [],
-    "SourceHash": "391f659989af4e5a4be3ea0cf5adf0093a745c9e4256d3337a9e2981f9589051",
+    "SourceHash": "1164d665480d6d159227aa8aec62bc00d86e475ace3b99e59bce47389e362254",
     "ProtectedTokens": []
   },
   "text.75d78575f38d": {
@@ -21301,12 +21306,12 @@
     "ProtectedTokens": []
   },
   "text.ffd9e330d411": {
-    "Source": "仅影响 windowsPE 阶段，不改变安装后系统的 Panther 日志位置。目录须位于目标电脑的固定磁盘并可写；不支持 UNC、变量或常见 PE 内存盘 X:。请避免被清空或格式化的分区；本工具不检测当前电脑目录。",
+    "Source": "可先填写路径，勾选后仅在 windowsPE 阶段使用。安装后系统的 Panther 日志位置不变。请选择目标电脑上可写且不会被清空或格式化的固定磁盘目录。不支持 UNC、变量或常见的 PE 内存盘 X:。本工具不检测当前电脑目录。",
     "Contexts": [
       "Desktop/MainWindow.xaml:Text"
     ],
     "RawArgs": [],
-    "SourceHash": "ffd9e330d411f9ddea8efe55635169456b4eeb0e84d0a24580c267b7a3244821",
+    "SourceHash": "bd4e9be037cce905f23da48fa3626cbd40b49ab0a21bc24e610dea9bb44cb422",
     "ProtectedTokens": []
   },
   "text.75360e2ed8d1": {
@@ -21778,12 +21783,12 @@
     "ProtectedTokens": []
   },
   "text.700f3a95e582": {
-    "Source": "IPv4 / IPv6 独立启用，可同时使用；切换选项卡保留两页输入。配置作用于目标 Windows 的 specialize 阶段。",
+    "Source": "可先填写 MAC 地址和 IP 配置，切换选项卡会保留输入。仅勾选的协议会写入目标 Windows 的 specialize 阶段。IPv4 和 IPv6 可同时启用。",
     "Contexts": [
       "Desktop/MainWindow.xaml:Text"
     ],
     "RawArgs": [],
-    "SourceHash": "700f3a95e582a358cea4a9de2ba8d1449576a8cb2afb60987e6bf45553fc3555",
+    "SourceHash": "aec7ce628bb65115e17e6b3381542c4c50d89b135c7571dc469fc25b214cbbc6",
     "ProtectedTokens": []
   },
   "text.6f8b2a4c7a0a": {
@@ -22491,12 +22496,13 @@
     "ProtectedTokens": []
   },
   "text.9144eb929aa7": {
-    "Source": "　　关闭系统提示音方案与系统启动声音，不影响音乐、视频和应用音频。未勾选时遵循 Windows 默认行为。",
+    "Source": "　　将系统声音方案设为“无声”。不影响开机音、主音量或应用音频。",
     "Contexts": [
+      "Desktop/MainWindow.xaml",
       "Desktop/MainWindow.xaml:Text"
     ],
     "RawArgs": [],
-    "SourceHash": "9144eb929aa76879a4c40994cee20ee744ff69c95165aa80d13eceedf19eb9f2",
+    "SourceHash": "956337a959fa323691c261c92fdb4ba3f7149751376aba4597799c5863233fbd",
     "ProtectedTokens": []
   },
   "text.8d5c241f4063": {
@@ -22842,12 +22848,12 @@
     "ProtectedTokens": []
   },
   "text.daea070957f7": {
-    "Source": "　　只配置固定的应用图标；开始、搜索、任务视图、托盘和正在运行的应用分别由其他设置控制。",
+    "Source": "　　可先编辑 XML，选择“自定义 XML”后才应用。此项只配置固定的应用图标。开始、搜索、任务视图、托盘和正在运行的应用分别由其他设置控制。",
     "Contexts": [
       "Desktop/MainWindow.xaml:Text"
     ],
     "RawArgs": [],
-    "SourceHash": "daea070957f77a969158da2443e1fc7f5096b613b6c6ed9b4a7847a26a7ca51a",
+    "SourceHash": "169b5c9ce8fc0efd5a37352f0474e115ad3fa47709a33e11b375820192fca49b",
     "ProtectedTokens": []
   },
   "text.1cba3cb1a174": {
@@ -22905,12 +22911,12 @@
     "ProtectedTokens": []
   },
   "text.de5c75128f5d": {
-    "Source": "　　导入另一台 Windows 10 电脑用 Export-StartLayout 导出的 XML，或编辑示例。",
+    "Source": "　　可先编辑 XML，选择“自定义 XML”后才应用。也可在该模式下导入另一台 Windows 10 电脑用 Export-StartLayout 导出的 XML。",
     "Contexts": [
       "Desktop/MainWindow.xaml:Text"
     ],
     "RawArgs": [],
-    "SourceHash": "de5c75128f5d1549b1ae71c4b3042356c17c359f8c0c27b7b52f733937b98c48",
+    "SourceHash": "66cc5b448b88a416dd7b3af3dabd83da6361a26c833d473d8879609e30f441c9",
     "ProtectedTokens": []
   },
   "text.361115b31800": {
@@ -22923,12 +22929,12 @@
     "ProtectedTokens": []
   },
   "text.643ef78c868c": {
-    "Source": "　　导入另一台 Windows 11 电脑用 Export-StartLayout 导出的 JSON，根对象须包含 pinnedList 数组。",
+    "Source": "　　可先编辑 JSON，选择“自定义 JSON”后才应用。也可在该模式下导入另一台 Windows 11 电脑用 Export-StartLayout 导出的 JSON。根对象须包含 pinnedList 数组。",
     "Contexts": [
       "Desktop/MainWindow.xaml:Text"
     ],
     "RawArgs": [],
-    "SourceHash": "643ef78c868c12e6d866a0c343ab8c2b0ed19935ae5f3ed8ecfdf9d83bea43de",
+    "SourceHash": "eb03d17557077c2e7b64e7b3384fa8f6da185c71a37ae39798312c307477a818",
     "ProtectedTokens": []
   },
   "text.647496815020": {
@@ -40085,5 +40091,483 @@
     ],
     "RawArgs": [],
     "SourceHash": "8766c46620d731c2b9d610e303800d8e54d87029ac542e7a232f06a6251f1ef3"
+  },
+  "power.timeout.title": {
+    "Source": "屏幕、睡眠与休眠",
+    "Contexts": [
+      "Desktop/PowerTimeoutsView.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "48bc6d1696024dde47ace208f55e8227f62ba4a65a2b1e35382cfa93018f13ca"
+  },
+  "power.timeout.help": {
+    "Source": "首次登录时只修改当前电源计划中指定的项目。可选择预设时间，或自定义 1–1440 分钟。",
+    "Contexts": [
+      "Desktop/PowerTimeoutsView.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "e55a5b9778d90b9137cfae035b840def7600ed83cd3f428fcbc63aba6f03e5e8"
+  },
+  "power.timeout.ac": {
+    "Source": "接通电源",
+    "Contexts": [
+      "Core/PowerTimeouts.cs",
+      "Desktop/PowerTimeoutsView.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "e95e3b518b6dff29105cc11b1fbff1c996a0cf71277df8b624e51cb77283bf8d"
+  },
+  "power.timeout.dc": {
+    "Source": "使用电池",
+    "Contexts": [
+      "Core/PowerTimeouts.cs",
+      "Desktop/PowerTimeoutsView.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "6a587b090181691bf6a6df238a7b8ee6b1137338ff5b77967f793fe7f29da9dd"
+  },
+  "power.timeout.display": {
+    "Source": "关闭屏幕",
+    "Contexts": [
+      "Core/PowerTimeouts.cs",
+      "Desktop/PowerTimeoutsView.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "f04dd12623c43979e9716c3984fb2aec49961b75061ef185ebbc9043dac47577"
+  },
+  "power.timeout.sleep": {
+    "Source": "进入睡眠",
+    "Contexts": [
+      "Core/PowerTimeouts.cs",
+      "Desktop/PowerTimeoutsView.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "28e3a6bd8e4595fb324a7d5ce5d9b0ba7d3f33ed7d8f5dd7589cfbbeba2b5b67"
+  },
+  "power.timeout.hibernate": {
+    "Source": "睡眠后转入休眠",
+    "Contexts": [
+      "Core/PowerTimeouts.cs",
+      "Desktop/PowerTimeoutsView.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "f2164b9fd3bb684989fb7a7a0c4326c4d007000d910a3337806e76e271591873"
+  },
+  "power.timeout.disk": {
+    "Source": "关闭空闲硬盘",
+    "Contexts": [
+      "Core/PowerTimeouts.cs",
+      "Desktop/PowerTimeoutsView.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "57d5ae0625491dc654cc8b2508a15234a0a3b460624fa3c6569008a64fe493e5"
+  },
+  "power.timeout.keep": {
+    "Source": "保持原设置",
+    "Contexts": [
+      "Desktop/PowerTimeoutsView.xaml.cs",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "3fa51550de65c794f95c6be90982d6b6c256bbdb62a3e6a7021f146edd3e2647"
+  },
+  "power.timeout.never": {
+    "Source": "从不",
+    "Contexts": [
+      "Core/PowerTimeouts.cs",
+      "Desktop/PowerTimeoutsView.xaml.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "ab27425161a8da8433ce2e0e01d40b8d9c6ea0059e999ab38a84cead212c6cf2"
+  },
+  "power.timeout.adaptive": {
+    "Source": "不固定计时",
+    "Contexts": [
+      "Core/PowerTimeouts.cs",
+      "Desktop/PowerTimeoutsView.xaml.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "c9ee19c051e316b04f2fedb385dea7bd65892b97f1c371286afaca78b56e14c2"
+  },
+  "power.timeout.custom": {
+    "Source": "自定义",
+    "Contexts": [
+      "Desktop/PowerTimeoutsView.xaml.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "4eafa9e925b30bcdc99faefeb4a833b47194b0d4f6d7753cecfebea31a61d01a"
+  },
+  "power.timeout.minutes": {
+    "Source": "{0} 分钟",
+    "Contexts": [
+      "Core/PowerTimeouts.cs",
+      "Desktop/PowerTimeoutsView.xaml.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "c65627ead1308e825d49085c28f6d3281e7095976ae923be06152b0c7abc5b7f"
+  },
+  "power.timeout.invalid": {
+    "Source": "{0}（{1}）的分钟数无效。请输入 0 至 1440 的整数，不要添加前导零。",
+    "Contexts": [
+      "Core/PowerTimeouts.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "9b8d8c6995685596e3ad3a035e686cec5b46d4c05f079c00aedae2666f18b4f7"
+  },
+  "power.timeout.note": {
+    "Source": "此设置不会启用休眠。支持现代待机的设备建议保留原休眠设置。选择“不固定计时”后，Windows 仍可能根据电量自动休眠。部分设备或策略会忽略这些计时设置。",
+    "Contexts": [
+      "Desktop/PowerTimeoutsView.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "c4a67b3154e5f5746ed40830310a7aaff3cf4175b378ebde815ef36089b604e0"
+  },
+  "audio.volume": {
+    "Source": "首次登录时设置默认播放设备音量",
+    "Contexts": [
+      "Core/DeploymentPreferences.cs",
+      "Core/InitialAudio.cs",
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "37bb7776a5ade920bb7a2cd8d4cf0f77da6089199976d29c2ea9919bc573a590"
+  },
+  "audio.volumeHelp": {
+    "Source": "拖动滑块或输入 0 到 100 的整数。只在首次登录时设置一次，保留已有的静音状态。若没有可用的播放设备，将跳过设置。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "1f67c1adeff34fe87a1b5aa1324e15634a33c4f19855da6776a78a88c95b7228"
+  },
+  "audio.mute": {
+    "Source": "首次登录时将默认播放设备静音",
+    "Contexts": [
+      "Core/DeploymentPreferences.cs",
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "e795dddae8b4fa6c467fd1577c5ec29a55cf2443d1e10a54533a9052ea89ff26"
+  },
+  "audio.muteHelp": {
+    "Source": "可单独启用，也可同时设置音量。静音会影响该设备上的所有声音，取消静音后将使用设定的音量。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "72b8279725b0cfa933de2a55dac3a7c4a96a90179f53ef64f31e75c3c7513da1"
+  },
+  "audio.volumeRange": {
+    "Source": "首次登录音量必须是 0 到 100 之间的整数。",
+    "Contexts": [
+      "Core/InitialAudio.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "46a968d5e7932de0d0849642a520ea3ecfd168d63bec735b553c8b599298d6e0"
+  },
+  "v163.startupSound": {
+    "Source": "关闭 Windows 开机音",
+    "Contexts": [
+      "Core/Recommendations.cs",
+      "Core/StartupSoundSettings.cs",
+      "Desktop/HelpCatalog.cs",
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "c039cd5e707f0f7184e3061c4d312f199a02d4c620eb7e2f726694ce71a598b5"
+  },
+  "v163.startupSound.help": {
+    "Source": "仅关闭 Windows 11 的开机音，不影响系统提示音或主音量。未勾选时不写入此设置。",
+    "Contexts": [
+      "Desktop/HelpCatalog.cs",
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "cdc5cfeb1f315221f4529adf9f4b97b61a9fc4470bb71701c3b61c99dfb350ba"
+  },
+  "v163.startupSound.current": {
+    "Source": "当前：关闭 Windows 开机音。",
+    "Contexts": [
+      "Desktop/HelpCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "9eec8df1366354874286ebbfd4b31023e40ea443b83c312b88b851a035a3d35c"
+  },
+  "v163.startupSound.conflict": {
+    "Source": "额外 XML 已设置开机音。请停用对应条目或取消勾选“关闭 Windows 开机音”。",
+    "Contexts": [
+      "Core/StartupSoundSettings.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "69c2605de2e0ab61feaadb82793e4795b902fda7df33ac8755be109c261e5269"
+  },
+  "v163.startupSound.preserved": {
+    "Source": "已保留导入文件中的开机音设置。请先在原文件中核对 DisableStartupSound，再使用开机音开关。",
+    "Contexts": [
+      "Core/StartupSoundSettings.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "c22b8b8036f238320bc2b2a42decf38728be78ae86da09a8cc513a858380a66e"
+  },
+  "v163.clipboard.title": {
+    "Source": "剪贴板策略",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "affb8c7115ebcf7cc97ff04d6fa5f04d4f63c28ef5b93f149718da7d281c1a6e"
+  },
+  "v163.clipboard.history": {
+    "Source": "剪贴板历史记录 (Win+V)",
+    "Contexts": [
+      "Core/DeploymentPreferences.cs",
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "7ec0b7e6fe0230ab1ff8898b644979eb87d707c6bd934711af768b33100b92c6"
+  },
+  "v163.clipboard.sync": {
+    "Source": "跨设备同步剪贴板",
+    "Contexts": [
+      "Core/DeploymentPreferences.cs",
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "8634fdd52971a9cd0ec2514d92f3f0413b244ce4e846e7cbc2a9f125e42d3c2d"
+  },
+  "v163.clipboard.default": {
+    "Source": "不更改策略",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "5d931f1bfa631b4e349697cae4d1c6376406e6f49d8ebb8f842ab51136eb844a"
+  },
+  "v163.clipboard.allow": {
+    "Source": "允许用户启用",
+    "Contexts": [
+      "Core/DeploymentPreferences.cs",
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "e5f66d44f199cac3c3930ff67778ad275b00ff6e1732fa862e69005ea33d7b4f"
+  },
+  "v163.clipboard.block": {
+    "Source": "禁止使用",
+    "Contexts": [
+      "Core/DeploymentPreferences.cs",
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "c9623c24c59e7fde9f2e4a5111b2d2573ce25529cb76a266e37e62ed3f7318b1"
+  },
+  "v163.clipboard.help": {
+    "Source": "两项策略分别对所有用户生效。选择“允许用户启用”后，用户仍需在 Windows 设置中自行开启相应功能。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "7868d9e8c94490cbe8db8d41106c2a193f19ec8e9a302d5ed36c5809fa4e91d4"
+  },
+  "v163.clipboard.historyHelp": {
+    "Source": "禁止保存历史记录后，仍可正常复制和粘贴当前内容。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "59503d90b334678d0a3aec0bd981ddd894bfb21c5492da1d6f5da140bcd0c768"
+  },
+  "v163.clipboard.syncHelp": {
+    "Source": "启用同步后，剪贴板内容可通过云端在登录同一 Microsoft 或 Microsoft Entra 帐户的设备间共享。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "c0826185e33556dc7d598018c05ea754f47d86b0af20dc7f0830b76cff0a4dfe"
+  },
+  "v163.clipboard.support": {
+    "Source": "适用于 Windows 10 1809 及更高版本和 Windows 11 的专业版、企业版、教育版及 IoT 企业版（含 LTSC）。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "ba34a6cb5122115035b58592aec31379ae54afb753c765b524b978c7543c69e1"
+  },
+  "v163.clipboard.mixed": {
+    "Source": "已禁止保存历史记录，但仍允许跨设备同步。如需阻止剪贴板内容跨设备共享，请同时禁止同步。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "637dcbde8521864e372cc77236a6dfaaf0ab0735735af2611a4338affdf6d2df"
+  },
+  "v163.clipboard.invalidHistory": {
+    "Source": "请选择有效的剪贴板历史记录策略。",
+    "Contexts": [
+      "Core/ClipboardPolicies.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "a9c3f8cfe9b673a117248025e0daa7cdf68f15d86dc70a67562424e79b55fb15"
+  },
+  "v163.clipboard.invalidSync": {
+    "Source": "请选择有效的剪贴板跨设备同步策略。",
+    "Contexts": [
+      "Core/ClipboardPolicies.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "3b39d5a109938c8a437590a3fcbd6532655d6bd32c861021a5895d9f28734618"
+  },
+  "v163.search.filterEnabled": {
+    "Source": "仅已启用或已设置",
+    "Contexts": [
+      "Desktop/SettingsSearchWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "f99520e26aecef89bf571876c04b4008a167121295b7dc268a1f74837a34abe5"
+  },
+  "v163.search.filterChanged": {
+    "Source": "仅与默认值不同",
+    "Contexts": [
+      "Desktop/SettingsSearchWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "c91a6f629a70f0602820f81050001d2a1e85adfb7b7e42c54b8f4c24f946a92f"
+  },
+  "v163.search.filterHint": {
+    "Source": "与新建方案的默认值比较。两个筛选条件可以同时使用。",
+    "Contexts": [
+      "Desktop/SettingsSearchWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "f40bd8ac605a6ee4d1f2efb24961dc74a265cd048a78388117a8ab674b61c886"
+  },
+  "v163.search.current": {
+    "Source": "当前值",
+    "Contexts": [
+      "Desktop/SettingsSearchWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "1220fd233a032fe414328601303d11959dc843007b0025aebba23cc4fc6a8188"
+  },
+  "v163.search.on": {
+    "Source": "已勾选",
+    "Contexts": [
+      "Desktop/SettingsSearchState.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "6f2971e96350b9be4808c90e5b404eec19e0d11a9439b20bd657603bd88f6911"
+  },
+  "v163.search.off": {
+    "Source": "未勾选",
+    "Contexts": [
+      "Desktop/SettingsSearchState.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "87cd6dfa6f25b3db039f8df5f6cacf3672448b88f7246689fe6d57ee3992368d"
+  },
+  "v163.search.set": {
+    "Source": "已设置",
+    "Contexts": [
+      "Desktop/SettingsSearchState.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "e025f1ff719964251e8c51628470be0a921c72e6f67ba17d3e2364ae2e755f55"
+  },
+  "v163.search.inactive": {
+    "Source": "当前模式下不生效",
+    "Contexts": [
+      "Desktop/SettingsSearchState.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "f701367e325ea3ba706ee708db84225ddd9513a64484f2251a26357a1d44e3d5"
+  },
+  "v163.search.unrecognized": {
+    "Source": "无法识别的选项",
+    "Contexts": [
+      "Core/DeploymentPreferences.cs",
+      "Core/PowerTimeouts.cs",
+      "Desktop/SettingsSearchState.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "ae310d26b94a8afe0e0975df5f73241b3bda5d29ef5b14557f82679fdcec91b7"
+  },
+  "v163.sound.title": {
+    "Source": "声音与音量",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "54e742b0913cd48d9b461a44ce039b5bc50132c8f0b4f62e2a43baad0cfd7bbc"
+  },
+  "power.timeout.count": {
+    "Source": "已设置 {0} 项，共 8 项",
+    "Contexts": [
+      "Desktop/SettingsSearchCatalog.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "473fb25cb8d941766293653b009e380258ebf0cf10b74bd7387f64822a5aacc5"
+  },
+  "power.timeout.summary": {
+    "Source": "{0}（{1}）为{2}",
+    "Contexts": [
+      "Core/PowerTimeouts.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "8554037f6e52bf88dbde589adc1ae17f88e537070e9949a4002debf4553afd19"
+  },
+  "audio.volumeSummary": {
+    "Source": "首次登录音量 {0}%",
+    "Contexts": [
+      "Core/DeploymentPreferences.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "f6f8b2906ef729637609b0fcb52a9312de808cb7e5aa87162bc402bbe4c5a0a8"
+  },
+  "v163.clipboard.summary": {
+    "Source": "{0}（{1}）",
+    "Contexts": [
+      "Core/DeploymentPreferences.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "73d55515ac08cf1b47bafcfc4541a64f1f83c655845cf0375d2f9dc0f0df6344"
+  },
+  "deploy.preferences.conflict": {
+    "Source": "无法确认导入文件中的部署脚本会按预期运行。请检查重复文件、调用阶段和脚本内容。",
+    "Contexts": [
+      "Core/DeploymentPreferences.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "8caefe5af4c510a689cc8fdab4a9142306a2fd08d3464491c2ff9192aba52057"
+  },
+  "deploy.preferences.preserved": {
+    "Source": "已保留 {0}。文件内容或调用方式与内置设置不符，请在导出前核对原始脚本。",
+    "Contexts": [
+      "Core/DeploymentPreferences.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "c76fd013e1910429feffa175cc8c23bc4581c0405b42eb9b4feae89cedf4e758"
   }
 }

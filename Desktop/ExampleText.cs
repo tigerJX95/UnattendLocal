@@ -9,6 +9,12 @@ public static class ExampleText {
  public static readonly DependencyProperty ValueProperty=DependencyProperty.RegisterAttached("Value",typeof(string),typeof(ExampleText),new PropertyMetadata("",(_,_)=>CommandManager.InvalidateRequerySuggested()));
  public static void SetValue(DependencyObject target,string value)=>target.SetValue(ValueProperty,value);
  public static string GetValue(DependencyObject target)=>(string)target.GetValue(ValueProperty);
+ // Descriptive watermarks can contain notes or alternatives that are invalid input.
+ public static readonly DependencyProperty CopyValueProperty = DependencyProperty.RegisterAttached(
+  "CopyValue", typeof(string), typeof(ExampleText), new PropertyMetadata(null, (_, _) => CommandManager.InvalidateRequerySuggested()));
+ public static void SetCopyValue(DependencyObject target, string? value) => target.SetValue(CopyValueProperty, value);
+ public static string? GetCopyValue(DependencyObject target) => (string?)target.GetValue(CopyValueProperty);
+ public static string ExampleForCopy(TextBox editor) => GetCopyValue(editor) ?? GetValue(editor);
  public static readonly DependencyProperty CopyStatusProperty=DependencyProperty.RegisterAttached("CopyStatus",typeof(string),typeof(ExampleText),new PropertyMetadata(""));
  public static string GetCopyStatus(DependencyObject target)=>(string)target.GetValue(CopyStatusProperty);
  public static readonly DependencyProperty HasCopyErrorProperty=DependencyProperty.RegisterAttached("HasCopyError",typeof(bool),typeof(ExampleText),new PropertyMetadata(false));
@@ -36,10 +42,12 @@ public static class ExampleText {
   private void Clear(){timer.Stop();editor.SetValue(CopyStatusProperty,"");SetHasCopyError(editor,false);}
  }
  private sealed class CopyExampleCommand(bool copyContent=false):ICommand {
-  private string Text(TextBox editor)=>copyContent?editor.Text:GetValue(editor);
+  private string Text(TextBox editor)=>copyContent?editor.Text:ExampleForCopy(editor);
   public event EventHandler? CanExecuteChanged {add=>CommandManager.RequerySuggested+=value;remove=>CommandManager.RequerySuggested-=value;}
   public bool CanExecute(object? parameter) => parameter is TextBox editor
-   && (copyContent || GetAllowCopyExample(editor)) && !string.IsNullOrEmpty(Text(editor));
+   && editor.IsEnabled && editor.IsHitTestVisible
+   && (copyContent ? GetAllowCopyContent(editor) : !editor.IsReadOnly && GetAllowCopyExample(editor))
+   && !string.IsNullOrEmpty(Text(editor));
   public void Execute(object? parameter){
    if(parameter is not TextBox editor||!CanExecute(editor))return;
    try{Clipboard.SetText(Text(editor));feedback.GetValue(editor,e=>new Feedback(e)).Show(global::UnattendLocal.Localization.UiText.Source("text.8f6f8d979c98"));}

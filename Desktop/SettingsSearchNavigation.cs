@@ -28,7 +28,7 @@ public partial class MainWindow
     private void OpenSettingsSearch()
     {
         searchNavigationGeneration++; ClearSearchHighlight();
-        var dialog = new SettingsSearchWindow { Owner = this };
+        var dialog = new SettingsSearchWindow(vm.Plan, vm.Service) { Owner = this };
         if (dialog.ShowDialog() == true && dialog.Selected is {} selected) NavigateToSetting(selected);
     }
     private void NavigateToSetting(SettingSearchResult result, SettingNavigationMode mode = SettingNavigationMode.Search)

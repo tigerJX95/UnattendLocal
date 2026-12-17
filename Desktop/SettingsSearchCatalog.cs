@@ -2,12 +2,34 @@ using UnattendLocal.Core;
 using UnattendLocal.Localization;
 namespace UnattendLocal.Desktop;
 // Static labels only. Anchors correspond to named controls in MainWindow.xaml.
-public record SettingSearchResult(string Title, string Page, int PageIndex, string Target, string HelpId, string Aliases, string Description = "", string AppId = "")
+public record SettingSearchResult(string Title, string Page, int PageIndex, string Target, string HelpId, string Aliases, string Description = "", string AppId = "",
+    Func<InstallPlan, SearchSetting>? State = null)
 {
+    public string CurrentValue { get; init; } = "";
+    public bool HasValue => CurrentValue.Length != 0;
+    public bool IsConfigured { get; init; }
+    public bool IsChanged { get; init; }
     public string TooltipDescription => AppId.Length > 0 ? HelpText.RemovalDescription(Description) : HelpText.Paragraphs(Description);
 }
 public static class SettingsSearchCatalog
 {
+    internal static string Aliases(string terms, params string[] headingKeys) =>
+        string.Join(" ", headingKeys.Select(UiText.Source).SelectMany(title =>
+            new[] { title, UiText.TraditionalChineseText(title), UiText.EnglishText(title) }).Prepend(terms));
+
+    private static SearchSetting ClipboardState(string policy) => SearchSetting.LabeledChoice(policy, policy != ClipboardPolicies.Default,
+        [(ClipboardPolicies.Default, UiText.Source("v163.clipboard.default")), (ClipboardPolicies.Allow, UiText.Source("v163.clipboard.allow")),
+         (ClipboardPolicies.Block, UiText.Source("v163.clipboard.block"))]);
+
+    private static SearchSetting Timers(InstallPlan p)
+    {
+        string[] values = [p.PowerDisplayAcMinutes, p.PowerDisplayDcMinutes, p.PowerSleepAcMinutes, p.PowerSleepDcMinutes,
+            p.PowerHibernateAcMinutes, p.PowerHibernateDcMinutes, p.PowerDiskAcMinutes, p.PowerDiskDcMinutes];
+        int count = values.Count(v => !string.IsNullOrEmpty(v));
+        string id = string.Join("|", values);
+        return SearchSetting.LabeledChoice(id, count != 0, [(id, count == 0 ? UiText.Source("power.timeout.keep") : UiText.Format("power.timeout.count", count.ToString()))]);
+    }
+
     private static readonly SettingSearchResult[] Settings =
     [
         new(global::UnattendLocal.Localization.UiText.Source("v127.selection"), global::UnattendLocal.Localization.UiText.Source("text.32a2f4068ea1"), 3, "PeDiskSelectionMode", "diskmode", global::UnattendLocal.Localization.UiText.Source("v127.aliases"), global::UnattendLocal.Localization.UiText.Source("v127.help")),
@@ -177,7 +199,25 @@ public static class SettingsSearchCatalog
         new(global::UnattendLocal.Localization.UiText.Source("v121.pagefile"), "OOBE", 6, "CustomPageFileEditor", "", "pagefile virtual memory UseCustomPageFile 分页文件 虚拟内存" + " " + global::UnattendLocal.Localization.UiText.Source("text.794492d7befe")),
         new(global::UnattendLocal.Localization.UiText.Source("v121.pagefile.initial"), "OOBE", 6, "PageFileInitialEditor", "", "PageFileInitialMiB pagefile initial 分页文件 初始大小"),
         new(global::UnattendLocal.Localization.UiText.Source("v121.pagefile.maximum"), "OOBE", 6, "PageFileMaximumEditor", "", "PageFileMaximumMiB pagefile maximum 分页文件 最大大小"),
-        new(global::UnattendLocal.Localization.UiText.Source("text.c079556169d5"), "OOBE", 6, "SettingAnchor123", "systemsounds", global::UnattendLocal.Localization.UiText.Source("text.52fb1f0f39e9") + " " + global::UnattendLocal.Localization.UiText.Source("text.794492d7befe")),
+        new(UiText.Source("power.timeout.title"), "OOBE", 6, "PowerTimeoutsPanel", "",
+            Aliases("powercfg timeout AC DC monitor standby hibernate disk battery 关屏 熄屏 電源 超時 超时", "power.timeout.title", "power.timeout.ac", "power.timeout.dc", "power.timeout.display", "power.timeout.sleep", "power.timeout.hibernate", "power.timeout.disk", "text.8190df8a26b0"),
+            UiText.Source("power.timeout.help"), State: Timers),
+        new(UiText.Source("v163.startupSound"), "OOBE", 6, "DisableStartupSound", "startupsound",
+            Aliases("DisableStartupSound AuthUI boot sound startup sound 开机音 启动声音 開機音 啟動音", "v163.sound.title"), UiText.Source("v163.startupSound.help"),
+            State: p => SearchSetting.Toggle(p.DisableStartupSound)),
+        new(UiText.Source("audio.volume"), "OOBE", 6, "InitialVolumeToggle", "",
+            Aliases("volume audio level master 初始音量 主音量 音量", "v163.sound.title"), UiText.Source("audio.volumeHelp"),
+            State: p => SearchSetting.Number(p.SetInitialVolume ? p.InitialVolume : null, true, "%")),
+        new(UiText.Source("audio.mute"), "OOBE", 6, "InitialMuteToggle", "",
+            Aliases("mute silent 静音 靜音", "v163.sound.title"), UiText.Source("audio.muteHelp"), State: p => SearchSetting.Toggle(p.MuteAtFirstLogon)),
+        new(UiText.Source("v163.clipboard.history"), "OOBE", 6, "ClipboardHistoryPolicy", "",
+            Aliases("Win+V AllowClipboardHistory clipboard history", "v163.clipboard.title"), UiText.Source("v163.clipboard.historyHelp"),
+            State: p => ClipboardState(p.ClipboardHistoryPolicy)),
+        new(UiText.Source("v163.clipboard.sync"), "OOBE", 6, "ClipboardSyncPolicy", "",
+            Aliases("AllowCrossDeviceClipboard cloud clipboard sync 云剪贴板 雲端剪貼簿", "v163.clipboard.title"), UiText.Source("v163.clipboard.syncHelp"),
+            State: p => ClipboardState(p.ClipboardSyncPolicy)),
+        new(global::UnattendLocal.Localization.UiText.Source("text.c079556169d5"), "OOBE", 6, "SettingAnchor123", "systemsounds",
+            Aliases("TurnOffSystemSounds system sound scheme", "v163.sound.title", "text.52fb1f0f39e9", "text.794492d7befe")),
         new(global::UnattendLocal.Localization.UiText.Source("text.29d265ce3beb"), "OOBE", 6, "SettingAnchor124", "restartsignon", "DisableAutomaticRestartSignOn Disable Automatic Restart Sign On  " + " " + global::UnattendLocal.Localization.UiText.Source("text.794492d7befe")),
         new(global::UnattendLocal.Localization.UiText.Source("v159.firstLogonAnimation"), "OOBE", 6, "DisableFirstLogonAnimation", "", "EnableFirstLogonAnimation first sign-in animation 首次登录动画"),
         new(global::UnattendLocal.Localization.UiText.Source("text.4d0d421c643c"), "OOBE", 6, "SettingAnchor125", "deviceapps", "PreventDeviceApps Prevent Device Apps  " + " " + global::UnattendLocal.Localization.UiText.Source("text.794492d7befe")),
@@ -282,11 +322,8 @@ public static class SettingsSearchCatalog
         new(global::UnattendLocal.Localization.UiText.Source("text.79f6bbb2a4b8"), global::UnattendLocal.Localization.UiText.Source("text.2f8dd7280e0a"), 13, "SettingAnchor231", "customscripts", global::UnattendLocal.Localization.UiText.Source("text.7470daa5a767")),
         new(global::UnattendLocal.Localization.UiText.Source("text.e581099b978e"), global::UnattendLocal.Localization.UiText.Source("text.2f8dd7280e0a"), 13, "SettingAnchor232", "", "RestartExplorerAfterScripts Restart Explorer After Scripts  "),
         new(UiText.Source("xml.offlineDrivers.form"), UiText.Source("text.2f8dd7280e0a"), 13, "OfflineDriverForm", "", "offlineServicing DriverPaths PnpCustomizationsNonWinPE INF", UiText.Source("xml.offlineDrivers.help")),
-        new(UiText.Source("xml.startupSound.add"), UiText.Source("text.2f8dd7280e0a"), 13, "AddStartupSoundDraftButton", "", "DisableStartupSound AuthUI boot sound", UiText.Source("xml.startupSound.help")),
         new(UiText.Source("appAssociations.import"), UiText.Source("text.2f8dd7280e0a"), 13, "ImportDefaultAppAssociationsButton", "", "DISM Import-DefaultAppAssociations ProgID", UiText.Source("appAssociations.help")),
-        new(UiText.Source("setupLogs.open"), UiText.Source("text.3228ab6ef3f1"), 14, "SetupLogsButton", "", "Panther setupact setuperr SetupAPI CBS DISM CopyLogs " +
-            string.Join(" ", UiText.Source("setupLogs.section"), UiText.EnglishText(UiText.Source("setupLogs.section")),
-                UiText.TraditionalChineseText(UiText.Source("setupLogs.section"))), UiText.Source("setupCopyLogs.title")),
+        new(UiText.Source("setupLogs.open"), UiText.Source("text.3228ab6ef3f1"), 14, "SetupLogsButton", "", Aliases("Panther setupact setuperr SetupAPI CBS DISM CopyLogs", "setupLogs.section"), UiText.Source("setupCopyLogs.title")),
         new(global::UnattendLocal.Localization.UiText.Source("text.a78cc04ad5db"), global::UnattendLocal.Localization.UiText.Source("text.3228ab6ef3f1"), 14, "ExportManualFilename", "exportfilename", global::UnattendLocal.Localization.UiText.Source("text.18646a49a105")),
         new(global::UnattendLocal.Localization.UiText.Source("text.c6c90fe1aedd"), global::UnattendLocal.Localization.UiText.Source("text.3228ab6ef3f1"), 14, "ExportIsoButton", "exportiso", global::UnattendLocal.Localization.UiText.Source("text.7e8b1403f3e1")),
         new(global::UnattendLocal.Localization.UiText.Source("text.3228ab6ef3f1"), global::UnattendLocal.Localization.UiText.Source("text.3228ab6ef3f1"), 14, "SettingAnchor233", "", "   "),
@@ -297,25 +334,30 @@ public static class SettingsSearchCatalog
     public static IReadOnlyList<Category> Categories { get; } = new[] { new Category(null, global::UnattendLocal.Localization.UiText.Source("text.a1054434857f")) }
         .Concat(All.GroupBy(s => s.PageIndex).OrderBy(g => g.Key).Select(g => new Category(g.Key, g.First().Page))).ToArray();
     public static int? NormalizeCategory(int? pageIndex) => Categories.Any(c => c.PageIndex == pageIndex) ? pageIndex : null;
-    public static IReadOnlyList<SettingSearchResult> Search(string? query, int? pageIndex = null)
+    public static IReadOnlyList<SettingSearchResult> Search(string? query, int? pageIndex = null) =>
+        Search(All, query, pageIndex, false, false);
+
+    internal static IReadOnlyList<SettingSearchResult> Search(IReadOnlyList<SettingSearchResult> rows,
+        string? query, int? pageIndex, bool configuredOnly, bool changedOnly)
     {
         pageIndex = NormalizeCategory(pageIndex);
-        var settings = All.Where(s => !pageIndex.HasValue || s.PageIndex == pageIndex);
+        var settings = rows.Where(s => (!pageIndex.HasValue || s.PageIndex == pageIndex)
+            && (!configuredOnly || s.IsConfigured) && (!changedOnly || s.IsChanged));
         if (string.IsNullOrWhiteSpace(query)) return settings.OrderBy(s => s.PageIndex).ToArray();
 
         return settings.Where(s => SearchTextMatcher.Matches(
                 string.Join(" ", s.Title, s.Page, s.Aliases, s.Description,
-                    UiText.EnglishText(s.Title), UiText.EnglishText(s.Page), UiText.EnglishText(s.Description),
-                    UiText.TraditionalChineseText(s.Title), UiText.TraditionalChineseText(s.Page), UiText.TraditionalChineseText(s.Description)), query))
+                    UiText.EnglishText(s.Title), UiText.EnglishText(s.Page), UiText.EnglishText(s.Description), UiText.EnglishText(s.Aliases),
+                    UiText.TraditionalChineseText(s.Title), UiText.TraditionalChineseText(s.Page), UiText.TraditionalChineseText(s.Description), UiText.TraditionalChineseText(s.Aliases)), query))
             .OrderBy(s => Rank(s, query))
             .ThenBy(s => s.PageIndex).ToArray();
     }
 
     private static int Rank(SettingSearchResult result, string query)
     {
-        if (SearchTextMatcher.Exact(result.Title, query) ||
+        if (SearchTextMatcher.Exact(result.Title, query) || SearchTextMatcher.Exact(UiText.EnglishText(result.Title), query) ||
             SearchTextMatcher.Exact(UiText.TraditionalChineseText(result.Title), query)) return 0;
-        if (SearchTextMatcher.Matches(result.Title, query)) return 1;
+        if (SearchTextMatcher.Matches(result.Title, query) || SearchTextMatcher.Matches(UiText.TraditionalChineseText(result.Title), query)) return 1;
         return SearchTextMatcher.Matches(result.Aliases, query) ? 2 : 3;
     }
 }

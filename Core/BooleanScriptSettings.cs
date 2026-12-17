@@ -47,7 +47,7 @@ internal static class BooleanScriptSettings
         var result = new Dictionary<string,Template>();
         foreach (string property in Markers.Keys)
         {
-            var off = Configuration.Default with { };
+            var off = Configuration.Default with { SeparateStartupSound = true };
             typeof(Configuration).GetProperty(property)!.SetValue(off, false);
             var on = off with { };
             typeof(Configuration).GetProperty(property)!.SetValue(on, true);

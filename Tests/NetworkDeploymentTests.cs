@@ -130,9 +130,16 @@ static class NetworkDeploymentTests
             Check(recovery.StaticIPv4SubnetInput == (maskMode ? "/24" : "255.255.255.0"), "unified editor retains the typed format " + maskMode);
             recovery.StaticIPv4SubnetInput = maskMode ? "255.255.254.0" : "/23";
             Check(!recovery.HasStaticIPDeploymentWarning && Xml(recovery.Plan).Contains("192.168.100.1/23"), "changing format updates generated prefix " + maskMode);
-            recovery.Plan.UseStaticIPv4 = false; string previousInput = recovery.StaticIPv4SubnetInput;
-            recovery.StaticIPv4SubnetInput = "/25";
-            Check(recovery.StaticIPv4SubnetInput == previousInput, "disabled protocol cannot be changed by an edit binding " + maskMode);
+            recovery.Plan.UseStaticIPv4 = false;
+            recovery.StaticIPv4SubnetInput = maskMode ? "0.0.0.0" : "/0";
+            Check(!recovery.IsStaticIPv4 && !recovery.HasStaticIPDeploymentWarning && !Xml(recovery.Plan).Contains("Microsoft-Windows-TCPIP"),
+                "editing an inactive draft neither enables nor deploys it " + maskMode);
+            recovery.Plan.UseStaticIPv4 = true;
+            Reject(() => generator.Generate(recovery.Plan), "draft is validated once selected " + maskMode);
+            recovery.Plan.UseStaticIPv4 = false;
+            recovery.StaticIPv4SubnetInput = maskMode ? "255.255.252.0" : "/22";
+            recovery.Plan.UseStaticIPv4 = true;
+            Check(Xml(recovery.Plan).Contains("192.168.100.1/22"), "corrected draft is applied when re-enabled " + maskMode);
         }
         var readonlyRecovery = new MainViewModel { Plan = Plan() };
         readonlyRecovery.Plan.ImportedXml = new ImportedXml { StaticIPv4ReadOnly = true };

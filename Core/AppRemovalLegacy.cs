@@ -120,6 +120,7 @@ public static partial class AppRemovalSettings
         var baseline=XmlMerge.Read(imported.BaselineXml);
         var source=StaticIPv4Settings.PrepareMergeSource(XmlMerge.Read(imported.SourceXml),baseline,updated);
         JapaneseKeyboard.PreserveIndependentInput(source, baseline, updated);
+        StartupSoundSettings.PrepareMerge(source, baseline, updated, p);
         ImportedPeConversion.Prepare(p, source, baseline);
         ImportedPeConversion.PreserveBuildMetadata(source, baseline, updated);
         ComputerNamingSettings.UpgradeLegacyPrompt(source);

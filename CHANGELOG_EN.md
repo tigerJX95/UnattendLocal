@@ -2,6 +2,16 @@
 
 [Back to the README](README_EN.md) · [简体中文](CHANGELOG.md)
 
+## V1.63 Sound, power, clipboard and settings search
+
+- Control the Windows 11 startup sound and system event sounds separately under **OOBE → Sound and volume**. Older plans with the combined setting enabled retain both effects. Existing additional XML drafts remain editable. [#63](https://github.com/tigerJX95/UnattendLocal/issues/63)
+- Set the default playback volume or mute the device at first sign-in. The rounded slider and percentage field stay in sync from 0% to 100%. Adjusting volume alone preserves the mute state.
+- Configure screen, sleep, hibernation and idle disk timers separately for AC and battery power. For each of the eight timers, keep the existing value, select a preset or enter 1–1440 minutes. [Power and sound settings](docs/NativePreferences.md)
+- Manage clipboard history and cross-device sync independently. Keep the existing policy, let users opt in or block the feature.
+- Press Ctrl+F to see current settings. Filter by active or configured settings, changes from a new plan’s defaults, or both. Sensitive fields show only whether a value is present. [Settings search](docs/SettingsSearch.md)
+- XML import checks the contents and execution stage of built-in scripts, preserves unrecognized custom scripts and flags conflicts for review.
+- Enter static IP settings, the PE log path and custom layouts before enabling them. Copying an example now gives a paste-ready MAC address, subnet mask or PE log path. Read-only fields and guidance-only placeholders no longer advertise example copying.
+
 ## V1.62 Startup sound, Setup failure logs and default app associations
 
 - Add a draft to disable the Windows 11 startup sound under Custom scripts → Additional XML. It starts disabled. Enabling and confirming it leaves other system sounds unchanged. [#63](https://github.com/tigerJX95/UnattendLocal/issues/63)

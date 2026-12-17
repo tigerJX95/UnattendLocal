@@ -1,3 +1,4 @@
+using UnattendLocal.Localization;
 using UnattendLocal.Core;
 
 namespace UnattendLocal.Desktop;
@@ -81,6 +82,7 @@ public static class HelpCatalog
             new("edgefre", global::UnattendLocal.Localization.UiText.Source("text.6aadf835a13b"), global::UnattendLocal.Localization.UiText.Source("text.769b676dcb3a")),
             new("edgebackground", global::UnattendLocal.Localization.UiText.Source("text.d18749fcc693"), global::UnattendLocal.Localization.UiText.Source("text.65bfadaf9b4b")),
             new("longpaths", global::UnattendLocal.Localization.UiText.Source("text.38b14c74389b"), global::UnattendLocal.Localization.UiText.Source("text.34374f403b4f")),
+            new("startupsound", UiText.Source("v163.startupSound"), UiText.Source("v163.startupSound.help")),
             new("systemsounds", global::UnattendLocal.Localization.UiText.Source("text.aaa9a8f072bd"), global::UnattendLocal.Localization.UiText.Source("text.df56ec6a9c7d")),
             new("narrator",global::UnattendLocal.Localization.UiText.Source("text.d45604280001"),AdditionalSetupSettings.Description("UseNarrator")),
             new("edgeuninstall",global::UnattendLocal.Localization.UiText.Source("text.3c2010a271a7"),AdditionalSetupSettings.Description("MakeEdgeUninstallable")),
@@ -307,6 +309,7 @@ public static class HelpCatalog
             "edgefre" => plan.HideEdgeFre?global::UnattendLocal.Localization.UiText.Source("text.273d64d10e7d"):global::UnattendLocal.Localization.UiText.Source("text.6bdd4ae0a0f1"),
             "edgebackground" => plan.DisableEdgeStartupBoost?global::UnattendLocal.Localization.UiText.Source("text.6fe1109588ea"):global::UnattendLocal.Localization.UiText.Source("text.6bdd4ae0a0f1"),
             "longpaths" => plan.EnableLongPaths?global::UnattendLocal.Localization.UiText.Source("text.eb6e27cd7f88"):global::UnattendLocal.Localization.UiText.Source("text.56521605359b"),
+            "startupsound" => plan.DisableStartupSound ? UiText.Source("v163.startupSound.current") : UiText.Source("text.56521605359b"),
             "systemsounds" => plan.TurnOffSystemSounds?global::UnattendLocal.Localization.UiText.Source("text.391f659989af"):global::UnattendLocal.Localization.UiText.Source("text.56521605359b"),
             "faststartup" => plan.DisableFastStartup?global::UnattendLocal.Localization.UiText.Source("text.75d78575f38d"):global::UnattendLocal.Localization.UiText.Source("text.56521605359b"),
             "deviceencryption" => plan.PreventDeviceEncryption?global::UnattendLocal.Localization.UiText.Source("text.c2a90735bd65"):global::UnattendLocal.Localization.UiText.Source("text.d766ea6154ae"),

@@ -15,7 +15,7 @@ public class UserEntry : Observable {
  private bool _AllowEmptyPassword = false; public bool AllowEmptyPassword {get=>_AllowEmptyPassword;set=>Set(ref _AllowEmptyPassword,value);}
  private bool _NeedsPassword = false; public bool NeedsPassword {get=>_NeedsPassword;set=>Set(ref _NeedsPassword,value);}
 }
-public class InstallPlan : Observable {
+public partial class InstallPlan : Observable {
  private bool _DisableNewNtfsShortNames;
  public bool DisableNewNtfsShortNames { get=>_DisableNewNtfsShortNames; set=>Set(ref _DisableNewNtfsShortNames,value); }
  private bool _UseCustomPageFile;

@@ -194,15 +194,6 @@ public partial class MainWindow : Window {
  private void SetupLogsClick(object sender, RoutedEventArgs e) =>
   Run(() => new SetupLogWindow { Owner = this }.ShowDialog());
 
- private void AddStartupSoundDraftClick(object sender, RoutedEventArgs e) => Run(() =>
- {
-  if (vm.Plan.XmlComponents.Count >= AdditionalXmlSettings.MaxCount)
-   throw new ArgumentException(UiText.Source("text.e0be0678cd02"));
-  var draft = AdditionalXmlSettings.CreateStartupSoundDraft();
-  vm.Plan.XmlComponents.Add(draft);
-  vm.SelectedXmlComponent = draft;
-  vm.Status = UiText.Source("xml.startupSound.added");
- });
  private void CheckXmlComponentClick(object s,RoutedEventArgs e)=>Run(()=>{if(vm.SelectedXmlComponent is not {} row)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.d9c31bccd272"));_=AdditionalXmlSettings.Parse(row);vm.Status=global::UnattendLocal.Localization.UiText.Source("text.57e53e8bea9e");});
  private void QuickPresetClick(object s,RoutedEventArgs e){
   if(s is not FrameworkElement {Tag:string kind})return;
@@ -255,16 +246,20 @@ public partial class MainWindow : Window {
   AtomicFile.WriteAllText(dialog.FileName,PlanStore.Serialize(vm.Plan,answer==MessageBoxResult.Yes),new UTF8Encoding(false),overwrite);
   vm.Status=UiText.Source("text.9a986abbc474");
  });
+ // An unfinished numeric draft only blocks generation when its protocol is selected.
+ private bool HasBlockingInputError(FrameworkElement field) =>
+  field.IsEnabled && (field != StaticIPv6PrefixEditor || vm.IsStaticIPv6)
+  && System.Windows.Controls.Validation.GetHasError(field);
  private FrameworkElement? Invalid(DependencyObject root){
   if(root is UIElement element&&!element.IsEnabled)return null;
-  if(root is FrameworkElement field&&System.Windows.Controls.Validation.GetHasError(root))return field;
+  if(root is FrameworkElement field&&HasBlockingInputError(field))return field;
   for(int i=0;i<VisualTreeHelper.GetChildrenCount(root);i++){var invalid=Invalid(VisualTreeHelper.GetChild(root,i));if(invalid is not null)return invalid;}
   return null;
  }
  private FrameworkElement? FindInvalidConfigurationInput(){
   // Named controls retain binding errors even when their tab is not in the visual tree.
-  return SettingsSearchCatalog.All.Select(setting=>FindName(setting.Target)).OfType<FrameworkElement>()
-   .FirstOrDefault(field=>field.IsEnabled&&System.Windows.Controls.Validation.GetHasError(field))??Invalid(this);
+  return SettingsSearchCatalog.All.Select(setting=>FindName(setting.Target)).OfType<FrameworkElement>().Append(InitialVolumeEditor)
+   .FirstOrDefault(HasBlockingInputError)??Invalid(this);
  }
  private byte[] Generate(){
   if(FindInvalidConfigurationInput() is {} invalid)throw new ConfigurationValidationException(invalid.Name,global::UnattendLocal.Localization.UiText.Source("text.4f7678afdc63"));return vm.Service.Generate(vm.Plan);}
