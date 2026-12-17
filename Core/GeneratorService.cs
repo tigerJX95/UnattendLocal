@@ -67,6 +67,7 @@ public class GeneratorService {
   if(p.BypassNetwork&&p.AccountMode==global::UnattendLocal.Localization.UiText.Source("text.5f78e95b6bd9"))throw new ConfigurationValidationException(nameof(p.AccountMode),global::UnattendLocal.Localization.UiText.Source("text.83e750e69158"));
   if(p.AccountMode==global::UnattendLocal.Localization.UiText.Source("text.cdaa9a6700f6")&&p.PasswordExpiration==global::UnattendLocal.Localization.UiText.Source("text.5fb01e314f6b")&&(p.PasswordDays<1||p.PasswordDays>999))throw new ConfigurationValidationException(nameof(InstallPlan.PasswordDays), global::UnattendLocal.Localization.UiText.Source("text.d3f7ce11167b"));
   if(p.AccountMode==global::UnattendLocal.Localization.UiText.Source("text.cdaa9a6700f6")&&!p.AutoLogon&&!p.KeepSensitiveFiles)throw new ConfigurationValidationException(nameof(InstallPlan.KeepSensitiveFiles), global::UnattendLocal.Localization.UiText.Source("text.548f2416d7e2"));
+  var preferences=new DeploymentPreferences();
   var config=Configuration.Default with {
    Bloatwares=AppRemovalSettings.Build(generator,p),
    DeleteJunctions=p.DeleteJunctions,
@@ -83,7 +84,7 @@ public class GeneratorService {
    HidePowerShellWindows=p.HidePowerShellWindows,
    PreventDeviceEncryption=p.PreventDeviceEncryption,
    DisableFastStartup=p.DisableFastStartup,
-   EnableLongPaths=p.EnableLongPaths,TurnOffSystemSounds=p.TurnOffSystemSounds,
+   EnableLongPaths=p.EnableLongPaths,TurnOffSystemSounds=p.TurnOffSystemSounds,SeparateStartupSound=!p.LegacySoundBaseline,
    HideEdgeFre=p.HideEdgeFre,DisableEdgeStartupBoost=p.DisableEdgeStartupBoost,
    DisableDeliveryOptimizationPeers=p.DisableDeliveryOptimizationPeers,DisableFirstLogonAnimation=p.DisableFirstLogonAnimation,
    DisableWindowsUpdate=p.DisableWindowsUpdate,
@@ -97,7 +98,7 @@ public class GeneratorService {
    StickyKeysSettings=StickyKeySettings.Build(p),
    DisablePointerPrecision=p.DisablePointerPrecision,
    LockoutSettings=AccountLockoutPolicy.Build(p),
-   ScriptSettings=DeploymentTuningSettings.Build(p,legacyPePaging||legacyTargetChain||unguardedSelector),
+   ScriptSettings=preferences.Append(p,DeploymentTuningSettings.Build(p,legacyPePaging||legacyTargetChain||unguardedSelector)),
    TaskbarSearch=ShellSettings.Search(p.TaskbarSearch),
    TaskbarIcons=ShellSettings.Taskbar(p),StartTilesSettings=ShellSettings.Tiles(p),StartPinsSettings=ShellSettings.Pins(p),
    DisableWidgets=p.DisableWidgets,LeftTaskbar=p.LeftTaskbar,HideTaskViewButton=p.HideTaskViewButton,
@@ -116,6 +117,7 @@ public class GeneratorService {
    ProcessorArchitectures=ImmutableHashSet.Create(Enum.Parse<ProcessorArchitecture>(p.Architecture))
   };
   var doc=GeneratedPeSettings.Generate(generator,config,p,legacyTargetChain,previousFirmwareGuard,legacyMedia,legacyAnswerCopy,legacyBootExGuard);
+  preferences.Bind(doc);
   var ns=new XmlNamespaceManager(doc.NameTable);ns.AddNamespace("u","urn:schemas-microsoft-com:unattend");
   foreach(XmlElement oobe in doc.SelectNodes("//u:OOBE",ns)!) {
    SetOobe(doc,ns,oobe,"HideEULAPage",p.HideEula);
@@ -135,9 +137,11 @@ public class GeneratorService {
   WorkgroupSettings.Apply(doc,p);
   PeLogSettings.Apply(doc,p);
   NativePreferences.Apply(doc,p);
+  StartupSoundSettings.Apply(doc,p);
   AdditionalXmlSettings.Apply(doc,p);
   if(includeImport&&p.ImportedXml!=null){
    FirstLogonSettings.ValidateGenerated(p,doc);doc=ConfigurationValidationException.Read(nameof(p.ImportedXml),()=>AppRemovalSettings.MergeImported(p,doc));WorkgroupSettings.FinishImported(doc,p);NativePreferences.FinishImported(doc,p);
+   preferences.ValidateMerged(doc);
    if(!editableDraft){
     var finalNamespaces=new XmlNamespaceManager(doc.NameTable);finalNamespaces.AddNamespace("u",XmlMerge.Namespace);
     var credentialErrors=ImportedCredentialReview.FindErrors(doc,finalNamespaces);

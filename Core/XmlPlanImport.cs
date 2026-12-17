@@ -50,6 +50,8 @@ public static class XmlPlanImport {
   if(snapshot)ReconcileNativeSnapshot(doc,ns,p,notes);
   // Recheck native flags even when an older reversible note is present.
   BooleanScriptSettings.ReadIntoPlan(original,p,notes);
+  DeploymentPreferences.ReadIntoPlan(doc,p,notes);
+  var sound=StartupSoundSettings.ReadIntoPlan(doc,p,notes);
   // Credentials come from actual XML, never from form comments or the reversible settings note.
   ReadCredentials(doc,ns,p,notes);
   var firstLogonState=FirstLogonSettings.ReadIntoPlan(doc,p,notes);
@@ -101,6 +103,8 @@ public static class XmlPlanImport {
   // Generate an editable baseline without granting the user's risk consent.
   var clone=PlanStore.Deserialize(PlanStore.Serialize(p,true));clone.ImportedXml=null;
   if(snapshotPeCopiesOem)clone.UseConfigurationSet=true;
+  clone.LegacySoundBaseline=sound.Legacy;
+  clone.DisableStartupSound=sound.Native;
   clone.ConfirmWipeDisk=true;clone.ConfirmFormatPartition=true;clone.ConfirmDiskScript=true;
   string baseline="";
   try{
@@ -409,8 +413,17 @@ public static class XmlPlanImport {
   copy.Scripts=new(copy.Scripts.Where(s=>s.Enabled&&!s.IsRemovedType));
   if(copy.AccountMode!=global::UnattendLocal.Localization.UiText.Source("text.cdaa9a6700f6"))copy.Users.Clear();
   if(!WifiSettings.IsPreset(copy)){copy.Ssid="";copy.WifiPassword="";}
-  if(!copy.UseStaticIPv4){copy.UseStaticIPv4SubnetMask=false;copy.StaticIPv4SubnetMask="";}
+  // Keep unselected network drafts in the JSON plan only. Both protocols share the MAC.
+  if(!copy.UseStaticIPv4 && !copy.UseStaticIPv6)copy.StaticIPv4Mac="";
+  if(!copy.UseStaticIPv4){
+   copy.StaticIPv4Address=copy.StaticIPv4Gateway=copy.StaticIPv4Dns="";
+   copy.UseStaticIPv4SubnetMask=false;copy.StaticIPv4SubnetMask="";copy.StaticIPv4Prefix=24;
+  }
   else {copy.StaticIPv4Prefix=StaticIPv4Settings.EffectivePrefix(copy);if(!copy.UseStaticIPv4SubnetMask)copy.StaticIPv4SubnetMask="";}
+  if(!copy.UseStaticIPv6){
+   copy.StaticIPv6Address=copy.StaticIPv6Gateway=copy.StaticIPv6Dns="";
+   copy.StaticIPv6Prefix=64;
+  }
   if(!copy.UseSetupDrivers)copy.SetupDriverPaths="";
   if(!copy.UseWorkgroup)copy.WorkgroupName="";
   if(!copy.UsePeLogPath)copy.PeLogPath="";

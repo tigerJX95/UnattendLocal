@@ -75,7 +75,9 @@ JSON 选择保存敏感内容时保留片段。选择不保存时清空片段，
 
 ## Windows 11 开机音
 
-选择「添加关闭开机音草稿」，检查草稿中的 `Microsoft-Windows-Authentication-AuthUI` 组件和 `DisableStartupSound` 值。草稿默认停用。启用并确认额外 XML 后，导出会将该值写为 `true`，在 `specialize` 阶段生效。此设置保留其他系统声音。
+进入 **OOBE → 声音与音量**，勾选「关闭 Windows 开机音」。这会在 `specialize` 阶段写入 `Microsoft-Windows-Authentication-AuthUI/DisableStartupSound=true`。如需同时关闭系统事件的提示音，另行勾选「关闭系统提示音」。
+
+V1.62 的额外 XML 草稿仍可使用。已启用的草稿与新开关同时设置开机音时，导出前需保留其中一项。旧方案中合并控制的开机音和系统提示音会拆分显示，之后可以分别调整。
 
 ## English
 
@@ -95,4 +97,6 @@ The editor lists only the passes supported by the selected component. Changing t
 
 ### Windows 11 startup sound
 
-Add the startup sound draft and review the `Microsoft-Windows-Authentication-AuthUI` component. Enable the draft and confirm additional XML to export `DisableStartupSound` as `true` in the `specialize` pass. Other system sounds remain unchanged.
+Under **OOBE → Sound and volume**, choose **Turn off the Windows startup sound** to write `Microsoft-Windows-Authentication-AuthUI/DisableStartupSound=true` during `specialize`. Select **Turn off system event sounds** separately to use the No Sounds scheme.
+
+Existing V1.62 startup sound drafts remain editable. When a draft already controls the setting, disable that entry or clear the new checkbox before export. Legacy plans with the combined option enabled retain both effects and allow separate edits.

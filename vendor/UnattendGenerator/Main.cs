@@ -357,6 +357,8 @@ public record class Configuration(
 {
   public bool DisableDeliveryOptimizationPeers { get; init; }
   public bool DisableFirstLogonAnimation { get; init; }
+  // Preserve the upstream combined behavior unless the caller manages startup independently.
+  public bool SeparateStartupSound { get; init; }
 
   public static Configuration Default => new(
     LanguageSettings: new InteractiveLanguageSettings(),

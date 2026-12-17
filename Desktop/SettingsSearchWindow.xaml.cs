@@ -1,3 +1,4 @@
+using UnattendLocal.Core;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -8,7 +9,7 @@ namespace UnattendLocal.Desktop;
 
 public partial class SettingsSearchWindow : Window
 {
-    private readonly SettingsSearchSession session = new();
+    private readonly SettingsSearchSession session;
     private readonly DispatcherTimer refreshTimer = new() { Interval = TimeSpan.FromMilliseconds(120) };
     private bool ready, composing;
     private bool categoryChangedInDropDown;
@@ -16,8 +17,11 @@ public partial class SettingsSearchWindow : Window
     public SettingSearchResult? Selected { get; private set; }
     private int? PageIndex => (CategoryPicker.SelectedItem as SettingsSearchCatalog.Category)?.PageIndex;
 
-    public SettingsSearchWindow()
+    public SettingsSearchWindow() : this(InstallPlan.New(), new GeneratorService()) { }
+
+    public SettingsSearchWindow(InstallPlan plan, GeneratorService service)
     {
+        session = new SettingsSearchSession(plan, service);
         InitializeComponent();
         Language = XmlLanguage.GetLanguage(UiText.Language);
         CategoryPicker.ItemsSource = SettingsSearchCatalog.Categories;
@@ -39,6 +43,7 @@ public partial class SettingsSearchWindow : Window
     }
 
     private void FocusQuery() { QueryBox.Focus(); QueryBox.SelectAll(); }
+    private void FilterChanged(object sender, RoutedEventArgs e) => RequestRefresh(immediate: true);
     private void QueryChanged(object sender, TextChangedEventArgs e) => RequestRefresh();
     private void CategoryChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -66,7 +71,7 @@ public partial class SettingsSearchWindow : Window
         if (!ready) return;
         pressedResult = null;
         refreshTimer.Stop();
-        session.Request(QueryBox.Text, PageIndex);
+        session.Request(QueryBox.Text, PageIndex, ConfiguredOnly.IsChecked == true, ChangedOnly.IsChecked == true);
         Results.IsEnabled = false;
         CountText.Text = global::UnattendLocal.Localization.UiText.Translate(composing ? global::UnattendLocal.Localization.UiText.Source("text.a76384631aba") : global::UnattendLocal.Localization.UiText.Source("text.17b50b3fb946"));
         if (composing) return;

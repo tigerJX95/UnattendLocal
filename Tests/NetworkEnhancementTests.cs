@@ -68,7 +68,7 @@ static class NetworkEnhancementTests
         Check(vm.IsStaticIPv4 && vm.StaticIPv4SubnetInput == "/24", "legacy prefix projects into unified editor");
         vm.Plan.UseStaticIPv4SubnetMask = true; vm.Plan.StaticIPv4SubnetMask = "255.255.255.0";
         Check(vm.StaticIPv4SubnetInput == "255.255.255.0" && events.Contains(nameof(vm.StaticIPv4SubnetInput)) && vm.HelpTips["staticmask"].ToString()!.Contains("255.255.255.0"), "legacy mask restore refreshes unified binding and help");
-        vm.Plan.UseStaticIPv4 = false; Check(!vm.IsStaticIPv4 && vm.StaticIPv4SubnetInput == "255.255.255.0", "unified editor disabled with network option");
+        vm.Plan.UseStaticIPv4 = false; Check(!vm.IsStaticIPv4 && vm.StaticIPv4SubnetInput == "255.255.255.0", "network option off retains the draft without applying it");
         var recommendation = PlanStore.Deserialize(PlanStore.Serialize(snap, true)); Recommendations.Apply(recommendation, "wired");
         Check(recommendation.UseStaticIPv4SubnetMask && recommendation.StaticIPv4SubnetMask == snap.StaticIPv4SubnetMask, "recommendations preserve explicit network mask");
         foreach (string term in new[] { "子网掩码", "subnet mask", "StaticIPv4SubnetMask", "255.255.255.0" }) Check(SettingsSearchCatalog.Search(term).Any(r => r.Target == "StaticIPv4SubnetEditor"), "mask setting searchable " + term);

@@ -47,9 +47,11 @@ static class UnifiedSubnetTests
             oldVm.StaticIPv4SubnetInput=zero;Check(oldVm.HasStaticIPDeploymentWarning&&oldVm.StaticIPv4SubnetInput==zero,"zero warning retains format "+zero);Reject(oldVm.Plan,"zero export blocked "+zero);
             oldVm.StaticIPv4SubnetInput="255.255.255.240";Check(!oldVm.HasStaticIPDeploymentWarning&&oldVm.StaticIPv4SubnetPreview.Contains("192.168.100.16/28"),"correction immediately updates warning and preview "+zero);
         }
-        var detached=Plan();detached.UseStaticIPv4=false;var protectedVm=new MainViewModel{Plan=detached};before=PlanStore.Serialize(detached,true);protectedVm.StaticIPv4SubnetInput="/25";
-        Check(PlanStore.Serialize(detached,true)==before,"disabled input cannot change values");
-        detached.UseStaticIPv4=true;detached.ImportedXml=new ImportedXml{StaticIPv4ReadOnly=true};before=PlanStore.Serialize(detached,true);protectedVm.StaticIPv4SubnetInput="/25";
+        var detached=Plan();detached.UseStaticIPv4=false;var protectedVm=new MainViewModel{Plan=detached};protectedVm.StaticIPv4SubnetInput="/25";
+        Check(protectedVm.StaticIPv4SubnetInput=="/25" && !detached.UseStaticIPv4 && !Xml(detached).Contains("Microsoft-Windows-TCPIP"),"pre-filled mask stays inactive until selected");
+        detached.UseStaticIPv4=true;
+        Check(Xml(detached).Contains("192.168.100.20/25"),"enabling a protocol applies the edited draft");
+        detached.ImportedXml=new ImportedXml{StaticIPv4ReadOnly=true};before=PlanStore.Serialize(detached,true);protectedVm.StaticIPv4SubnetInput="/26";
         Check(PlanStore.Serialize(detached,true)==before,"read-only input cannot change values");
         foreach(string query in new[]{"子网掩码","前缀长度","StaticIPv4Prefix","subnet mask","CIDR","/24"})
             Check(SettingsSearchCatalog.Search(query).Count(r=>r.Target=="StaticIPv4SubnetEditor")==1,"single destination for both input aliases "+query);

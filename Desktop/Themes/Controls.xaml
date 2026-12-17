@@ -29,6 +29,97 @@
     </ControlTemplate></Setter.Value></Setter>
     <Style.Triggers><Trigger Property="Orientation" Value="Horizontal"><Setter Property="Width" Value="Auto"/><Setter Property="Height" Value="14"/></Trigger></Style.Triggers>
   </Style>
+  <!-- Keep the entire row clickable. The two 6-DIP rails extend under the
+       22-DIP thumb to avoid gaps at intermediate values and at either end. -->
+  <Style x:Key="VolumeRail" TargetType="RepeatButton">
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Grid Background="Transparent">
+            <Border Height="6" CornerRadius="3" VerticalAlignment="Center" x:Name="Rail" Margin="-11,0,0,0"
+                    Background="{TemplateBinding Background}" IsHitTestVisible="False"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Command" Value="{x:Static Slider.DecreaseLarge}">
+              <Setter TargetName="Rail" Property="Margin" Value="0,0,-11,0"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="VolumeKnob" TargetType="Thumb">
+    <Setter Property="Width" Value="22"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Thumb">
+          <Grid Background="Transparent">
+            <Ellipse x:Name="Ring" Width="20" Height="20" Stroke="{DynamicResource BorderBrush}"
+                     Fill="{DynamicResource SurfaceBrush}"/>
+            <Ellipse x:Name="Dot" Width="12" Height="12" Fill="{DynamicResource AccentBrush}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource AccentBrush}"/>
+              <Setter TargetName="Dot" Property="Width" Value="14"/>
+              <Setter TargetName="Dot" Property="Height" Value="14"/>
+            </Trigger>
+            <Trigger Property="IsDragging" Value="True">
+              <Setter TargetName="Dot" Property="Width" Value="10"/>
+              <Setter TargetName="Dot" Property="Height" Value="10"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource DisabledBrush}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="InitialVolumeSliderStyle" TargetType="Slider">
+    <Setter Property="Height" Value="32"/>
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+    <Setter Property="Background" Value="{DynamicResource SecondaryBrush}"/>
+    <Setter Property="FocusVisualStyle">
+      <Setter.Value>
+        <Style TargetType="Control">
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="Control">
+                <Border BorderThickness="1" BorderBrush="{DynamicResource AccentBrush}" CornerRadius="8"/>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Slider">
+          <Track x:Name="PART_Track" Orientation="Horizontal" IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
+            <Track.DecreaseRepeatButton>
+              <RepeatButton Style="{StaticResource VolumeRail}" Background="{TemplateBinding Foreground}"
+                            Command="{x:Static Slider.DecreaseLarge}"/>
+            </Track.DecreaseRepeatButton>
+            <Track.IncreaseRepeatButton>
+              <RepeatButton Style="{StaticResource VolumeRail}" Background="{TemplateBinding Background}" Opacity="0.7"
+                            Command="{x:Static Slider.IncreaseLarge}"/>
+            </Track.IncreaseRepeatButton>
+            <Track.Thumb>
+              <Thumb Style="{StaticResource VolumeKnob}"/>
+            </Track.Thumb>
+          </Track>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource DisabledBrush}"/>
+              <Setter TargetName="PART_Track" Property="Opacity" Value="0.5"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
   <Style TargetType="Window"><Setter Property="Background" Value="{DynamicResource CanvasBrush}"/><Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/><Setter Property="UseLayoutRounding" Value="True"/></Style>
   <Style TargetType="TextBlock"><Setter Property="ToolTipService.InitialShowDelay" Value="350"/><Setter Property="ToolTipService.ShowDuration" Value="45000"/></Style>
   <Style x:Key="ExplanationText" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
@@ -92,10 +183,22 @@
       </Border>
       <ControlTemplate.Triggers><Trigger Property="Text" Value=""><Setter TargetName="Example" Property="Visibility" Value="Visible"/></Trigger>
         <Trigger Property="local:ExampleText.Value" Value=""><Setter TargetName="Example" Property="Visibility" Value="Collapsed"/></Trigger>
+        <Trigger Property="local:ExampleText.Value" Value="{x:Null}"><Setter TargetName="Example" Property="Visibility" Value="Collapsed"/></Trigger>
+        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="CopyExampleHint" Property="Visibility" Value="Collapsed"/></Trigger>
+        <Trigger Property="IsReadOnly" Value="True"><Setter TargetName="CopyExampleHint" Property="Visibility" Value="Collapsed"/></Trigger>
+        <Trigger Property="IsHitTestVisible" Value="False"><Setter TargetName="CopyExampleHint" Property="Visibility" Value="Collapsed"/></Trigger>
       </ControlTemplate.Triggers>
     </ControlTemplate></Setter.Value></Setter>
     <Style.Triggers>
       <Trigger Property="local:ExampleText.Value" Value=""><Setter Property="ContextMenu" Value="{x:Null}"/></Trigger>
+      <Trigger Property="IsReadOnly" Value="True"><Setter Property="ContextMenu" Value="{x:Null}"/></Trigger>
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="local:ExampleText.AllowCopyExample" Value="False"/>
+          <Condition Property="local:ExampleText.AllowCopyContent" Value="False"/>
+        </MultiTrigger.Conditions>
+        <Setter Property="ContextMenu" Value="{x:Null}"/>
+      </MultiTrigger>
     </Style.Triggers>
   </Style>
   <Style TargetType="PasswordBox">

@@ -9,7 +9,7 @@
       </ComboBox>
       <TextBox Grid.Column="1" x:Name="QueryBox" Margin="0" Padding="10,5" Style="{StaticResource ExampleEditor}" CaretBrush="Transparent"
                VerticalContentAlignment="Center"
-               loc:ExampleText.Value="{loc:Source text.a6b7799f21f4}" TextChanged="QueryChanged"
+               loc:ExampleText.AllowCopyExample="False" loc:ExampleText.Value="{loc:Source text.a6b7799f21f4}" TextChanged="QueryChanged"
                AutomationProperties.Name="{loc:Text text.a6b7799f21f4}">
         <TextBox.ToolTip><ToolTip ContentTemplate="{x:Null}" Content="{loc:Text text.654d7d104cfe}"/></TextBox.ToolTip>
       </TextBox>
@@ -21,10 +21,25 @@
               StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform"/>
       </Button>
     </Grid>
-    <TextBlock Grid.Row="1" x:Name="CountText" Foreground="{DynamicResource SecondaryBrush}" Margin="0,0,0,10" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    <StackPanel Grid.Row="1">
+      <WrapPanel Margin="0,0,0,8">
+        <CheckBox x:Name="ConfiguredOnly" Content="{loc:Source v163.search.filterEnabled}" Margin="0,0,20,0"
+                  Checked="FilterChanged" Unchecked="FilterChanged"/>
+        <CheckBox x:Name="ChangedOnly" Content="{loc:Source v163.search.filterChanged}"
+                  ToolTip="{loc:Source v163.search.filterHint}" Checked="FilterChanged" Unchecked="FilterChanged"/>
+      </WrapPanel>
+      <TextBlock x:Name="CountText" Foreground="{DynamicResource SecondaryBrush}" Margin="0,0,0,10" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    </StackPanel>
     <ListBox Grid.Row="2" x:Name="Results" SelectionChanged="ResultSelectionChanged" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" PreviewMouseLeftButtonDown="ResultPressed" PreviewMouseLeftButtonUp="ResultReleased" MouseLeave="ResultsMouseLeave" BorderBrush="{DynamicResource BorderBrush}" Background="{DynamicResource SurfaceBrush}" AutomationProperties.Name="{loc:Text text.4ec864845901}">
       <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="8,7">
-        <TextBlock Text="{loc:Display Value={Binding Title}}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <TextBlock Text="{loc:Display Value={Binding Title}}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock Grid.Column="1" Margin="12,0,0,0" MaxWidth="205" TextWrapping="Wrap" TextAlignment="Right"
+                     Visibility="{Binding HasValue,Converter={StaticResource VisibleWhen}}"
+                     Foreground="{DynamicResource AccentTextBrush}" Text="{loc:Display Value={Binding CurrentValue}}"
+                     ToolTip="{loc:Source v163.search.current}"/>
+        </Grid>
         <TextBlock Text="{loc:Display Value={Binding Page}, FormatKey=text.52a4b86f013a}" Foreground="{DynamicResource AccentTextBrush}" Margin="0,4,0,0"/>
         <TextBlock Text="{loc:Display Value={Binding Description}}" Foreground="{DynamicResource SecondaryBrush}" FontSize="12" TextWrapping="Wrap" MaxHeight="42" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"><TextBlock.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Display Value={Binding TooltipDescription}}" TextWrapping="Wrap"/></ToolTip></TextBlock.ToolTip></TextBlock>
       </StackPanel></DataTemplate></ListBox.ItemTemplate>

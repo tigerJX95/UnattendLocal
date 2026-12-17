@@ -77,7 +77,7 @@ public static class NativePreferences
     public static void UpdateImportState(ImportedXml data, Source[] sources)
     { data.PowerPlanReadOnly = !sources[0].Known; data.ErrorReportingReadOnly = !sources[1].Known; data.NativePreferencesImportVersion = 1; }
     public static string Summary(InstallPlan p, Setting s) => global::UnattendLocal.Localization.UiText.Concat(new object?[] { s.Label, "：", (ExtraOwns(p, s) ? Mode(p,s)==Default?global::UnattendLocal.Localization.UiText.Source("text.c8e1f0769ccb"):global::UnattendLocal.Localization.UiText.Source("text.25455c09b6ca") : !CanEdit(p, s) ? global::UnattendLocal.Localization.UiText.Source("text.e1b689224a43") : s.Power&&Mode(p,s)==Custom&&!ValidGuid(p.CustomPowerPlanGuid)?global::UnattendLocal.Localization.UiText.Source("text.b7a253a46b49"): Mode(p, s) + (s.Power && p.PowerPlanMode == Custom ? "（" + p.CustomPowerPlanGuid + "）" : "") + "。") },new bool[]{false,false,false});
-    private static XmlElement Component(XmlDocument doc,string name,string architecture)
+    internal static XmlElement Component(XmlDocument doc,string name,string architecture)
     {
         if(!doc.DocumentElement!.ChildNodes.OfType<XmlElement>().Any(e=>e.LocalName=="settings"&&e.NamespaceURI==XmlMerge.Namespace&&e.GetAttribute("pass")=="specialize"))
         {

@@ -570,7 +570,7 @@
           <Border Style="{StaticResource Card}"><StackPanel>
             <TextBlock Text="{loc:Text text.37088e229578}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12"/>
             <CheckBox x:Name="PeLogCheck" Content="{loc:Source text.07621dfb3fff}" IsChecked="{Binding Plan.UsePeLogPath}" IsEnabled="{Binding CanEditPeLog}" ToolTip="{Binding HelpTips[pelog]}"/>
-            <TextBox x:Name="PeLogEditor" Text="{Binding Plan.PeLogPath,UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsPeLog}" MaxLength="259" local:ExampleText.Value="{loc:Source example.peLog}" Style="{StaticResource ExampleEditor}" ToolTip="{Binding HelpTips[pelog]}"/>
+            <TextBox x:Name="PeLogEditor" Text="{Binding Plan.PeLogPath,UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditPeLog}" MaxLength="259" local:ExampleText.Value="{loc:Source example.peLog}" local:ExampleText.CopyValue="D:\SetupLogs" Style="{StaticResource ExampleEditor}" ToolTip="{Binding HelpTips[pelog]}"/>
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.ffd9e330d411}"/>
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Display Value={Binding PeLogSummary}}"/>
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.75360e2ed8d1}" Visibility="{Binding HasReadonlyPeLog,Converter={StaticResource VisibleWhen}}" Foreground="{DynamicResource WarningBrush}"/>
@@ -916,8 +916,8 @@
             <Border Style="{StaticResource Card}"><StackPanel>
               <TextBlock x:Name="StaticIPv4Section" Text="{loc:Text text.503eb6ba7ae8}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12"/>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.700f3a95e582}"/>
-              <StackPanel IsEnabled="{Binding IsStaticIP}"><TextBlock Text="{loc:Text text.6f8b2a4c7a0a}" Foreground="{DynamicResource SecondaryBrush}"/>
-                <TextBox x:Name="StaticIPv4MacEditor" Text="{Binding Plan.StaticIPv4Mac,UpdateSourceTrigger=PropertyChanged}" MaxLength="32" local:ExampleText.Value="{loc:Source example.mac}" Style="{StaticResource ExampleEditor}" ToolTip="{Binding HelpTips[staticmac]}"/>
+              <StackPanel IsEnabled="{Binding CanEditStaticIPv4}"><TextBlock Text="{loc:Text text.6f8b2a4c7a0a}" Foreground="{DynamicResource SecondaryBrush}"/>
+                <TextBox x:Name="StaticIPv4MacEditor" Text="{Binding Plan.StaticIPv4Mac,UpdateSourceTrigger=PropertyChanged}" MaxLength="32" local:ExampleText.Value="{loc:Source example.mac}" local:ExampleText.CopyValue="02-00-00-00-00-10" Style="{StaticResource ExampleEditor}" ToolTip="{Binding HelpTips[staticmac]}"/>
               </StackPanel>
               <TextBlock x:Name="StaticIPDeploymentWarningText" Style="{StaticResource ExplanationText}" Text="{loc:Display Value={Binding StaticIPDeploymentWarning}}" Foreground="{DynamicResource ErrorBrush}" FontWeight="SemiBold" Visibility="{Binding HasStaticIPDeploymentWarning,Converter={StaticResource VisibleWhen}}"/>
               <TabControl x:Name="IPProtocolTabs" SelectedIndex="0" Margin="0" Padding="0" BorderThickness="0">
@@ -963,11 +963,11 @@
                 </Style></TabControl.Style>
                 <TabItem x:Name="IPv4ProtocolTab" Header="{loc:Source text.5c26aea1497d}" AutomationProperties.Name="{loc:Text text.5c26aea1497d}"><StackPanel Margin="0" TextElement.Foreground="{DynamicResource ForegroundBrush}" TextElement.FontWeight="Normal">
               <CheckBox x:Name="StaticIPv4Enabled" Content="{loc:Source text.ad8c0ed84b97}" IsChecked="{Binding Plan.UseStaticIPv4}" IsEnabled="{Binding CanEditStaticIPv4}" ToolTip="{Binding HelpTips[staticipv4]}"/>
-              <StackPanel IsEnabled="{Binding IsStaticIPv4}">
+              <StackPanel IsEnabled="{Binding CanEditStaticIPv4}">
                 <TextBlock Text="{loc:Text text.854560512c0a}" Foreground="{DynamicResource SecondaryBrush}"/>
                 <TextBox x:Name="StaticIPv4AddressEditor" Text="{Binding Plan.StaticIPv4Address,UpdateSourceTrigger=PropertyChanged}" MaxLength="32" local:ExampleText.Value="192.168.10.20" Style="{StaticResource ExampleEditor}" ToolTip="{Binding HelpTips[staticipv4]}"/>
                 <TextBlock Text="{loc:Text text.433752fe2112}" Foreground="{DynamicResource SecondaryBrush}"/>
-                <TextBox x:Name="StaticIPv4SubnetEditor" Text="{Binding StaticIPv4SubnetInput,UpdateSourceTrigger=PropertyChanged}" MaxLength="32" local:ExampleText.Value="{loc:Source example.mask}" Style="{StaticResource ExampleEditor}" ToolTip="{Binding HelpTips[staticmask]}"/>
+                <TextBox x:Name="StaticIPv4SubnetEditor" Text="{Binding StaticIPv4SubnetInput,UpdateSourceTrigger=PropertyChanged}" MaxLength="32" local:ExampleText.Value="{loc:Source example.mask}" local:ExampleText.CopyValue="255.255.255.0" Style="{StaticResource ExampleEditor}" ToolTip="{Binding HelpTips[staticmask]}"/>
                 <TextBlock Text="{loc:Text text.3b1323f1d85d}" Style="{StaticResource ExplanationText}" Foreground="{DynamicResource SecondaryBrush}"/>
                 <TextBlock Text="{loc:Text text.84a0a530e74a}" Foreground="{DynamicResource SecondaryBrush}"/>
                 <TextBox x:Name="StaticIPv4GatewayEditor" Text="{Binding Plan.StaticIPv4Gateway,UpdateSourceTrigger=PropertyChanged}" MaxLength="32" local:ExampleText.Value="192.168.10.1" Style="{StaticResource ExampleEditor}" ToolTip="{Binding DataContext.HelpTips[staticgateway],RelativeSource={RelativeSource AncestorType=Window}}"/>
@@ -981,7 +981,7 @@
                 </StackPanel></TabItem>
                 <TabItem x:Name="IPv6ProtocolTab" Header="{loc:Source text.86842eb7e81d}" AutomationProperties.Name="{loc:Text text.86842eb7e81d}"><StackPanel Margin="0" TextElement.Foreground="{DynamicResource ForegroundBrush}" TextElement.FontWeight="Normal">
                   <CheckBox x:Name="StaticIPv6Enabled" Content="{loc:Source text.faf7f18f9d85}" IsChecked="{Binding Plan.UseStaticIPv6}" IsEnabled="{Binding CanEditStaticIPv4}" ToolTip="{Binding HelpTips[staticipv6]}"/>
-                  <StackPanel IsEnabled="{Binding IsStaticIPv6}">
+                  <StackPanel IsEnabled="{Binding CanEditStaticIPv4}">
                     <TextBlock Text="{loc:Text text.26a7e470e7b8}"/><TextBox x:Name="StaticIPv6AddressEditor" Text="{Binding Plan.StaticIPv6Address,UpdateSourceTrigger=PropertyChanged}" MaxLength="64" local:ExampleText.Value="2001:db8:10::20" Style="{StaticResource ExampleEditor}" ToolTip="{Binding HelpTips[staticipv6]}"/>
                     <TextBlock Text="{loc:Text text.b5d27534cdc1}"/><TextBox x:Name="StaticIPv6PrefixEditor" Style="{StaticResource ExampleEditor}" Text="{Binding Plan.StaticIPv6Prefix,UpdateSourceTrigger=PropertyChanged,ValidatesOnExceptions=True}" ToolTip="{Binding HelpTips[staticv6prefix]}"/>
                     <TextBlock Text="{loc:Text text.c900365a0524}"/><TextBox x:Name="StaticIPv6GatewayEditor" Text="{Binding Plan.StaticIPv6Gateway,UpdateSourceTrigger=PropertyChanged}" MaxLength="64" local:ExampleText.Value="fe80::1" Style="{StaticResource ExampleEditor}" ToolTip="{Binding HelpTips[staticv6gateway]}"/>
@@ -1157,7 +1157,62 @@
               </StackPanel>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.fb7184ff25b8}" Foreground="{DynamicResource SecondaryBrush}" />
               <TextBlock Style="{StaticResource DiagnosticSummary}" Text="{loc:Display Value={Binding PowerPlanSummary}}" />
+              <local:PowerTimeoutsView x:Name="PowerTimeoutsPanel" />
             </StackPanel></Border>
+            <Border Style="{StaticResource Card}"><StackPanel>
+              <TextBlock Text="{loc:Text v163.sound.title}" FontSize="20" FontWeight="SemiBold"/>
+              <CheckBox x:Name="DisableStartupSound" Content="{loc:Source v163.startupSound}" IsChecked="{Binding Plan.DisableStartupSound}" Margin="0,14,0,0" ToolTip="{Binding DataContext.HelpTips[startupsound],RelativeSource={RelativeSource AncestorType=Window}}"/>
+              <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v163.startupSound.help}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
+              <CheckBox x:Name="SettingAnchor123" Content="{loc:Source text.c079556169d5}" IsChecked="{Binding Plan.TurnOffSystemSounds}" Margin="0,14,0,0" ToolTip="{Binding DataContext.HelpTips[systemsounds],RelativeSource={RelativeSource AncestorType=Window}}"/>
+              <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.9144eb929aa7}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
+              <CheckBox x:Name="InitialVolumeToggle" Content="{loc:Source audio.volume}" IsChecked="{Binding Plan.SetInitialVolume}" Margin="0,14,0,0"/>
+              <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text audio.volumeHelp}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
+              <Grid IsEnabled="{Binding Plan.SetInitialVolume}" Margin="0,8,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Slider x:Name="InitialVolumeSlider" Style="{StaticResource InitialVolumeSliderStyle}" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="10" VerticalAlignment="Center" Value="{Binding Plan.InitialVolume,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Text audio.volume}"/>
+                <TextBox Grid.Column="1" x:Name="InitialVolumeEditor" Width="72" Margin="12,0,4,0" TextAlignment="Right" Text="{Binding Plan.InitialVolume,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged,ValidatesOnExceptions=True}" AutomationProperties.Name="{loc:Text audio.volume}"/>
+                <TextBlock Grid.Column="2" Text="%" VerticalAlignment="Center"/>
+              </Grid>
+              <CheckBox x:Name="InitialMuteToggle" Content="{loc:Source audio.mute}" IsChecked="{Binding Plan.MuteAtFirstLogon}" Margin="0,14,0,0"/>
+              <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text audio.muteHelp}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
+            </StackPanel></Border>
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Text="{loc:Text v163.clipboard.title}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v163.clipboard.help}" Foreground="{DynamicResource SecondaryBrush}"/>
+                <TextBlock Text="{loc:Text v163.clipboard.history}" Foreground="{DynamicResource SecondaryBrush}"/>
+                <ComboBox x:Name="ClipboardHistoryPolicy" SelectedValue="{Binding Plan.ClipboardHistoryPolicy}" SelectedValuePath="Tag" AutomationProperties.Name="{loc:Text v163.clipboard.history}">
+                  <ComboBox.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text v163.clipboard.historyHelp}" TextWrapping="Wrap"/></ToolTip></ComboBox.ToolTip>
+                  <ComboBoxItem Tag="Default" Content="{loc:Source v163.clipboard.default}"/>
+                  <ComboBoxItem Tag="Allow" Content="{loc:Source v163.clipboard.allow}"/>
+                  <ComboBoxItem Tag="Block" Content="{loc:Source v163.clipboard.block}"/>
+                </ComboBox>
+                <TextBlock Text="{loc:Text v163.clipboard.sync}" Foreground="{DynamicResource SecondaryBrush}"/>
+                <ComboBox x:Name="ClipboardSyncPolicy" SelectedValue="{Binding Plan.ClipboardSyncPolicy}" SelectedValuePath="Tag" AutomationProperties.Name="{loc:Text v163.clipboard.sync}">
+                  <ComboBox.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text v163.clipboard.syncHelp}" TextWrapping="Wrap"/></ToolTip></ComboBox.ToolTip>
+                  <ComboBoxItem Tag="Default" Content="{loc:Source v163.clipboard.default}"/>
+                  <ComboBoxItem Tag="Allow" Content="{loc:Source v163.clipboard.allow}"/>
+                  <ComboBoxItem Tag="Block" Content="{loc:Source v163.clipboard.block}"/>
+                </ComboBox>
+                <TextBlock Text="{loc:Text v163.clipboard.mixed}" Foreground="{DynamicResource WarningBrush}">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource ExplanationText}">
+                      <Setter Property="Visibility" Value="Collapsed"/>
+                      <Style.Triggers>
+                        <MultiDataTrigger>
+                          <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding Plan.ClipboardHistoryPolicy}" Value="Block"/>
+                            <Condition Binding="{Binding Plan.ClipboardSyncPolicy}" Value="Allow"/>
+                          </MultiDataTrigger.Conditions>
+                          <Setter Property="Visibility" Value="Visible"/>
+                        </MultiDataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+                <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v163.clipboard.support}" Foreground="{DynamicResource SecondaryBrush}"/>
+              </StackPanel>
+            </Border>
             <Border Style="{StaticResource Card}"><StackPanel>
               <TextBlock Text="{loc:Text text.cc1c0c4c9120}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12" />
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.756bb4767999}" Foreground="{DynamicResource SecondaryBrush}" />
@@ -1221,8 +1276,6 @@
                   <TextBox Width="85" Margin="8,0,0,0" x:Name="PageFileMaximumEditor" Text="{Binding Plan.PageFileMaximumMiB, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
                 </StackPanel>
               </StackPanel>
-              <CheckBox x:Name="SettingAnchor123" Content="{loc:Source text.c079556169d5}" IsChecked="{Binding Plan.TurnOffSystemSounds}" Margin="0,14,0,0" ToolTip="{Binding DataContext.HelpTips[systemsounds],RelativeSource={RelativeSource AncestorType=Window}}"/>
-              <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.9144eb929aa7}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
               <CheckBox x:Name="SettingAnchor124" Content="{loc:Source text.29d265ce3beb}" IsChecked="{Binding Plan.DisableAutomaticRestartSignOn}" Margin="0,14,0,0" ToolTip="{Binding DataContext.HelpTips[restartsignon],RelativeSource={RelativeSource AncestorType=Window}}"/>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.8d5c241f4063}" Foreground="{DynamicResource SecondaryBrush}"/>
               <CheckBox x:Name="DisableFirstLogonAnimation" Content="{loc:Source v159.firstLogonAnimation}" IsChecked="{Binding Plan.DisableFirstLogonAnimation}" Margin="0,14,0,0"/>
@@ -1360,10 +1413,10 @@
             <TextBlock x:Name="SettingAnchor153" Text="{loc:Text text.27dfcbb03c53}" FontSize="18" FontWeight="SemiBold" />
             <ComboBox x:Name="SettingAnchor154" SelectedValue="{Binding Plan.TaskbarIconsMode}" SelectedValuePath="Content" ToolTip="{Binding DataContext.HelpTips[taskbaricons],RelativeSource={RelativeSource AncestorType=Window}}"><ComboBoxItem Content="{loc:Source text.b71c73b95540}" /><ComboBoxItem Content="{loc:Source text.2e47eec2d1cb}" /><ComboBoxItem Content="{loc:Source text.4ae75f74d000}" /></ComboBox>
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.daea070957f7}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" />
-            <StackPanel IsEnabled="{Binding IsCustomTaskbar}">
+            <StackPanel>
               <DockPanel LastChildFill="True" Margin="0,4,0,4">
                 <TextBlock DockPanel.Dock="Right" Text="{loc:Display Value={Binding ElementName=TaskbarExampleEditor,Path=(local:ExampleText.CopyStatus)}}" VerticalAlignment="Center" Margin="8,0" MaxWidth="220" TextWrapping="Wrap" Style="{StaticResource CopyFeedback}" local:ExampleText.HasCopyError="{Binding ElementName=TaskbarExampleEditor,Path=(local:ExampleText.HasCopyError)}"/>
-                <WrapPanel><Button Content="{loc:Source text.1cba3cb1a174}" Tag="taskbar" Click="ImportLayoutClick" /><Button Content="{loc:Source text.a146f0457cab}" Tag="taskbar" Click="LayoutExampleClick" /><Button Content="{loc:Source text.bc451ef8c9ff}" Tag="taskbar" Click="ValidateLayoutClick" /></WrapPanel>
+                <WrapPanel IsEnabled="{Binding IsCustomTaskbar}"><Button Content="{loc:Source text.1cba3cb1a174}" Tag="taskbar" Click="ImportLayoutClick" /><Button Content="{loc:Source text.a146f0457cab}" Tag="taskbar" Click="LayoutExampleClick" /><Button Content="{loc:Source text.bc451ef8c9ff}" Tag="taskbar" Click="ValidateLayoutClick" /></WrapPanel>
               </DockPanel>
               <TextBox x:Name="TaskbarExampleEditor" Style="{StaticResource ExampleEditor}" local:ExampleText.Value="{x:Static core:ShellSettings.TaskbarExample}" Text="{Binding Plan.TaskbarIconsXml,UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Height="200" FontFamily="Consolas" FontSize="13" SpellCheck.IsEnabled="False" ToolTip="{Binding DataContext.HelpTips[taskbaricons],RelativeSource={RelativeSource AncestorType=Window}}" />
             </StackPanel>
@@ -1384,11 +1437,11 @@
             <TextBlock x:Name="SettingAnchor163" Text="{loc:Text text.5d713274fde0}" FontSize="18" FontWeight="SemiBold" />
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.fad801f8f455}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" />
             <ComboBox x:Name="SettingAnchor164" SelectedValue="{Binding Plan.StartTilesMode}" SelectedValuePath="Content" ToolTip="{Binding DataContext.HelpTips[starttiles],RelativeSource={RelativeSource AncestorType=Window}}"><ComboBoxItem Content="{loc:Source text.ea371476026f}" /><ComboBoxItem Content="{loc:Source text.b3b00df3cdfb}" /><ComboBoxItem Content="{loc:Source text.4ae75f74d000}" /></ComboBox>
-            <StackPanel IsEnabled="{Binding IsCustomTiles}">
+            <StackPanel>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.de5c75128f5d}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" />
               <DockPanel LastChildFill="True" Margin="0,4,0,4">
                 <TextBlock DockPanel.Dock="Right" Text="{loc:Display Value={Binding ElementName=TilesExampleEditor,Path=(local:ExampleText.CopyStatus)}}" VerticalAlignment="Center" Margin="8,0" MaxWidth="220" TextWrapping="Wrap" Style="{StaticResource CopyFeedback}" local:ExampleText.HasCopyError="{Binding ElementName=TilesExampleEditor,Path=(local:ExampleText.HasCopyError)}"/>
-                <WrapPanel><Button Content="{loc:Source text.1cba3cb1a174}" Tag="tiles" Click="ImportLayoutClick" /><Button Content="{loc:Source text.a146f0457cab}" Tag="tiles" Click="LayoutExampleClick" /><Button Content="{loc:Source text.bc451ef8c9ff}" Tag="tiles" Click="ValidateLayoutClick" /></WrapPanel>
+                <WrapPanel IsEnabled="{Binding IsCustomTiles}"><Button Content="{loc:Source text.1cba3cb1a174}" Tag="tiles" Click="ImportLayoutClick" /><Button Content="{loc:Source text.a146f0457cab}" Tag="tiles" Click="LayoutExampleClick" /><Button Content="{loc:Source text.bc451ef8c9ff}" Tag="tiles" Click="ValidateLayoutClick" /></WrapPanel>
               </DockPanel>
               <TextBox x:Name="TilesExampleEditor" Style="{StaticResource ExampleEditor}" local:ExampleText.Value="{x:Static core:ShellSettings.TilesExample}" Text="{Binding Plan.StartTilesXml,UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Height="200" FontFamily="Consolas" FontSize="13" SpellCheck.IsEnabled="False" ToolTip="{Binding DataContext.HelpTips[starttiles],RelativeSource={RelativeSource AncestorType=Window}}" />
             </StackPanel>
@@ -1397,11 +1450,11 @@
             <TextBlock x:Name="SettingAnchor166" Text="{loc:Text text.8252e535891f}" FontSize="18" FontWeight="SemiBold" />
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.361115b31800}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" />
             <ComboBox x:Name="SettingAnchor167" SelectedValue="{Binding Plan.StartPinsMode}" SelectedValuePath="Content" ToolTip="{Binding DataContext.HelpTips[startpins],RelativeSource={RelativeSource AncestorType=Window}}"><ComboBoxItem Content="{loc:Source text.0b6ea014b2f6}" /><ComboBoxItem Content="{loc:Source text.3b7c66281c7d}" /><ComboBoxItem Content="{loc:Source text.a1f94fed5e17}" /></ComboBox>
-            <StackPanel IsEnabled="{Binding IsCustomPins}">
+            <StackPanel>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.643ef78c868c}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" />
               <DockPanel LastChildFill="True" Margin="0,4,0,4">
                 <TextBlock DockPanel.Dock="Right" Text="{loc:Display Value={Binding ElementName=PinsExampleEditor,Path=(local:ExampleText.CopyStatus)}}" VerticalAlignment="Center" Margin="8,0" MaxWidth="220" TextWrapping="Wrap" Style="{StaticResource CopyFeedback}" local:ExampleText.HasCopyError="{Binding ElementName=PinsExampleEditor,Path=(local:ExampleText.HasCopyError)}"/>
-                <WrapPanel><Button Content="{loc:Source text.647496815020}" Tag="pins" Click="ImportLayoutClick" /><Button Content="{loc:Source text.a146f0457cab}" Tag="pins" Click="LayoutExampleClick" /><Button Content="{loc:Source text.879d7e67a2a0}" Tag="pins" Click="ValidateLayoutClick" /></WrapPanel>
+                <WrapPanel IsEnabled="{Binding IsCustomPins}"><Button Content="{loc:Source text.647496815020}" Tag="pins" Click="ImportLayoutClick" /><Button Content="{loc:Source text.a146f0457cab}" Tag="pins" Click="LayoutExampleClick" /><Button Content="{loc:Source text.879d7e67a2a0}" Tag="pins" Click="ValidateLayoutClick" /></WrapPanel>
               </DockPanel>
               <TextBox x:Name="PinsExampleEditor" Style="{StaticResource ExampleEditor}" local:ExampleText.Value="{x:Static core:ShellSettings.PinsExample}" Text="{Binding Plan.StartPinsJson,UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Height="200" FontFamily="Consolas" FontSize="13" SpellCheck.IsEnabled="False" ToolTip="{Binding DataContext.HelpTips[startpins],RelativeSource={RelativeSource AncestorType=Window}}" />
             </StackPanel>
@@ -1626,6 +1679,13 @@
             <WrapPanel Margin="0,4,0,4"><Button Content="{loc:Source text.19b1169c38e9}" Click="AddScriptClick"/><Button Content="{loc:Source text.204f0d0a35b5}" Click="DuplicateScriptClick"/><Button Content="{loc:Source text.0417f10f6716}" Click="RemoveScriptClick"/><Button Content="{loc:Source text.5dc52de1e037}" Tag="up" Click="MoveScriptClick"/><Button Content="{loc:Source text.90edd91dd0ca}" Tag="down" Click="MoveScriptClick"/><Button x:Name="ImportScriptFileButton" Content="{loc:Source text.cf81a0a44e7e}" Click="ImportScriptFileClick"><Button.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text script.import.help}" TextWrapping="Wrap"/></ToolTip></Button.ToolTip></Button><Button x:Name="SaveScriptFileButton" Content="{loc:Source text.7ff4f5a5151f}" Click="SaveScriptFileClick" IsEnabled="{Binding HasSelectedScript}"><Button.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text text.ee06ef3cbc8d}" TextWrapping="Wrap"/></ToolTip></Button.ToolTip></Button></WrapPanel>
             <ListBox ItemsSource="{Binding Plan.Scripts}" SelectedItem="{Binding SelectedScript}"  MaxHeight="170" MinHeight="65" loc:LocalizedItems.DisplayPath="Label"><ListBox.ItemTemplate><DataTemplate><TextBlock Text="{loc:Display Value={Binding Label}}" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate></ListBox>
             <StackPanel DataContext="{Binding SelectedScript}" Margin="0,12,0,0">
+              <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding}" Value="{x:Null}"><Setter Property="IsEnabled" Value="False"/></DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </StackPanel.Style>
               <TextBlock Text="{loc:Text text.a83cddaf5f6f}"/>
               <TextBox x:Name="ScriptNameEditor" Text="{Binding Name,UpdateSourceTrigger=PropertyChanged}" MaxLength="80">
                 <TextBox.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text text.9e931dc84c7e}" TextWrapping="Wrap" MaxWidth="360"/></ToolTip></TextBox.ToolTip>
@@ -1697,10 +1757,6 @@
                          TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
               </StackPanel>
             </Expander>
-            <Button x:Name="AddStartupSoundDraftButton" Content="{loc:Source xml.startupSound.add}"
-                    Click="AddStartupSoundDraftClick" HorizontalAlignment="Left">
-              <Button.ToolTip><ToolTip ContentTemplate="{x:Null}" Content="{loc:Text xml.startupSound.help}" /></Button.ToolTip>
-            </Button>
             <ListBox x:Name="AdditionalXmlEntries" ItemsSource="{Binding Plan.XmlComponents}" SelectedItem="{Binding SelectedXmlComponent}" MinHeight="65" MaxHeight="170" loc:LocalizedItems.DisplayPath="Label"><ListBox.ItemTemplate><DataTemplate><TextBlock Text="{loc:Display Value={Binding Label}}" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate></ListBox>
             <StackPanel DataContext="{Binding SelectedXmlComponent}" IsEnabled="{Binding DataContext.HasSelectedXmlComponent,RelativeSource={RelativeSource AncestorType=Window}}">
               <CheckBox Content="{loc:Source text.f9d86af8e5f1}" IsChecked="{Binding Enabled}" />

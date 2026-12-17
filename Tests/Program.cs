@@ -1,5 +1,9 @@
 using System.Text;using System.Xml;using UnattendLocal.Core;
 int count=0;var g=new GeneratorService();
+int V163Checks() => StartupSoundTests.Run(g) + PowerTimeoutTests.Run(g) + InitialAudioTests.Run(g)
+    + ExampleEditorTests.Run(g) + ClipboardPolicyTests.Run(g) + SearchEnhancementTests.Run(g) + PreferenceIntegrationTests.Run(g);
+if(args.Contains("--examples-only")){Console.WriteLine($"Example editors: {ExampleEditorTests.Run(g)} checks passed.");return;}
+if(args.Contains("--v163-only")){Console.WriteLine($"V1.63: {V163Checks()} checks passed.");return;}
 if(args.Contains("--v160-only")){Console.WriteLine($"V1.60 focused checks: {GeneratedPeTests.CheckV160Deployment(g)+ErrorLocationTests.Run(g)} passed.");return;}
 if(args.Contains("--offline-package-directory-only")){Console.WriteLine($"Offline package directory: {OfflinePackageDirectoryReviewTests.Run()} checks passed.");return;}
 if(args.Contains("--deployment-review-only")){Console.WriteLine($"Deployment review: {DeploymentReviewTests.Run(g)} checks passed.");return;}
@@ -801,7 +805,7 @@ foreach(var arch in new[]{"amd64","arm64","x86"}){
   var install=Node(xml,"//*[local-name()='File' and contains(@path,'Specialize.ps1')]")??"";
   Check(install.Contains("/v LongPathsEnabled /t REG_DWORD /d 1 /f")==longPaths,"long-path command only when selected: "+arch+longPaths+sounds);
   var defaults=Node(xml,"//*[local-name()='File' and contains(@path,'DefaultUser.ps1')]")??"";var eachUser=Node(xml,"//*[local-name()='File' and contains(@path,'UserOnce.ps1')]")??"";
-  Check(defaults.Contains("TurnOffSystemSounds.ps1")==sounds&&eachUser.Contains("-Value '.None'")==sounds&&install.Contains("/v DisableStartupSound /t REG_DWORD /d 1 /f")==sounds&&install.Contains("/v UserSetting_DisableStartupSound /t REG_DWORD /d 1 /f")==sounds,"sound phases only when selected: "+arch+longPaths+sounds);
+  Check(defaults.Contains("TurnOffSystemSounds.ps1")==sounds&&eachUser.Contains("-Value '.None'")==sounds&&!install.Contains("DisableStartupSound"),"sound phases only when selected: "+arch+longPaths+sounds);
   if(sounds){var helper=Node(xml,"//*[local-name()='File' and contains(@path,'TurnOffSystemSounds.ps1')]")??"";Check(helper.Contains("ExcludeFromCPL -eq 1")&&helper.Contains("-NotIn $excludes")&&helper.Contains("-Value ''"),"sound helper retains excluded events: "+arch+longPaths);}
  }
 }
@@ -2180,6 +2184,7 @@ Console.WriteLine($"V1.14 final total: {count} tests passed.");
 
 count+=NativePreferencesTests.Run(g);
 count+=OfficialWindowsSettingsTests.Run(g);
+count+=V163Checks();
 Console.WriteLine($"V1.15 final total: {count} tests passed.");
 count+=FileReliabilityTests.Run();
 Console.WriteLine($"V1.16 final total: {count} tests passed.");

@@ -86,7 +86,7 @@ static class OfficialWindowsSettingsTests
             associations.Replace("txtfile", "bad&#10;id"),
             "<DefaultAssociations/>" })
             Reject(() => DefaultAppAssociations.CreateDraft(invalid), "invalid default associations");
-        foreach (var (keyword, target) in new[] { ("DisableStartupSound", "AddStartupSoundDraftButton"),
+        foreach (var (keyword, target) in new[] { ("DisableStartupSound", "DisableStartupSound"),
             ("CopyLogs", "SetupLogsButton"), ("Import-DefaultAppAssociations", "ImportDefaultAppAssociationsButton") })
             Check(SettingsSearchCatalog.Search(keyword).Any(r => r.Target == target), keyword + " searchable");
         return count;

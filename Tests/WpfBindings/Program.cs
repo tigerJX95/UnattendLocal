@@ -137,7 +137,9 @@ internal static class Program
             CheckExportErrorNavigation(window);
             CheckButtonToolTips(window);
             CheckTimeZoneBindings(window);
-            CheckScriptExampleCopy(window);
+            PowerTimeoutBindings.Run(DrainDispatcher);
+            CheckInitialVolume(window);
+            ExampleEditorBindings.Run(window, DrainDispatcher, CheckScriptExampleCopy);
             CheckAdvancedXmlFormThemes(window);
             CheckSetupLogTheme(window);
             CheckDeploymentReviewWindows(window);
@@ -152,8 +154,10 @@ internal static class Program
     private static void CheckScriptExampleCopy(MainWindow window)
     {
         var editor = (TextBox)window.FindName("ScriptExampleEditor");
+        var vm = (MainViewModel)window.DataContext;
         var script = new ScriptEntry();
-        editor.DataContext = script;
+        vm.Plan.Scripts.Add(script);
+        vm.SelectedScript = script;
         try
         {
             DrainDispatcher();
@@ -182,7 +186,7 @@ internal static class Program
         }
         finally
         {
-            editor.ClearValue(FrameworkElement.DataContextProperty);
+            vm.Plan.Scripts.Remove(script);
         }
         Console.WriteLine("PASS script editor guidance, example and content copy availability.");
     }
@@ -255,6 +259,8 @@ internal static class Program
             {
                 if (query.Text.Length != 0 || category.SelectedIndex != 0)
                     throw new Exception("Search must open with all categories and an empty query.");
+                if (!query.IsEnabled || ExampleText.CopyCommand.CanExecute(query) || ExampleText.GetAllowCopyExample(query))
+                    throw new Exception("Search must accept input without offering to copy its instructions.");
                 if (query.IsReadOnly || query.CaretBrush is not SolidColorBrush { Color.A: 0 })
                     throw new Exception("The search field must stay editable with a hidden caret.");
                 if (Grid.GetColumn(category) != 0 || Grid.GetColumn(query) != 1 || Grid.GetColumn(clear) != 2 ||
@@ -498,6 +504,64 @@ internal static class Program
         {
             UiText.SetLanguage(language);
             viewModel.Plan = originalPlan;
+            pages.SelectedItem = originalPage;
+            DrainDispatcher();
+        }
+    }
+
+    private static void CheckInitialVolume(MainWindow window)
+    {
+        var pages = (TabControl)window.FindName("Pages");
+        var vm = (MainViewModel)window.DataContext;
+        var slider = (Slider)window.FindName("InitialVolumeSlider");
+        var editor = (TextBox)window.FindName("InitialVolumeEditor");
+        var originalPage = pages.SelectedItem;
+        var originalPlan = vm.Plan;
+        string originalTheme = UiTheme.Current;
+        void CheckValue(int value)
+        {
+            DrainDispatcher();
+            if (slider.Value != value || vm.Plan.InitialVolume != value ||
+                editor.Text != value.ToString(CultureInfo.InvariantCulture) || Validation.GetHasError(editor))
+                throw new Exception($"{UiTheme.Current}: volume slider, plan and editor must agree at {value}%.");
+        }
+        try
+        {
+            pages.SelectedItem = window.FindName("OobePage");
+            vm.Plan = InstallPlan.New();
+            DrainDispatcher();
+            if (slider.IsEnabled || editor.IsEnabled)
+                throw new Exception("Volume controls must remain disabled until requested.");
+            vm.Plan.SetInitialVolume = true;
+            foreach (string theme in new[] { "Light", "Dark" })
+            {
+                UiTheme.Apply(theme, save: false);
+                DrainDispatcher();
+                if (!slider.IsEnabled || !editor.IsEnabled || slider.Orientation != Orientation.Horizontal ||
+                    slider.Minimum != 0 || slider.Maximum != 100 || !slider.IsSnapToTickEnabled || slider.TickFrequency != 1)
+                    throw new Exception($"{theme}: expected an enabled horizontal volume slider in whole percent steps.");
+                slider.SetCurrentValue(RangeBase.ValueProperty, 0d);
+                CheckValue(0);
+                editor.SetCurrentValue(TextBox.TextProperty, "57");
+                CheckValue(57);
+                window.UpdateLayout();
+                if (slider.Template.FindName("PART_Track", slider) is not Track track ||
+                    track.Thumb is not Thumb thumb ||
+                    !VisualDescendants<System.Windows.Shapes.Ellipse>(thumb).Any(e =>
+                        e.ActualWidth > 0 && Math.Abs(e.ActualWidth - e.ActualHeight) < 1) ||
+                    track.DecreaseRepeatButton is not RepeatButton lower || track.IncreaseRepeatButton is not RepeatButton upper ||
+                    !VisualDescendants<Border>(lower).Any(b => b.CornerRadius.TopLeft > 0) ||
+                    !VisualDescendants<Border>(upper).Any(b => b.CornerRadius.TopRight > 0))
+                    throw new Exception($"{theme}: the volume slider must have a circular thumb and a rounded rail.");
+                vm.Plan.InitialVolume = 100;
+                CheckValue(100);
+            }
+            Console.WriteLine("PASS rounded volume slider and synchronized input at 0%, 57% and 100% in both themes.");
+        }
+        finally
+        {
+            UiTheme.Apply(originalTheme, save: false);
+            vm.Plan = originalPlan;
             pages.SelectedItem = originalPage;
             DrainDispatcher();
         }

@@ -104,6 +104,11 @@ public sealed record ConfigurationErrorLocation(SettingSearchResult Setting, int
 
             nameof(InstallPlan.PageFileInitialMiB) => "PageFileInitialEditor",
             nameof(InstallPlan.PageFileMaximumMiB) => "PageFileMaximumEditor",
+            nameof(InstallPlan.InitialVolume) or "InitialVolumeEditor" or "InitialVolumeSlider" => "InitialVolumeToggle",
+            nameof(InstallPlan.PowerDisplayAcMinutes) or nameof(InstallPlan.PowerDisplayDcMinutes) or
+                nameof(InstallPlan.PowerSleepAcMinutes) or nameof(InstallPlan.PowerSleepDcMinutes) or
+                nameof(InstallPlan.PowerHibernateAcMinutes) or nameof(InstallPlan.PowerHibernateDcMinutes) or
+                nameof(InstallPlan.PowerDiskAcMinutes) or nameof(InstallPlan.PowerDiskDcMinutes) => "PowerTimeoutsPanel",
             nameof(InstallPlan.PowerPlanMode) => "PowerPlanModeEditor",
             nameof(InstallPlan.CustomPowerPlanGuid) => "PowerPlanGuidEditor",
             nameof(InstallPlan.ErrorReportingMode) => "ErrorReportingModeEditor",
@@ -136,6 +141,8 @@ public sealed record ConfigurationErrorLocation(SettingSearchResult Setting, int
             _ => field // WPF binding validation supplies the actual named control.
         };
         var setting = SettingsSearchCatalog.All.FirstOrDefault(candidate => candidate.Target == targetName && candidate.AppId.Length == 0);
+        if (setting?.Target == "InitialVolumeToggle" && field != "InitialVolumeToggle")
+            setting = setting with { Target = "InitialVolumeEditor" };
         return setting is null ? null : new(setting, userIndex, scriptIndex);
     }
 }

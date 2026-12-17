@@ -167,7 +167,7 @@ public static class AdditionalXmlSettings
 
     public static XmlComponentEntry CreateStartupSoundDraft() => new()
     {
-        Component = "Microsoft-Windows-Authentication-AuthUI",
+        Component = StartupSoundSettings.Component,
         Pass = "specialize",
         Content = "<DisableStartupSound>true</DisableStartupSound>"
     };
