@@ -19,13 +19,8 @@ public static class DefaultAppAssociations
         XDocument doc;
         try
         {
-            using var reader = XmlReader.Create(new StringReader(text), new XmlReaderSettings
-            {
-                DtdProcessing = DtdProcessing.Prohibit,
-                XmlResolver = null,
-                IgnoreWhitespace = true,
-                MaxCharactersInDocument = MaxCharacters
-            });
+            using var reader = XmlInput.Open(text, MaxCharacters, 2, 4096,
+                "appAssociations.invalid", "appAssociations.invalid", ignoreWhitespace: true);
             doc = XDocument.Load(reader);
         }
         catch (XmlException error)

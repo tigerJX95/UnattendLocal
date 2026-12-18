@@ -26,11 +26,9 @@ public static class AppControlSettings
         var doc = new XmlDocument { XmlResolver = null };
         try
         {
-            using var reader = XmlReader.Create(new StringReader(text), new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = MaxLength, MaxCharactersFromEntities = 0 });
+            using var reader = XmlInput.Open(text, MaxLength, 64, 50000, "text.ae6a77a76098");
             doc.Load(reader);
-            if (doc.DocumentElement?.Name != "AppLockerPolicy" || doc.DocumentElement.NamespaceURI.Length != 0 || doc.SelectNodes("//processing-instruction()")!.Count > 0) throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.d58093f0bd94"));
-            var pending = new Stack<(XmlElement Element, int Depth)>(); pending.Push((doc.DocumentElement, 1)); int count = 0;
-            while (pending.Count > 0) { var (element, depth) = pending.Pop(); if (depth > 64 || ++count > 50000) throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.ae6a77a76098")); foreach (var child in element.ChildNodes.OfType<XmlElement>()) pending.Push((child, depth + 1)); }
+            if (doc.DocumentElement?.Name != "AppLockerPolicy" || doc.DocumentElement.NamespaceURI.Length != 0) throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.d58093f0bd94"));
             using var schema = typeof(UnattendGenerator).Assembly.GetManifestResourceStream("Schneegans.Unattend.resource.AppLocker.xsd")!;
             doc.Schemas.XmlResolver = null; doc.Schemas.Add(null, XmlReader.Create(schema, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null }));
             doc.Validate((_, e) => throw new ArgumentException(global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.097aa8e71d60"), UiText.DescribeError(e.Exception) },new bool[]{false,false}), e.Exception));

@@ -27,7 +27,10 @@ internal sealed class DeploymentPreferences
             p.PowerHibernateAcMinutes = p.PowerHibernateDcMinutes = p.PowerDiskAcMinutes = p.PowerDiskDcMinutes = "";
         }),
         new("InitialAudio", ScriptPhase.FirstLogon, InitialAudio.BuildScript, InitialAudio.TryImport,
-            p => p.SetInitialVolume = p.MuteAtFirstLogon = false)
+            p => p.SetInitialVolume = p.MuteAtFirstLogon = false),
+        new("StorageSense", ScriptPhase.System, StorageSense.BuildScript, StorageSense.TryImport, StorageSense.Clear),
+        new("RegionalFormats", ScriptPhase.FirstLogon, RegionalFormats.BuildScript, RegionalFormats.TryImport,
+            p => p.ShortDateFormat = p.ClockFormat = RegionalFormats.Default)
     ];
 
     private readonly List<(Feature Feature, string NumberedPath, string Body)> scripts = [];
@@ -101,6 +104,8 @@ internal sealed class DeploymentPreferences
         if (p.SetInitialVolume) lines.Add(UiText.Format("audio.volumeSummary", UiText.Arg(p.InitialVolume)));
         if (p.MuteAtFirstLogon) lines.Add(UiText.Source("audio.mute"));
         lines.AddRange(PowerTimeouts.Describe(p));
+        lines.AddRange(StorageSense.Describe(p));
+        lines.AddRange(RegionalFormats.Describe(p));
         void AddPolicy(string key, string policy)
         {
             if (policy == ClipboardPolicies.Default) return;

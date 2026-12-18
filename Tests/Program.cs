@@ -1,5 +1,8 @@
 using System.Text;using System.Xml;using UnattendLocal.Core;
 int count=0;var g=new GeneratorService();
+int V164Checks() => ImportGuardTests.Run() + StorageRegionalTests.Run(g);
+if(args.Contains("--v164-only")){Console.WriteLine($"V1.64: {V164Checks()} checks passed.");return;}
+if(args.Contains("--import-guards-only")){Console.WriteLine($"Import guards: {ImportGuardTests.Run()} checks passed.");return;}
 int V163Checks() => StartupSoundTests.Run(g) + PowerTimeoutTests.Run(g) + InitialAudioTests.Run(g)
     + ExampleEditorTests.Run(g) + ClipboardPolicyTests.Run(g) + SearchEnhancementTests.Run(g) + PreferenceIntegrationTests.Run(g);
 if(args.Contains("--examples-only")){Console.WriteLine($"Example editors: {ExampleEditorTests.Run(g)} checks passed.");return;}
@@ -2185,6 +2188,7 @@ Console.WriteLine($"V1.14 final total: {count} tests passed.");
 count+=NativePreferencesTests.Run(g);
 count+=OfficialWindowsSettingsTests.Run(g);
 count+=V163Checks();
+count+=V164Checks();
 Console.WriteLine($"V1.15 final total: {count} tests passed.");
 count+=FileReliabilityTests.Run();
 Console.WriteLine($"V1.16 final total: {count} tests passed.");

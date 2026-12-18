@@ -40569,5 +40569,335 @@
     ],
     "RawArgs": [],
     "SourceHash": "c76fd013e1910429feffa175cc8c23bc4581c0405b42eb9b4feae89cedf4e758"
+  },
+  "storage.title": {
+    "Source": "存储感知",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "959fabd432896a8d7b272a37d4b654479816467b5e270bb90c7dfb5f9ab100a3"
+  },
+  "storage.help": {
+    "Source": "设备策略在安装时写入。保持原策略的项目不会写入，强制指定的项目将限制用户更改。适用于支持该策略的 Windows 10 1903 及以上专业版、企业版和教育版。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "acd6809f92e9fdb4ffb9922e6645ff868ae6c15948dc71f4cf6df709a2f73110"
+  },
+  "storage.master": {
+    "Source": "存储感知策略",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "6d8d67f12fb4f5ec43ff6b29748a609d4a1779a85aceb5a91223525552bde0c9"
+  },
+  "storage.cadence": {
+    "Source": "运行频率",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "11e0ae0ea4b59e0eea61514b1f9cc6c9860377089cea331e98dfa10f7bff6e16"
+  },
+  "storage.temp": {
+    "Source": "清理未使用的临时文件",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "c1cb9ad504cf03416e95f293c7f1285d5b1b5ac7c07878fb38029f5b642fd688"
+  },
+  "storage.bin": {
+    "Source": "回收站文件保留时间",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "b52a43518829b4ce8149d199a7908e5a528b1f5001cb4991b670aa075a18d365"
+  },
+  "storage.downloads": {
+    "Source": "下载文件夹中未打开文件的保留时间",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "aef2ac4bdb8f36e9bde6e53469720fa9ad40534446ce082a68af9a286ef8c3fb"
+  },
+  "storage.warning": {
+    "Source": "选择天数后，存储感知运行时可能自动删除达到期限的文件。要防止清理“下载”文件夹，请选择“从不清理”。禁用存储感知时，仅写入禁用策略。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "36aa77784db1c7ebc05098dbe8c419e9440dc8ca865553045b52b00d314bc83a"
+  },
+  "storage.keep": {
+    "Source": "保持原策略",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "501445cc9b8bd676c1787c4f92940e9d301dadeb22b638e872ae3b0a2a407da4"
+  },
+  "storage.enable": {
+    "Source": "强制启用",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "ccc30af9620b830f386bd5a2d373d7b70889cf28ec50275eefa8427fcd22a515"
+  },
+  "storage.disable": {
+    "Source": "强制禁用",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "e6eeec0038029a678417c1cbdaea015c3a76ef5a5c69ece47927e4ddae568af3"
+  },
+  "storage.low": {
+    "Source": "磁盘空间不足时",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "b91b0db550605a1db7a1aa7005549e397cae2a7015f493d747076a36464610f2"
+  },
+  "storage.daily": {
+    "Source": "每天",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "eea1694c235b5ddf637772cbe15f04fcdc22261f6ebf73a10e0c4ad5721a7168"
+  },
+  "storage.weekly": {
+    "Source": "每周",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "92845d3b531d9fec186eba9baa580886c353afe9d93683a1b496efea57607810"
+  },
+  "storage.monthly": {
+    "Source": "每月",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "68b21af949decffb23d26143f641f08d40fe4f75d78a1c1ca58e13a4849cd896"
+  },
+  "storage.never": {
+    "Source": "从不清理",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "57d976f8c8d2b5379bac09bf13e5b0e9e142508a9cb26b8c7ef35bd470cc8b6d"
+  },
+  "storage.days1": {
+    "Source": "1 天",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "30c21284df4feac6894001bb2f534a26012b72764bf15f61884bf923845b5a84"
+  },
+  "storage.days14": {
+    "Source": "14 天",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "968cdadb31f2fcc39fe91f617cc53a6635aa4736c5d405aabb6fadf8985a0cac"
+  },
+  "storage.days30": {
+    "Source": "30 天",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "84ad2952a3089ce7f0c3b2408872983c41b22e5d7d374709249e80791180bbc3"
+  },
+  "storage.days60": {
+    "Source": "60 天",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "1ce8a4c5b9d68fcf9fc882f26416b2b4cfdc38de512f9d3804e155ba5eca773b"
+  },
+  "storage.invalid": {
+    "Source": "存储感知选项无效，请重新选择。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/StorageSense.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "3f0c6a05096a55a505682bda80441d4e6c426f6b6b0eff56d85c01980198c7c3"
+  },
+  "regional.title": {
+    "Source": "日期与时间格式",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/RegionalFormats.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "7916e4fdd5929e184489b33cf6a95d0afe1f1c68176e843a894b1a3e7644667f"
+  },
+  "regional.help": {
+    "Source": "仅在首次登录时设置该用户的显示格式，不更改系统时间、时区或区域。示例使用 2026 年 12 月 31 日下午 3 点 04 分，实际显示取决于区域和日历。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/RegionalFormats.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "f37a89c89645f39e56fc49a5d24a8e36d8782dbc2a28d49ece8a55e8889d7fb7"
+  },
+  "regional.keep": {
+    "Source": "保持原格式",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/RegionalFormats.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "09d7bae37e251dc14ce0b6b963a7bf9eca16696be7a8886ea20244e96fa39af9"
+  },
+  "regional.date": {
+    "Source": "短日期格式",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/RegionalFormats.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "5d7574d60604a1eec0648271bcb612f0eb65f58cee6ed077ea38511f530ffe9c"
+  },
+  "regional.time": {
+    "Source": "时间显示格式",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/RegionalFormats.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "f2cb85af2a0b2ef052fe1668feb3ef99652f2bef022193a72b2e54ac7c18e1b4"
+  },
+  "regional.iso": {
+    "Source": "年-月-日（2026-12-31）",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/RegionalFormats.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "c7cb6b17f63d1cd1c4b0a92ec1ad3b2bb95e127f1c9d9b9fd2baf0991f46873a"
+  },
+  "regional.ymd": {
+    "Source": "年/月/日（2026/12/31）",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/RegionalFormats.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "a30ac6bed6f6a54f9c94390d795ca0e2dc962922a2184ad0b8dee6df05925256"
+  },
+  "regional.dmy": {
+    "Source": "日/月/年（31/12/2026）",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/RegionalFormats.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "f1783e6452f1a60f4bf959a3ba832c0f754f2e1fe5ac27fa0d1354c1cb89135d"
+  },
+  "regional.mdy": {
+    "Source": "月/日/年（12/31/2026）",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/RegionalFormats.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "0d51075f23fccd5d30f58e39e33a14e561e00e115763e55bb6c8e606d075f963"
+  },
+  "regional.h24": {
+    "Source": "24 小时制（15:04）",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/RegionalFormats.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "6917af19ca0c2d29a02729bcd87c207c2723c726f01e3aab13797fca71593b81"
+  },
+  "regional.h12": {
+    "Source": "12 小时制（3:04 PM）",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/RegionalFormats.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "d34d6ea000e0c20ec627f4a2123cd03adfa8bf7c9b91a2f32d1bc2cc06fedc47"
+  },
+  "regional.invalid": {
+    "Source": "日期或时间格式无效，请重新选择。",
+    "Contexts": [
+      "Desktop/MainWindow.xaml",
+      "Desktop/SettingsSearchCatalog.cs",
+      "Core/RegionalFormats.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "9707ea130ef2222d56c6501c502717713119cb60a871504912b31dd806f86ec8"
   }
 }

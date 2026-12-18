@@ -180,12 +180,9 @@ public static class AdditionalXmlSettings
             throw new ConfigurationValidationException(nameof(InstallPlan.XmlComponents), global::UnattendLocal.Localization.UiText.Source("text.e2e5b70a48cc"));
         try
         {
-            using var reader = XmlReader.Create(new StringReader("<root xmlns='" + XmlMerge.Namespace + "' xmlns:wcm='http://schemas.microsoft.com/WMIConfig/2002/State' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'>" + row.Content + "</root>"),
-                new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = MaxLength + 1024 });
+            using var reader = XmlInput.Open("<root xmlns='" + XmlMerge.Namespace + "' xmlns:wcm='http://schemas.microsoft.com/WMIConfig/2002/State' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'>" + row.Content + "</root>",
+                MaxLength + 1024, 65, 2048, "text.ca275b850bc5", "text.bd1c5b82683e");
             var doc = new XmlDocument { XmlResolver = null }; doc.Load(reader);
-            if(doc.SelectNodes("//processing-instruction()")!.Count>0)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.bd1c5b82683e"));
-            var pending=new Stack<(XmlElement Node,int Depth)>();pending.Push((doc.DocumentElement!,0));int count=0;
-            while(pending.Count>0){var item=pending.Pop();if(item.Depth>64||++count>2048)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.ca275b850bc5"));foreach(var child in item.Node.ChildNodes.OfType<XmlElement>())pending.Push((child,item.Depth+1));}
             var elements = doc.DocumentElement!.ChildNodes.OfType<XmlElement>().ToArray();
             if (elements.Length == 0 || doc.DocumentElement.ChildNodes.Cast<XmlNode>().Any(n => n is not (XmlElement or XmlComment or XmlWhitespace or XmlSignificantWhitespace) && !string.IsNullOrWhiteSpace(n.Value)))
                 throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.59606a826069"));

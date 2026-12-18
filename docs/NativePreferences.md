@@ -2,6 +2,8 @@
 
 这些设置均位于 **OOBE** 页，可通过设置搜索定位。新建方案默认沿用目标系统设置。编辑方案不会修改当前电脑。
 
+另见[存储感知与日期时间格式](StorageAndRegionalFormats.md)。
+
 ## 首选电源计划
 
 选择平衡、高性能、节能，或填写已有电源计划的 GUID。本功能生成 `specialize` 阶段的 `Microsoft-Windows-powercpl/PreferredPlan`。
@@ -82,6 +84,8 @@
 - [Power policy settings / Modern Standby](https://learn.microsoft.com/windows/win32/power/power-policy-settings)
 
 ## English
+
+See also [Storage Sense and regional formats](StorageAndRegionalFormats.md#english).
 
 Under **OOBE**, set screen, sleep, hibernation and idle disk timers independently for AC and battery power. At first sign-in, only selected timers change on the active plan. Choose a preset or enter 1–1440 minutes. **No change** skips the setting. **Never** sets the corresponding idle timeout to zero. **No fixed timer** permits adaptive hibernation on battery power. The settings do not enable hibernation.
 

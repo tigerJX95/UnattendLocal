@@ -139,6 +139,7 @@ internal static class Program
             CheckTimeZoneBindings(window);
             PowerTimeoutBindings.Run(DrainDispatcher);
             CheckInitialVolume(window);
+            StorageRegionalBindings.Run(window, DrainDispatcher);
             ExampleEditorBindings.Run(window, DrainDispatcher, CheckScriptExampleCopy);
             CheckAdvancedXmlFormThemes(window);
             CheckSetupLogTheme(window);

@@ -2,6 +2,14 @@
 
 [Back to the README](README_EN.md) · [简体中文](CHANGELOG.md)
 
+## V1.64 Storage Sense, date and time formats, and XML security fixes
+
+- Under **OOBE → Storage Sense**, choose a cleanup schedule and configure temporary files, the Recycle Bin and Downloads. Existing policies remain in effect by default. If you set a retention period for Downloads, Windows may delete files that have not been opened for longer than that period.
+- Under **Basic settings → Date and time formats**, choose one of four short date formats and a 12-hour or 24-hour clock. These options apply to the first user to sign in without changing the time zone, system language or other accounts. [Settings guide](docs/StorageAndRegionalFormats.md#english)
+- Find both groups with Ctrl+F, save them in a plan, or import, edit and remove them in XML. Import preserves manually edited scripts and prevents overwriting scripts with conflicting names.
+- Fixed XML previews that could expose passwords, product keys and embedded Wi-Fi keys in some nonstandard structures. Redaction leaves the original installation file unchanged. [#66](https://github.com/tigerJX95/UnattendLocal/issues/66)
+- XML import now checks nesting depth, node counts and attributes before building the document tree. It rejects disallowed processing instructions and files that exceed the limits, including older files. [#67](https://github.com/tigerJX95/UnattendLocal/issues/67)
+
 ## V1.63 Sound, power, clipboard and settings search
 
 - Control the Windows 11 startup sound and system event sounds separately under **OOBE → Sound and volume**. Older plans with the combined setting enabled retain both effects. Existing additional XML drafts remain editable. [#63](https://github.com/tigerJX95/UnattendLocal/issues/63)
