@@ -2,15 +2,13 @@
 
 [简体中文](README.md) | **English** · [Contribute translations](Localization/README.md#english)
 
-## V1.63 Sound, power, clipboard and settings search
+## V1.64 Storage Sense, date and time formats, and XML security fixes
 
-- Control the Windows 11 startup sound and system event sounds separately under **OOBE → Sound and volume**. Older plans with the combined setting enabled retain both effects. Existing additional XML drafts remain editable. [#63](https://github.com/tigerJX95/UnattendLocal/issues/63)
-- Set the default playback volume or mute the device at first sign-in. The rounded slider and percentage field stay in sync from 0% to 100%. Adjusting volume alone preserves the mute state.
-- Configure screen, sleep, hibernation and idle disk timers separately for AC and battery power. For each of the eight timers, keep the existing value, select a preset or enter 1–1440 minutes. [Power and sound settings](docs/NativePreferences.md)
-- Manage clipboard history and cross-device sync independently. Keep the existing policy, let users opt in or block the feature.
-- Press Ctrl+F to see current settings. Filter by active or configured settings, changes from a new plan’s defaults, or both. Sensitive fields show only whether a value is present. [Settings search](docs/SettingsSearch.md)
-- XML import checks the contents and execution stage of built-in scripts, preserves unrecognized custom scripts and flags conflicts for review.
-- Enter static IP settings, the PE log path and custom layouts before enabling them. Copying an example now gives a paste-ready MAC address, subnet mask or PE log path. Read-only fields and guidance-only placeholders no longer advertise example copying.
+- Under **OOBE → Storage Sense**, choose a cleanup schedule and configure temporary files, the Recycle Bin and Downloads. Existing policies remain in effect by default. If you set a retention period for Downloads, Windows may delete files that have not been opened for longer than that period.
+- Under **Basic settings → Date and time formats**, choose one of four short date formats and a 12-hour or 24-hour clock. These options apply to the first user to sign in without changing the time zone, system language or other accounts. [Settings guide](docs/StorageAndRegionalFormats.md#english)
+- Find both groups with Ctrl+F, save them in a plan, or import, edit and remove them in XML. Import preserves manually edited scripts and prevents overwriting scripts with conflicting names.
+- Fixed XML previews that could expose passwords, product keys and embedded Wi-Fi keys in some nonstandard structures. Redaction leaves the original installation file unchanged. [#66](https://github.com/tigerJX95/UnattendLocal/issues/66)
+- XML import now checks nesting depth, node counts and attributes before building the document tree. It rejects disallowed processing instructions and files that exceed the limits, including older files. [#67](https://github.com/tigerJX95/UnattendLocal/issues/67)
 
 [Version history](CHANGELOG_EN.md)
 
@@ -68,7 +66,7 @@ The displayed product key is a public generic installation key for selecting an 
 
 ## 📦 Download and usage
 
-Published Windows x64 builds are available on the [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page. For V1.63, choose `UnattendLocal_V1.63_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.63_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features.
+Published Windows x64 builds are available on the [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page. For V1.64, choose `UnattendLocal_V1.64_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.64_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features.
 
 1. Choose a recommended, custom, or minimal starting point from New configuration, or use Open configuration to continue editing an existing file.
 2. Adjust system, appearance, and application removal options as needed.
@@ -211,7 +209,7 @@ Open configuration accepts Windows answer XML and JSON plans. Open an answer XML
 
 Use Visual Studio 2026 and the .NET 10 SDK with the .NET desktop development workload. Open `UnattendLocal.sln` at the repository root. The solution contains Desktop, Core, vendor/UnattendGenerator, and Tests; Desktop is the default startup project.
 
-On Windows, run `build.cmd` from the source root to build the self-contained and framework-dependent x64 executables. By default, the output goes to `UnattendLocal-release/v1.63` next to the source directory.
+On Windows, run `build.cmd` from the source root to build the self-contained and framework-dependent x64 executables. By default, the output goes to `UnattendLocal-release/v1.64` next to the source directory.
 
 Alternatively, run these commands from the source root:
 

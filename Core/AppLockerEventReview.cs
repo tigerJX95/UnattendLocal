@@ -21,23 +21,8 @@ public sealed record AppLockerEventReview(int Allowed, int Audit, int Blocked, i
     public static AppLockerEventReview Parse(string xml, CancellationToken cancellationToken = default)
     {
         if (xml.Length > MaxBytes) throw new ArgumentException(UiText.Source("eventReview.tooLarge"));
-        var settings = new XmlReaderSettings
-        {
-            DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null,
-            MaxCharactersInDocument = MaxBytes, MaxCharactersFromEntities = 0
-        };
-        // Check tree complexity before materializing it. No DTD, resolver, or file execution.
-        using (var reader = XmlReader.Create(new StringReader(xml), settings))
-        {
-            int elements = 0;
-            while (reader.Read())
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                if (reader.Depth > 32 || reader.NodeType == XmlNodeType.Element && ++elements > 100000)
-                    throw new ArgumentException(UiText.Source("eventReview.tooComplex"));
-            }
-        }
-        using var safeReader = XmlReader.Create(new StringReader(xml), settings);
+        using var safeReader = XmlInput.Open(xml, MaxBytes, 33, 100000, "eventReview.tooComplex",
+            cancellation: cancellationToken, maximumNodeDepth: 32);
         var root = XDocument.Load(safeReader).Root;
         XElement[] events;
         if (root?.Name == EventNamespace + "Event") events = [root];

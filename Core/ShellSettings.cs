@@ -144,7 +144,7 @@ Set-ItemProperty -LiteralPath $key -Name 'ConfigureStartPins' -Value $json -Type
     return;
    }
    var doc=new XmlDocument{XmlResolver=null};
-   using(var reader=XmlReader.Create(new StringReader(content),new XmlReaderSettings{DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null,MaxCharactersInDocument=MaxDocumentLength}))doc.Load(reader);
+   using(var reader=XmlInput.Open(content,MaxDocumentLength,64,50000))doc.Load(reader);
    if(doc.DocumentElement is not {} root||root.LocalName!="LayoutModificationTemplate"||root.NamespaceURI!=LayoutNamespace||root.GetAttribute("Version")!="1")throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.b80f9377c968"));
    var ns=new XmlNamespaceManager(doc.NameTable);ns.AddNamespace("l",LayoutNamespace);ns.AddNamespace("d",FullNamespace);ns.AddNamespace("t",TaskbarNamespace);
    string path=kind=="taskbar"?"/l:LayoutModificationTemplate/l:CustomTaskbarLayoutCollection/d:TaskbarLayout/t:TaskbarPinList":"/l:LayoutModificationTemplate/l:DefaultLayoutOverride/l:StartLayoutCollection/d:StartLayout";

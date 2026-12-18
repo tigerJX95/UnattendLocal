@@ -424,6 +424,7 @@ public static class XmlPlanImport {
    copy.StaticIPv6Address=copy.StaticIPv6Gateway=copy.StaticIPv6Dns="";
    copy.StaticIPv6Prefix=64;
   }
+  StorageSense.ClearInactive(copy);
   if(!copy.UseSetupDrivers)copy.SetupDriverPaths="";
   if(!copy.UseWorkgroup)copy.WorkgroupName="";
   if(!copy.UsePeLogPath)copy.PeLogPath="";

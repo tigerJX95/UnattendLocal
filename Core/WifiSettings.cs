@@ -47,15 +47,8 @@ public static class WifiSettings
         try
         {
             var doc = new XmlDocument { XmlResolver = null };
-            using (var reader = XmlReader.Create(new StringReader(xml), new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = MaxProfileLength })) doc.Load(reader);
+            using (var reader = XmlInput.Open(xml, MaxProfileLength, 64, 10000, "text.2667a9d3f628", "text.43beacaa37c6")) doc.Load(reader);
             if (doc.DocumentElement is not { LocalName: "WLANProfile", NamespaceURI: WlanNamespace }) throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.008d0db2b2a8"));
-            if (doc.SelectNodes("//processing-instruction()")!.Count != 0) throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.43beacaa37c6"));
-            var pending = new Stack<(XmlElement Element, int Depth)>(); pending.Push((doc.DocumentElement, 1)); int count = 0;
-            while (pending.Count > 0)
-            {
-                var node = pending.Pop(); if (node.Depth > 64 || ++count > 10000) throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.2667a9d3f628"));
-                foreach (var child in node.Element.ChildNodes.OfType<XmlElement>()) pending.Push((child, node.Depth + 1));
-            }
             var profile = new XmlWifiSettings(doc.OuterXml);
             ValidateName(profile.Name, false); ValidateName(profile.Ssid, true);
             var ns = WlanNs(doc);
@@ -92,11 +85,10 @@ public static class WifiSettings
         var document = new XmlDocument { XmlResolver = null };
         try
         {
-            using var reader = XmlReader.Create(new StringReader(text.TrimStart().TrimStart('\uFEFF')), new XmlReaderSettings
-            { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = MaxProfileLength });
+            using var reader = XmlInput.Open(text.TrimStart().TrimStart('\uFEFF'), MaxProfileLength, 64, 10000, "text.2667a9d3f628");
             document.Load(reader);
         }
-        catch (XmlException) { return file.GetAttribute("path").EndsWith("\\Wifi.xml", StringComparison.OrdinalIgnoreCase); }
+        catch (Exception error) when (error is XmlException or ArgumentException) { return file.GetAttribute("path").EndsWith("\\Wifi.xml", StringComparison.OrdinalIgnoreCase); }
         var ns = WlanNs(document);
         var security = document.SelectSingleNode("/w:WLANProfile/w:MSM/w:security", ns);
         if (security == null) return false;

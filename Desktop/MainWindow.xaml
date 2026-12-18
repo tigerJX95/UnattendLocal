@@ -357,6 +357,35 @@
                 <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text timezone.canadaCompatibility}" Foreground="{DynamicResource WarningBrush}" Visibility="{Binding ShowCanadianTimeZoneUpdateHint,Converter={StaticResource VisibleWhen}}"/>
               </StackPanel>
             </Border>
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Text="{loc:Text regional.title}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text regional.help}"/>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <StackPanel>
+                    <TextBlock Text="{loc:Text regional.date}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
+                    <ComboBox x:Name="ShortDateFormat" SelectedValue="{Binding Plan.ShortDateFormat}" SelectedValuePath="Tag" AutomationProperties.Name="{loc:Text regional.date}">
+                      <ComboBox.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text regional.help}" TextWrapping="Wrap" MaxWidth="380"/></ToolTip></ComboBox.ToolTip>
+                      <ComboBoxItem Tag="Default" Content="{loc:Source regional.keep}"/>
+                      <ComboBoxItem Tag="ISO" Content="{loc:Source regional.iso}"/>
+                      <ComboBoxItem Tag="YMD" Content="{loc:Source regional.ymd}"/>
+                      <ComboBoxItem Tag="DMY" Content="{loc:Source regional.dmy}"/>
+                      <ComboBoxItem Tag="MDY" Content="{loc:Source regional.mdy}"/>
+                    </ComboBox>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2">
+                    <TextBlock Text="{loc:Text regional.time}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
+                    <ComboBox x:Name="ClockFormat" SelectedValue="{Binding Plan.ClockFormat}" SelectedValuePath="Tag" AutomationProperties.Name="{loc:Text regional.time}">
+                      <ComboBox.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text regional.help}" TextWrapping="Wrap" MaxWidth="380"/></ToolTip></ComboBox.ToolTip>
+                      <ComboBoxItem Tag="Default" Content="{loc:Source regional.keep}"/>
+                      <ComboBoxItem Tag="Hour24" Content="{loc:Source regional.h24}"/>
+                      <ComboBoxItem Tag="Hour12" Content="{loc:Source regional.h12}"/>
+                    </ComboBox>
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+            </Border>
             <Border Style="{StaticResource Card}"><StackPanel>
               <TextBlock x:Name="SettingAnchor023" Text="{loc:Text text.d1e1632c4257}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" ToolTip="{Binding DataContext.HelpTips[lockkeys],RelativeSource={RelativeSource AncestorType=Window}}"/>
               <ComboBox x:Name="SettingAnchor024" SelectedValue="{Binding Plan.LockKeyMode}" SelectedValuePath="Tag" ToolTip="{Binding DataContext.HelpTips[lockkeys],RelativeSource={RelativeSource AncestorType=Window}}"><ComboBoxItem Content="{loc:Source text.2fcbfc380543}" Tag="使用 Windows 默认状态"/><ComboBoxItem Content="{loc:Source text.a9581e97fc15}" Tag="自定义初始状态"/></ComboBox>
@@ -1211,6 +1240,81 @@
                   </TextBlock.Style>
                 </TextBlock>
                 <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v163.clipboard.support}" Foreground="{DynamicResource SecondaryBrush}"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Text="{loc:Text storage.title}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text storage.help}"/>
+                <TextBlock Text="{loc:Text storage.master}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
+                <ComboBox x:Name="StorageSensePolicy" SelectedValue="{Binding Plan.StorageSensePolicy}" SelectedValuePath="Tag" AutomationProperties.Name="{loc:Text storage.master}">
+                  <ComboBox.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text storage.help}" TextWrapping="Wrap" MaxWidth="380"/></ToolTip></ComboBox.ToolTip>
+                  <ComboBoxItem Tag="Default" Content="{loc:Source storage.keep}"/>
+                  <ComboBoxItem Tag="Enable" Content="{loc:Source storage.enable}"/>
+                  <ComboBoxItem Tag="Disable" Content="{loc:Source storage.disable}"/>
+                </ComboBox>
+                <StackPanel>
+                  <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Plan.StorageSensePolicy}" Value="Disable">
+                          <Setter Property="IsEnabled" Value="False"/>
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </StackPanel.Style>
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <StackPanel>
+                      <TextBlock Text="{loc:Text storage.cadence}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
+                      <ComboBox x:Name="StorageSenseCadence" SelectedValue="{Binding Plan.StorageSenseCadence}" SelectedValuePath="Tag" AutomationProperties.Name="{loc:Text storage.cadence}">
+                        <ComboBox.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text storage.help}" TextWrapping="Wrap" MaxWidth="380"/></ToolTip></ComboBox.ToolTip>
+                        <ComboBoxItem Tag="Default" Content="{loc:Source storage.keep}"/>
+                        <ComboBoxItem Tag="LowSpace" Content="{loc:Source storage.low}"/>
+                        <ComboBoxItem Tag="Daily" Content="{loc:Source storage.daily}"/>
+                        <ComboBoxItem Tag="Weekly" Content="{loc:Source storage.weekly}"/>
+                        <ComboBoxItem Tag="Monthly" Content="{loc:Source storage.monthly}"/>
+                      </ComboBox>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                      <TextBlock Text="{loc:Text storage.temp}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
+                      <ComboBox x:Name="StorageSenseTemporaryFiles" SelectedValue="{Binding Plan.StorageSenseTemporaryFiles}" SelectedValuePath="Tag" AutomationProperties.Name="{loc:Text storage.temp}">
+                        <ComboBox.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text storage.help}" TextWrapping="Wrap" MaxWidth="380"/></ToolTip></ComboBox.ToolTip>
+                        <ComboBoxItem Tag="Default" Content="{loc:Source storage.keep}"/>
+                        <ComboBoxItem Tag="Enable" Content="{loc:Source storage.enable}"/>
+                        <ComboBoxItem Tag="Disable" Content="{loc:Source storage.disable}"/>
+                      </ComboBox>
+                    </StackPanel>
+                  </Grid>
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <StackPanel>
+                      <TextBlock Text="{loc:Text storage.bin}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
+                      <ComboBox x:Name="StorageSenseRecycleBin" SelectedValue="{Binding Plan.StorageSenseRecycleBin}" SelectedValuePath="Tag" AutomationProperties.Name="{loc:Text storage.bin}">
+                        <ComboBox.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text storage.warning}" TextWrapping="Wrap" MaxWidth="380"/></ToolTip></ComboBox.ToolTip>
+                        <ComboBoxItem Tag="Default" Content="{loc:Source storage.keep}"/>
+                        <ComboBoxItem Tag="Never" Content="{loc:Source storage.never}"/>
+                        <ComboBoxItem Tag="Days1" Content="{loc:Source storage.days1}"/>
+                        <ComboBoxItem Tag="Days14" Content="{loc:Source storage.days14}"/>
+                        <ComboBoxItem Tag="Days30" Content="{loc:Source storage.days30}"/>
+                        <ComboBoxItem Tag="Days60" Content="{loc:Source storage.days60}"/>
+                      </ComboBox>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                      <TextBlock Text="{loc:Text storage.downloads}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
+                      <ComboBox x:Name="StorageSenseDownloads" SelectedValue="{Binding Plan.StorageSenseDownloads}" SelectedValuePath="Tag" AutomationProperties.Name="{loc:Text storage.downloads}">
+                        <ComboBox.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text storage.warning}" TextWrapping="Wrap" MaxWidth="380"/></ToolTip></ComboBox.ToolTip>
+                        <ComboBoxItem Tag="Default" Content="{loc:Source storage.keep}"/>
+                        <ComboBoxItem Tag="Never" Content="{loc:Source storage.never}"/>
+                        <ComboBoxItem Tag="Days1" Content="{loc:Source storage.days1}"/>
+                        <ComboBoxItem Tag="Days14" Content="{loc:Source storage.days14}"/>
+                        <ComboBoxItem Tag="Days30" Content="{loc:Source storage.days30}"/>
+                        <ComboBoxItem Tag="Days60" Content="{loc:Source storage.days60}"/>
+                      </ComboBox>
+                    </StackPanel>
+                  </Grid>
+                </StackPanel>
+                <TextBlock Style="{StaticResource ExplanationText}" Foreground="{DynamicResource WarningBrush}" Text="{loc:Text storage.warning}"/>
               </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}"><StackPanel>

@@ -2,6 +2,14 @@
 
 [返回首页](README.md) · [English](CHANGELOG_EN.md)
 
+## V1.64 存储感知、日期与时间格式及 XML 安全修复
+
+- 在「OOBE → 存储感知」设置运行频率、临时文件清理及回收站和下载文件夹的保留期限。默认沿用原策略。为下载文件夹指定天数后，Windows 可能自动删除超过该期限未打开的文件。
+- 在「基础设置 → 日期与时间格式」选择四种短日期格式及 12 或 24 小时制。仅在首次登录时设置该用户的显示格式，不改变时区、系统语言或其他账户的设置。[设置说明](docs/StorageAndRegionalFormats.md)
+- 两组新设置均可通过 Ctrl+F 搜索，支持保存方案、从 XML 导入、修改及取消。导入时保留手工修改过的脚本，遇到同名冲突时阻止覆盖。
+- 修复 XML 预览在部分非标准结构中遗漏密码、产品密钥和内嵌 Wi-Fi 密钥的问题。遮蔽只作用于预览副本，原始安装文件保持不变。[#66](https://github.com/tigerJX95/UnattendLocal/issues/66)
+- 在构建 XML 文档树前检查嵌套深度、节点及属性数量，拒绝不允许的处理指令。超出限制的旧文件会被拒绝。[#67](https://github.com/tigerJX95/UnattendLocal/issues/67)
+
 ## V1.63 声音、电源、剪贴板与设置搜索
 
 - 在「OOBE → 声音与音量」分别控制 Windows 11 开机音和系统事件提示音。旧方案中已启用的组合设置会保留两项效果，原有额外 XML 草稿仍可编辑。[#63](https://github.com/tigerJX95/UnattendLocal/issues/63)
