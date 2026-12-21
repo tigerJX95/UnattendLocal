@@ -4337,5 +4337,10 @@
   "regional.mdy": "月/日/年（12/31/2026）",
   "regional.h24": "24 小時制（15:04）",
   "regional.h12": "12 小時制（3:04 PM）",
-  "regional.invalid": "日期或時間格式無效，請重新選擇。"
+  "regional.invalid": "日期或時間格式無效，請重新選擇。",
+  "language.menu.zh-CN": "簡體中文",
+  "language.menu.zh-Hant": "繁體中文",
+  "language.menu.en-US": "英語",
+  "language.menu.ja-JP": "日語",
+  "language.menu.ko-KR": "韓國語"
 }

@@ -2,25 +2,27 @@
 
 **简体中文** | [English](README_EN.md) · [参与翻译](Localization/README.md)
 
-## V1.64 存储感知、日期与时间格式及 XML 安全修复
+## V1.65 日语与韩语支持、SKU 显示和导入保护
 
-- 在「OOBE → 存储感知」设置运行频率、临时文件清理及回收站和下载文件夹的保留期限。默认沿用原策略。为下载文件夹指定天数后，Windows 可能自动删除超过该期限未打开的文件。
-- 在「基础设置 → 日期与时间格式」选择四种短日期格式及 12 或 24 小时制。仅在首次登录时设置该用户的显示格式，不改变时区、系统语言或其他账户的设置。[设置说明](docs/StorageAndRegionalFormats.md)
-- 两组新设置均可通过 Ctrl+F 搜索，支持保存方案、从 XML 导入、修改及取消。导入时保留手工修改过的脚本，遇到同名冲突时阻止覆盖。
-- 修复 XML 预览在部分非标准结构中遗漏密码、产品密钥和内嵌 Wi-Fi 密钥的问题。遮蔽只作用于预览副本，原始安装文件保持不变。[#66](https://github.com/tigerJX95/UnattendLocal/issues/66)
-- 在构建 XML 文档树前检查嵌套深度、节点及属性数量，拒绝不允许的处理指令。超出限制的旧文件会被拒绝。[#67](https://github.com/tigerJX95/UnattendLocal/issues/67)
+- 新增日语和韩语界面。五种语言均覆盖设置、帮助、工具提示、校验错误、风险提示、安装日志界面和导出摘要。语言菜单按当前界面语言显示所有选项。
+- 切换语言后，设置搜索、地区选项、应用移除筛选与 XML 遮蔽预览同步更新。切换界面语言不会改动目标 Windows 的语言与区域、用户输入或脚本正文。
+- 安装时的计算机名提示新增繁体中文、日语和韩语，跟随目标 Windows 的界面语言。导入时仍能识别旧版内置提示脚本。
+- 修复 SKU 名称为空却显示通用安装密钥的问题。兼容旧方案中大小写不同的 SKU 编号。按 SKU 使用通用安装密钥时，若未选中有效版本，隐藏密钥并在检查时定位到该项。
+- 导入 XML 时，同时检查 WinPE 和非 WinPE 驱动目录凭据，防止将预览中的遮蔽文字当作密码。切换语言后仍可识别这些标记。
+- 加强外部语言包校验，拒绝不安全的控制字符、Windows 保留设备名和大小写冲突的语言代码。预览中的外部译文按 XML 规则转义。
+- 将桌面背景、锁屏图片等操作按钮移至对应文字右侧，长文字自动换行。默认应用关联 XML 导入按钮移至脚本工具栏。
 
 [历史版本](CHANGELOG.md)
 
 ## 💡 开发初衷
 
-UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://github.com/cschneegans/unattend-generator) 开发的 Windows 桌面配置工具，支持简体中文、繁体中文和英语界面，用于在本地编辑、检查和生成 Windows 10 / 11 的 `autounattend.xml`。
+UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://github.com/cschneegans/unattend-generator) 开发的 Windows 桌面配置工具，支持简体中文、繁体中文、英语、日语和韩语界面，用于在本地编辑、检查和生成 Windows 10 / 11 的 `autounattend.xml`。
 
 > 方便自己在本地离线配置，也方便下一次直接复用。
 
 最初做 UnattendLocal，是想给自己准备一个可以在本地离线使用的 Windows 安装配置工具。把常用设置保存成方案，重新安装系统或换一台电脑时，直接载入，再根据实际环境调整，让重复的准备工作更省心。
 
-项目以 Christoph Schneegans 的成熟生成核心为基础，将常用选项整理成中文桌面界面，并补上方案保存、配置摘要、检查预览和已有 XML 的导入编辑。希望从选择设置到生成文件，整个过程都更直观，也更容易核对。
+项目以 Christoph Schneegans 的成熟生成核心为基础，将常用选项整理成多语言桌面界面，并补上方案保存、配置摘要、检查预览和已有 XML 的导入编辑。希望从选择设置到生成文件，整个过程都更直观，也更容易核对。
 
 希望这款工具能帮助有相同需求的人离线准备和复用 Windows 安装方案。
 
@@ -39,13 +41,13 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 ## ✨ 主要功能
 
-- 即时切换简体中文、繁体中文和英语界面。语言资源独立存放，支持增量翻译维护。
+- 即时切换简体中文、繁体中文、英语、日语和韩语界面。语言资源独立存放，支持增量翻译维护。
 
 - 按目标网卡 MAC 分别配置静态 IPv4 / IPv6，可同时启用双栈；指定地址、前缀、网关和 DNS，IPv4 在同一框填写子网掩码或 /前缀长度。
 
 - 通过右上角“帮助与关于”查看版本、使用说明和内置第三方许可，支持离线查阅，项目地址可直接点击访问。
 
-- 通过顶部放大镜或 Ctrl+F 搜索中英文设置名称与别名，按页面分类筛选，切页定位并高亮结果。
+- 通过顶部放大镜或 Ctrl+F 按当前界面语言搜索设置名称与别名，按页面分类筛选，切页定位并高亮结果。
 - 指定目标 Windows 的工作组名称与 PE 阶段日志目录，保留域加入等未知配置的原文。
 - 独立配置 Windows 注册所有者与组织名称，保留登录账户、计算机名与激活设置的独立性。
 - 配置安装架构、显示语言、区域、键盘、时区、计算机名及安装版本 / 产品密钥。
@@ -53,7 +55,7 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 - 配置安装阶段动态更新与界面显示行为，以及目标 Windows PE 可访问的 INF 驱动目录。
 - 配置本地账户、内置 Administrator 首次登录、密码、密码到期与锁定策略，以及 WPA2 / WPA3 / 开放 Wi-Fi、无线配置 XML、离线安装和 OOBE。
 - 配置资源管理器、开始菜单、任务栏、系统桌面图标、视觉效果、配色、纯色或图片背景及锁屏图片。
-- 按项选择 62 个应用与系统能力移除项目，提供中文影响说明、关键词搜索和选择摘要，默认不勾选。
+- 按项选择 62 个应用与系统能力移除项目，提供影响说明、关键词搜索和选择摘要，默认不勾选。
 - 配置 `$OEM$` 安装介质配置集与 AppLocker 策略 XML，提供策略编辑及结构检查。
 - 配置讲述人辅助安装、Edge 卸载入口和 C 盘系统还原行为，三项默认不勾选。
 - 配置 VMware、VirtualBox、KVM / QEMU（VirtIO）和 Parallels 的工具安装，附带所需介质及作用范围说明。
@@ -64,12 +66,12 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 ## 📦 下载与使用
 
-已发布版本可从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载。V1.64 的程序文件及运行要求如下。
+已发布版本可从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载。V1.65 的程序文件及运行要求如下。
 
 | 程序文件 | 运行要求 |
 | --- | --- |
-| `UnattendLocal_V1.64_x64_SelfContained.exe` | 内含 .NET 运行时，无需单独安装。 |
-| `UnattendLocal_V1.64_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
+| `UnattendLocal_V1.65_x64_SelfContained.exe` | 内含 .NET 运行时，无需单独安装。 |
+| `UnattendLocal_V1.65_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
 
 两个版本提供相同的功能。
 
@@ -100,13 +102,13 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 - 在“基础设置”选择命名方式。
 - 固定名称留空时仍由 Windows 自动生成；安装时输入会中断无人值守流程，需完成有效输入才能继续。
-- 安装时输入的标题、说明和无效名称提示跟随目标 Windows 的界面语言。简体中文环境显示中文，其余语言环境使用英语。
+- 安装时输入的标题、说明和无效名称提示跟随目标 Windows 的界面语言。支持简体中文、繁体中文、日语和韩语，其他环境使用英语。
 - 脚本必须返回一个有效计算机名（1–15 个字符，不能是纯数字或包含非法符号，也不应与本地账户同名）；工具不会执行或预先验证脚本结果。
 - 命名脚本按原文保存在方案和 XML 中，分享前检查敏感信息。
 
 ### 语言与键盘
 
-- 第二、第三组语言与键盘在“指定语言与区域”模式下生效，不安装语言包，也不改变本工具的中文界面。
+- 第二、第三组语言与键盘在“指定语言与区域”模式下生效，不安装语言包，也不改变本工具的界面语言。
 - 交互选择语言时保留这些设置，但不写入固定语言配置。
 
 ### 系统保护与根目录权限
@@ -198,7 +200,7 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 使用 Visual Studio 2026 与 .NET 10 SDK，安装“.NET 桌面开发”，打开仓库根目录的 `UnattendLocal.sln`。四个项目为 Desktop、Core、vendor/UnattendGenerator、Tests，默认将 Desktop 设为启动项目。
 
-在 Windows 上运行源码根目录的 `build.cmd`，可生成 x64 自包含版和依赖框架版 EXE。默认输出到源码目录旁的 `UnattendLocal-release/v1.64`。
+在 Windows 上运行源码根目录的 `build.cmd`，可生成 x64 自包含版和依赖框架版 EXE。默认输出到源码目录旁的 `UnattendLocal-release/v1.65`。
 
 也可在源码根目录手动执行：
 
@@ -210,7 +212,7 @@ dotnet publish Desktop/Desktop.csproj -c Release -m:1 -nr:false -r win-x64 --sel
 
 ## 🙏 引用与鸣谢
 
-- **Christoph Schneegans**：[上游生成器源码](https://github.com/cschneegans/unattend-generator) · [原作者网站](https://schneegans.de/windows/unattend-generator/) · [使用说明](https://schneegans.de/windows/unattend-generator/usage/) · [脚本示例](https://schneegans.de/windows/unattend-generator/samples/)。本项目以其成熟生成核心为基础进行中文界面与本地适配。
+- **Christoph Schneegans**：[上游生成器源码](https://github.com/cschneegans/unattend-generator) · [原作者网站](https://schneegans.de/windows/unattend-generator/) · [使用说明](https://schneegans.de/windows/unattend-generator/usage/) · [脚本示例](https://schneegans.de/windows/unattend-generator/samples/)。本项目以其成熟生成核心为基础进行多语言界面与本地适配。
 - **James Newton-King 与 Newtonsoft.Json 贡献者**：[Newtonsoft.Json](https://github.com/JamesNK/Newtonsoft.Json)，用于上游生成核心的数据处理。
 - **Microsoft / .NET 与 WPF 贡献者**：[.NET](https://github.com/dotnet/runtime) · [WPF](https://github.com/dotnet/wpf)，提供桌面与运行环境。
 - **ChatGPT / Codex（OpenAI）**：[ChatGPT](https://chatgpt.com/) · [Codex](https://openai.com/codex/)。在需求梳理、代码实现、问题排查、中文说明与文档整理过程中提供辅助支持。

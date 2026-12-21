@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using System.Text;
 using UnattendLocal.Core;
 using UnattendLocal.Desktop;
@@ -6,6 +7,7 @@ static class UiImprovementTests
 {
     public static int Run(GeneratorService service) {
         int count=0;void Check(bool ok,string label){if(!ok)throw new Exception(label);count++;Console.WriteLine("PASS V1.8 "+label);}
+        CheckInlineActions(Check);
         var initial=InstallPlan.New();initial.Users[0].Password="UiTest1!";
         foreach (var (hex,r,g,b) in new[]{("#FF0000",255,0,0),("#00FF00",0,255,0),("#0000FF",0,0,255),("#FFFFFF",255,255,255),("#000000",0,0,0),("#808080",128,128,128),("#0078D4",0,120,212)}) {
             var model=new ColorPickerModel(hex);Check(model.IsValid&&model.Red==r&&model.Green==g&&model.Blue==b&&model.ColorHex==hex,"known HEX to RGB "+hex);
@@ -62,5 +64,54 @@ static class UiImprovementTests
         foreach(string target in new[]{"AccentColorPickerButton","WallpaperColorPickerButton","StartFoldersIllustrationButton"})
             Check(SettingsSearchCatalog.Search(target=="StartFoldersIllustrationButton"?"位置示意":"调色板").Count(r=>r.Target==target)==1,"new search destination appears once "+target);
         return count;
+    }
+
+    private static void CheckInlineActions(Action<bool,string> check)
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "../../../../Desktop/MainWindow.xaml");
+        var doc = XDocument.Load(path);
+        XNamespace ui = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+        XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+        string? Setter(string style, string property) => (string?)doc.Descendants(ui + "Style")
+            .Single(e => (string?)e.Attribute(x + "Key") == style)
+            .Elements(ui + "Setter").Single(e => (string?)e.Attribute("Property") == property).Attribute("Value");
+        check(Setter("InlineActionRow","HorizontalAlignment") == "Left" &&
+              Setter("InlineActionRow","LastChildFill") == "True", "action row hugs the text");
+        check(Setter("InlineActionButton","DockPanel.Dock") == "Right" &&
+              Setter("InlineActionButton","VerticalAlignment") == "Center" &&
+              Setter("InlineActionButton","Margin") == "10,0,0,0", "action button reserves its own width and gap");
+        var buttons = doc.Descendants(ui + "Button").ToArray();
+        foreach (var handler in new[] { "UndoImportedRegistryEditClick", "ApplyRecommendationClick",
+            "ConfigurationSetReviewClick", "PageFileSettingsClick", "CompactOsSettingsClick",
+            "OfflinePackagesReviewClick", "DiskScriptExampleClick", "InstallationOptionsClick",
+            "AppLockerEventsClick", "EmbedBackgroundImageClick", "ImageScriptExampleClick",
+            "AddScriptTemplateClick", "AddOemSupportClick", "PreviewClick" })
+        {
+            var actions = buttons.Where(b => (string?)b.Attribute("Click") == handler).ToArray();
+            check(actions.Length == (handler is "EmbedBackgroundImageClick" or "ImageScriptExampleClick" ? 2 : 1),
+                "inline actions retained: " + handler);
+            foreach (var action in actions)
+            {
+                var row = action.Parent!;
+                var caption = row.Elements().Last();
+                check(row.Name == ui + "DockPanel" && row.Elements().First() == action &&
+                    (string?)row.Attribute("Style") == "{StaticResource InlineActionRow}" &&
+                    (string?)action.Attribute("Style") == "{StaticResource InlineActionButton}" &&
+                    (string?)caption.Attribute("VerticalAlignment") == "Center" &&
+                    (caption.Name == ui + "Label" || caption.Name == ui + "TextBlock" &&
+                     (string?)caption.Attribute("TextWrapping") == "Wrap"), "wrapping caption beside " + handler);
+            }
+        }
+        foreach (var (tag, property) in new[] { ("wallpaper","DesktopWallpaperSummary"), ("lockscreen","LockScreenSummary") })
+        {
+            var button = buttons.Single(b => (string?)b.Attribute("Click") == "EmbedBackgroundImageClick" &&
+                                             (string?)b.Attribute("Tag") == tag);
+            check(button.Descendants(ui + "ToolTip").Any() &&
+                  button.Parent!.Elements(ui + "TextBlock").Single().Attribute("Text")!.Value.Contains(property),
+                  tag + " image action retains its own summary and tooltip");
+        }
+        check(buttons.Single(b => (string?)b.Attribute("Click") == "ImportDefaultAppAssociationsClick")
+            .ElementsBeforeSelf(ui + "Button").Any(e => (string?)e.Attribute("Click") == "ImportScriptFileClick"),
+            "file imports share the script toolbar");
     }
 }

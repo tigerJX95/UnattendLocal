@@ -6,6 +6,7 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from localization import safe_text, valid_name, valid_code
 
 base = Path(__file__).resolve().parents[1] / 'Localization' / 'Resources'
 errors = []
@@ -29,14 +30,14 @@ catalog, manifest, state, zh = (load(n) for n in ('catalog.json', 'languages.jso
 if not isinstance(catalog, dict) or not isinstance(manifest, list) or not isinstance(state, dict) or not isinstance(zh, dict):
     sys.exit('Required i18n files invalid; ' + '; '.join(errors))
 keys = set(catalog)
-required_languages = {'zh-CN', 'zh-Hant', 'en-US'}
+required_languages = {'zh-CN', 'zh-Hant', 'en-US', 'ja-JP', 'ko-KR'}
 codes = []
 for item in manifest:
     if not isinstance(item, dict): errors.append('Invalid language item'); continue
     code, name = item.get('Code'), item.get('Name')
-    if not isinstance(code, str) or not re.fullmatch(r'[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*', code) or not isinstance(name, str) or not name.strip() or len(name)>80:
+    if not valid_code(code) or not valid_name(name):
         errors.append(f'Invalid language identity: {item}'); continue
-    if code in codes: errors.append(f'Duplicate language: {code}')
+    if code.casefold() in {c.casefold() for c in codes}: errors.append(f'Duplicate language: {code}')
     codes.append(code)
 if not required_languages.issubset(codes) or len(codes)>64: errors.append('Required language codes absent or too many languages')
 for key, entry in catalog.items():
@@ -52,7 +53,7 @@ for code in codes:
     if extra: errors.append(f'{code}: {len(extra)} unknown keys, e.g. {sorted(extra)[:5]}')
     for key in keys & data.keys():
         value, source, entry = data[key], zh.get(key), catalog[key]
-        if not isinstance(value,str) or not value.strip(): errors.append(f'{code}: empty/non-string: {key}'); continue
+        if not safe_text(value) or not value.strip(): errors.append(f'{code}: unsafe or empty translation: {key}'); continue
         if not isinstance(source,str) or not isinstance(entry,dict): continue
         if sorted(placeholder.findall(value)) != sorted(placeholder.findall(source)):
             errors.append(f'{code}: placeholders differ: {key}')

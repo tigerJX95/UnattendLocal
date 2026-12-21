@@ -28,10 +28,23 @@ function Test-ComputerName {
 	
 	return $true;
 }
-if( ( Get-UICulture ).Name -match '^(?:zh-CN|zh-SG|zh-Hans(?:-.+)?)$' ) {
+$uiLanguage = ( Get-UICulture ).Name;
+if( $uiLanguage -match '^(?:zh-CN|zh-SG|zh-Hans(?:-.+)?)$' ) {
 	$title = '计算机名';
 	$prompt = '请输入有效的计算机名：';
 	$invalid = '“{0}”不是有效的计算机名。';
+} elseif( $uiLanguage -match '^(?:zh-TW|zh-HK|zh-MO|zh-Hant(?:-.+)?)$' ) {
+	$title = '電腦名稱';
+	$prompt = '請輸入有效的電腦名稱：';
+	$invalid = '「{0}」不是有效的電腦名稱。';
+} elseif( $uiLanguage -match '^ja(?:-|$)' ) {
+	$title = 'コンピューター名';
+	$prompt = '有効なコンピューター名を入力してください。';
+	$invalid = '「{0}」は有効なコンピューター名ではありません。';
+} elseif( $uiLanguage -match '^ko(?:-|$)' ) {
+	$title = '컴퓨터 이름';
+	$prompt = '올바른 컴퓨터 이름을 입력하세요.';
+	$invalid = '“{0}”은(는) 올바른 컴퓨터 이름이 아닙니다.';
 } else {
 	$title = 'Computer name';
 	$prompt = 'Enter a valid computer name:';

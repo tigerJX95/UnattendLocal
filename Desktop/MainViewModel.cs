@@ -1,4 +1,5 @@
 using UnattendLocal.Core;
+using UnattendLocal.Localization;
 namespace UnattendLocal.Desktop;
 public class AppRemovalChoice(AppRemovalSettings.Item item, Func<InstallPlan> current) : Observable {
  public string Id=>item.Id;public string Label=>item.Label;public string Group=>item.Group;public string Description=>item.Description;
@@ -38,7 +39,7 @@ public class MainViewModel : Observable {
  private System.Collections.ObjectModel.ObservableCollection<string>? observedApps;
  public List<AppRemovalChoice> AppRemovalChoices {get;private set;}=new();
  private string appRemovalFilter="";public string AppRemovalFilter {get=>appRemovalFilter;set{Set(ref appRemovalFilter,value);Notify(nameof(FilteredAppRemovalChoices));Notify(nameof(AppRemovalFilterSummary));}}
- public List<AppRemovalChoice> FilteredAppRemovalChoices=>AppRemovalChoices.Where(i=>SearchTextMatcher.Matches(i.Label+" "+i.Id+" "+i.Group+" "+i.Description+" "+UnattendLocal.Localization.UiText.EnglishText(i.Label)+" "+UnattendLocal.Localization.UiText.EnglishText(i.Group)+" "+UnattendLocal.Localization.UiText.EnglishText(i.Description),AppRemovalFilter)).ToList();
+ public List<AppRemovalChoice> FilteredAppRemovalChoices=>AppRemovalChoices.Where(i=>SearchTextMatcher.Matches(i.Label+" "+i.Id+" "+i.Group+" "+i.Description+" "+UnattendLocal.Localization.UiText.EnglishText(i.Label)+" "+UnattendLocal.Localization.UiText.EnglishText(i.Group)+" "+UnattendLocal.Localization.UiText.EnglishText(i.Description)+" "+UiText.Translate(i.Label)+" "+UiText.Translate(i.Group)+" "+UiText.Translate(i.Description),AppRemovalFilter)).ToList();
  public string AppRemovalFilterSummary=>global::UnattendLocal.Localization.UiText.Format("message.f9d13e1e985e", new string[] { global::UnattendLocal.Localization.UiText.Arg((FilteredAppRemovalChoices.Count), 0, null), global::UnattendLocal.Localization.UiText.Arg((AppRemovalChoices.Count), 0, null) });
  public IReadOnlyList<string> FirstLogonModes=>HasReadonlyFirstLogon?[FirstLogonSettings.Summary(Plan)]:FirstLogonSettings.Modes;
  public string SelectedFirstLogon {get=>HasReadonlyFirstLogon?FirstLogonSettings.Summary(Plan):FirstLogonSettings.Mode(Plan);set{if(updating||!CanEditFirstLogon||!FirstLogonSettings.Modes.Contains(value)||SelectedFirstLogon==value)return;updating=true;try{Plan.UseBuiltinAdministrator=value==FirstLogonSettings.Builtin;Plan.AutoLogon=value!=FirstLogonSettings.None;}finally{updating=false;}RefreshAll();InvalidatePreview();}}
@@ -162,36 +163,67 @@ public class MainViewModel : Observable {
  }}
  private UserEntry? selected;public UserEntry? SelectedUser {get=>selected;set{Set(ref selected,value);RefreshHelp();}}
  private string preview=global::UnattendLocal.Localization.UiText.Source("text.fae7e313af33"),status=ProductIdentity.ReadyStatus;
- // XML is already redacted and localized at its authored boundaries. Never translate its body.
- private (string English, string TraditionalChinese)? localizedXmlPreview;
+ // Cache only a redacted template. Substitute labels at known boundaries, never
+ // translate user XML or retain the unredacted input for future language switches.
+ private sealed class PreviewText {
+  private readonly string marker = "UL"+Guid.NewGuid().ToString("N");
+  private readonly string[] sections;
+  private readonly string summary;
+  private string? rendered;
+  private int revision = -1;
+  public PreviewText(byte[] bytes,InstallPlan plan,string summary) {
+   this.summary = summary;
+   sections = GeneratorService.Preview(bytes,plan,key=>marker+key+marker).Split(marker,StringSplitOptions.None);
+  }
+  public string Render() {
+   if (revision == UiText.State.Revision && rendered != null) return rendered;
+   var text = new System.Text.StringBuilder(UiText.Translate(summary)).Append("\n\n");
+   for (int i=0;i<sections.Length;i++) {
+    if ((i & 1) == 0) text.Append(sections[i]);
+    else {
+     var label=UiText.Get(sections[i]);
+     text.Append(i==1 ? label.TrimEnd() : System.Security.SecurityElement.Escape(label));
+    }
+   }
+   rendered=text.ToString();
+   revision=UiText.State.Revision;
+   return rendered;
+  }
+ }
+ private PreviewText? localizedXmlPreview;
  public string Preview
  {
-  get => localizedXmlPreview is not { } xml ? global::UnattendLocal.Localization.UiText.Translate(preview)
-   : global::UnattendLocal.Localization.UiText.Language switch
-   {
-    "en-US" => xml.English,
-    "zh-Hant" => xml.TraditionalChinese,
-    _ => preview,
-   };
-  set { localizedXmlPreview = null; Set(ref preview, value); }
+  get => localizedXmlPreview?.Render() ?? UiText.Translate(preview);
+  set {
+   bool hadXml=localizedXmlPreview!=null;
+   localizedXmlPreview = null;
+   if(hadXml && preview==value) Notify(nameof(Preview));
+   else Set(ref preview, value);
+  }
  }
  public InstallationReview.ExportReview ShowXmlPreview(byte[] bytes){
   var review=InstallationReview.ForExport(bytes);
-  var summary=review.Describe();
-  preview=summary+"\n\n"+GeneratorService.Preview(bytes,Plan);
-  localizedXmlPreview = (
-   global::UnattendLocal.Localization.UiText.EnglishText(summary) + "\n\n" + GeneratorService.Preview(bytes, Plan, english: true),
-   global::UnattendLocal.Localization.UiText.TraditionalChineseText(summary) + "\n\n" + GeneratorService.Preview(bytes, Plan,
-    key => global::UnattendLocal.Localization.UiText.TraditionalChineseText(global::UnattendLocal.Localization.UiText.Source(key))));
+  localizedXmlPreview=new PreviewText(bytes,Plan,review.Describe());
   Notify(nameof(Preview));
   return review;
  }
- public void RefreshPreviewLanguage()=>Notify(nameof(Preview)); public string Status {get=>status;set=>Set(ref status,value);}
+ public void RefreshPreviewLanguage(){Notify(nameof(Preview));Notify(nameof(FilteredAppRemovalChoices));Notify(nameof(AppRemovalFilterSummary));} public string Status {get=>status;set=>Set(ref status,value);}
  public string ExportXmlButtonText=>global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.199c1f379826"), AnswerFileExport.FileName(Plan.ExportNonAutomaticFilename) },new bool[]{false,true});
  public string ExportUsage=>AnswerFileExport.Usage(Plan.ExportNonAutomaticFilename);
  public string ExportIsoDescription=>global::UnattendLocal.Localization.UiText.Source("text.61d6ce2fd717");
  public GeneratorService Service {get;}=new();
- public List<GeneratorService.Choice> Editions=>Service.Editions;
+ // The picker and key preview share one row from the same catalog. Its labels
+ // are invariant source strings, translated only when the control displays them.
+ private IReadOnlyList<GeneratorService.Choice>? editions;
+ public IReadOnlyList<GeneratorService.Choice> Editions=>editions??=Service.Editions.AsReadOnly();
+ private GeneratorService.Choice? selectedEdition;
+ public GeneratorService.Choice? SelectedEdition {
+  get=>selectedEdition;
+  set {
+   if(IsLoadingPlan || Equals(value,selectedEdition))return;
+   Plan.EditionId=value?.Id??"";
+  }
+ }
  public IReadOnlyList<string> ProcessAuditModes=>ProcessAuditSettings.Modes;
  public bool IsAuditCommandLine=>Plan.ProcessAuditMode==ProcessAuditSettings.WithCommandLine;
  private bool isGenericEdition,isCustomEdition,isPresetWifi;private string selectedEditionKey="",editionHint="";
@@ -275,7 +307,11 @@ public class MainViewModel : Observable {
  private void RefreshEdition(){
   Notify(nameof(EditionInstallationDescription));Notify(nameof(ActivationKeyDescription));
   IsGenericEdition=Plan.EditionMode==global::UnattendLocal.Localization.UiText.Source("text.cc706914a2ad");IsCustomEdition=Plan.EditionMode==global::UnattendLocal.Localization.UiText.Source("text.2a5194b6a242");
-  SelectedEditionKey=Service.GenericInstallationKey(Plan.EditionId);
+  // The generator accepts case variants in saved plans. Resolve to the
+  // canonical row without rewriting the plan or defaulting an empty SKU to Pro.
+  var row=Editions.FirstOrDefault(e=>string.Equals(e.Id,Plan.EditionId,StringComparison.OrdinalIgnoreCase));
+  Set(ref selectedEdition,row,nameof(SelectedEdition));
+  SelectedEditionKey=IsGenericEdition && row!=null ? Service.GenericInstallationKey(row.Id) : "";
   EditionHint=Plan.UseGeneratedPe?global::UnattendLocal.Localization.UiText.Source(Plan.EditionMode==global::UnattendLocal.Localization.UiText.Source("text.5056d73b13ec")?"v129.pe.ready":"v125.pe.edition"):Plan.EditionMode switch {
    "按 SKU 使用通用安装密钥"=>global::UnattendLocal.Localization.UiText.Source("text.786c6aba30d6"),
    "指定自己的产品密钥"=>global::UnattendLocal.Localization.UiText.Source("text.dcf1c7cef18c"),

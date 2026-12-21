@@ -56,36 +56,40 @@ public partial class MainWindow : Window {
 
  private void InitializeLanguageMenu(){
   LanguagePickerMenu.Items.Clear();
-  foreach(var language in UnattendLocal.Localization.UiText.Languages){
-   var item=new MenuItem{Header=language.Name,Tag=language.Code,IsCheckable=false,IsChecked=language.Code==UnattendLocal.Localization.UiText.Language,Padding=new Thickness(12,8,16,8)};
+  foreach(var language in UiText.Languages){
+   var item=new MenuItem{Tag=language.Code,IsCheckable=false,Padding=new Thickness(12,8,16,8)};
    item.Click+=LanguageMenuItemClick;
    LanguagePickerMenu.Items.Add(item);
   }
+  LanguagePickerMenu.Opened+=(_,_)=>RefreshLanguageMenu();
+  RefreshLanguageMenu();
  }
  private void LanguagePickerClick(object sender,RoutedEventArgs e){
-  UpdateLanguageSelection(UnattendLocal.Localization.UiText.Language);
   LanguagePickerMenu.PlacementTarget=LanguagePickerButton;
   LanguagePickerMenu.Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom;
   LanguagePickerMenu.IsOpen=true;
  }
  private void LanguageMenuItemClick(object sender,RoutedEventArgs e){
-  if(sender is not MenuItem{Tag:string code}||!UnattendLocal.Localization.UiText.IsSupported(code))return;
-  if(code==UnattendLocal.Localization.UiText.Language){UpdateLanguageSelection(code);return;}
-  // Clear the old selection before updating localization resources to avoid transient double-checks.
-  UpdateLanguageSelection(code);
-  var pack=System.IO.Path.Combine(System.AppContext.BaseDirectory,"Languages",code+".json");bool rejected=System.IO.File.Exists(pack)&&!UnattendLocal.Localization.UiText.LoadExternalPack(code,pack,out _);
-  UnattendLocal.Localization.UiText.SetLanguage(code);
+  if(sender is not MenuItem{Tag:string code}||!UiText.IsSupported(code))return;
+  if(code==UiText.Language){RefreshLanguageMenu();return;}
+  var pack=System.IO.Path.Combine(System.AppContext.BaseDirectory,"Languages",code+".json");bool rejected=System.IO.File.Exists(pack)&&!UiText.LoadExternalPack(code,pack,out _);
+  UiText.SetLanguage(code);
+  RefreshLanguageMenu();
   Language=System.Windows.Markup.XmlLanguage.GetLanguage(code);RefreshThemeIcon();vm.RefreshPreviewLanguage();
-  if(rejected)vm.Status=UnattendLocal.Localization.UiText.Source("language.packRejected");
-  if(!UiPreferences.SaveLanguage(code))vm.Status=UnattendLocal.Localization.UiText.Source("text.971741bbc9ca");
+  if(rejected)vm.Status=UiText.Source("language.packRejected");
+  if(!UiPreferences.SaveLanguage(code))vm.Status=UiText.Source("text.971741bbc9ca");
  }
- // The MenuItem check glyph is rendered by our theme template, not by the built-in toggle.
- // IsCheckable=false prevents WPF from toggling a second item before Click runs.
- private void UpdateLanguageSelection(string code){
+ // The theme draws the check. Keep the stable language code separate from the
+ // translated label and clear the old selection before checking the new row.
+ private void RefreshLanguageMenu(){
   var items=LanguagePickerMenu.Items.OfType<MenuItem>().ToArray();
   foreach(var item in items)item.IsChecked=false;
   foreach(var item in items){
-   if(item.Tag is string itemCode&&itemCode==code){item.IsChecked=true;break;}
+   if(item.Tag is not string code)continue;
+   var language=UiText.Languages.FirstOrDefault(entry=>entry.Code==code);
+   if(language is null)continue;
+   item.Header=language.MenuLabel();
+   item.IsChecked=code==UiText.Language;
   }
  }
  private void RefreshThemeIcon(){var dark=UiTheme.Current=="Dark";ThemeMoon.Visibility=dark?Visibility.Collapsed:Visibility.Visible;ThemeSun.Visibility=dark?Visibility.Visible:Visibility.Collapsed;var title=dark?global::UnattendLocal.Localization.UiText.Source("text.a52d332cfafb"):global::UnattendLocal.Localization.UiText.Source("text.a3538a688840");ThemeToggleTip.Content=UnattendLocal.Localization.UiText.Translate(title);System.Windows.Automation.AutomationProperties.SetName(ThemeToggleButton,UnattendLocal.Localization.UiText.Translate(title));}

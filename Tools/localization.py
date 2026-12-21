@@ -13,6 +13,19 @@ DEFAULT = Path(__file__).resolve().parents[1] / 'Localization' / 'Resources'
 PLACEHOLDER = re.compile(r'(?<!\{)\{\d+(?:,[^{}]+)?(?::[^{}]+)?\}(?!\})')
 URL = re.compile(r'https?://[^\s<>"\)]+')
 
+_UNSAFE = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\ud800-\udfff\ufffe\uffff]')
+
+def safe_text(value):
+    return isinstance(value, str) and not _UNSAFE.search(value)
+
+def valid_code(code):
+    return (isinstance(code, str) and len(code) <= 64 and code not in {'con', 'aux', 'nul', 'prn'}
+            and re.fullmatch(r'[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*', code) is not None)
+
+def valid_name(name):
+    return (safe_text(name) and bool(name.strip()) and len(name.encode('utf-16-le')) <= 160
+            and not any(ch in name for ch in '\t\n\r'))
+
 def digest(value):
     return hashlib.sha256(value.encode('utf-8')).hexdigest()
 
@@ -41,7 +54,7 @@ def write(path, value):
             os.unlink(name)
 
 def validate(key, value, entry, source):
-    if not isinstance(value, str) or not value.strip():
+    if not safe_text(value) or not value.strip():
         raise ValueError('Empty/non-string translation: ' + key)
     if Counter(PLACEHOLDER.findall(source)) != Counter(PLACEHOLDER.findall(value)):
         raise ValueError('Changed placeholders: ' + key)
@@ -71,20 +84,20 @@ def language(root, code):
     manifest = read(root / 'languages.json')
     if code not in [item['Code'] for item in manifest]:
         raise ValueError('Register language in languages.json first: ' + code)
-    if not re.fullmatch(r'[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*', code):
+    if not valid_code(code):
         raise ValueError('Invalid language code')
     path = root / (code + '.json')
     return path, read(path) if path.exists() else {}
 
 def init_language(root, code, name):
-    if not re.fullmatch(r'[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*', code):
+    if not valid_code(code):
         raise ValueError('Invalid language code')
-    if not name.strip() or len(name) > 80:
+    if not valid_name(name):
         raise ValueError('Language name must contain 1 to 80 characters')
     manifest = read(root / 'languages.json')
     target = root / (code + '.json')
     state = read(root / 'translation-state.json')
-    if any(item['Code'] == code for item in manifest):
+    if any(item['Code'].casefold() == code.casefold() for item in manifest):
         raise ValueError('Language already exists: ' + code)
     if (target.exists() and read(target) != {}) or state.get(code, {}) != {}:
         raise ValueError('Unregistered language already contains translations: ' + code)
@@ -119,7 +132,9 @@ def check(root):
         raise ValueError('catalog.json and zh-CN.json keys differ')
     manifest = read(root / 'languages.json')
     codes = [item['Code'] for item in manifest]
-    if len(codes) != len(set(codes)) or not {'zh-CN', 'en-US'} <= set(codes):
+    if any(not valid_code(code) for code in codes) or any('Name' in item and not valid_name(item['Name']) for item in manifest):
+        raise ValueError('Invalid language identity')
+    if len(codes) != len(set(code.casefold() for code in codes)) or not {'zh-CN', 'en-US'} <= set(codes):
         raise ValueError('Duplicate/missing language codes')
     for key, entry in catalog.items():
         if entry['SourceHash'] != digest(entry['Source']):

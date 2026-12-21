@@ -29,13 +29,12 @@ public static class ComboSearch {
 
  private sealed class State(ComboBox combo){
   private TextBox? input;private ListBox? list;private bool updating,editing,composing,alive;
-  private List<Option> options=[];
   private readonly DependencyPropertyDescriptor sourceDescriptor=DependencyPropertyDescriptor.FromProperty(ItemsControl.ItemsSourceProperty,typeof(ComboBox));
   private static readonly string InteractionHint=global::UnattendLocal.Localization.UiText.Source("text.e4c98e0a6fdf");
   private readonly DependencyPropertyDescriptor tipDescriptor=DependencyPropertyDescriptor.FromProperty(FrameworkElement.ToolTipProperty,typeof(ComboBox));
   private readonly DependencyPropertyDescriptor templateDescriptor=DependencyPropertyDescriptor.FromProperty(Control.TemplateProperty,typeof(ComboBox));
   public void Attach(){
-   alive=true;combo.ApplyTemplate();ConnectParts();
+   alive=true;combo.ApplyTemplate();ConnectParts();combo.IsVisibleChanged+=VisibilityChanged;
    combo.SelectionChanged+=SelectionChanged;combo.DropDownOpened+=Opened;combo.DropDownClosed+=Closed;combo.PreviewKeyDown+=KeyDown;
    combo.PreviewMouseLeftButtonDown+=ComboMouse;combo.PreviewMouseWheel+=Wheel;combo.IsKeyboardFocusWithinChanged+=FocusChanged;combo.DataContextChanged+=ContextChanged;
    tipDescriptor.AddValueChanged(combo,TipChanged);sourceDescriptor.AddValueChanged(combo,SourceChanged);templateDescriptor.AddValueChanged(combo,TemplateChanged);
@@ -43,7 +42,7 @@ public static class ComboSearch {
   }
   private void LanguageChanged(object? sender,EventArgs e)=>Queue(Reset);
   public void Detach(){
-   alive=false;UnattendLocal.Localization.UiText.LanguageChanged-=LanguageChanged;DisconnectParts();combo.SelectionChanged-=SelectionChanged;combo.DropDownOpened-=Opened;combo.DropDownClosed-=Closed;combo.PreviewKeyDown-=KeyDown;
+   alive=false;combo.IsVisibleChanged-=VisibilityChanged;UnattendLocal.Localization.UiText.LanguageChanged-=LanguageChanged;DisconnectParts();combo.SelectionChanged-=SelectionChanged;combo.DropDownOpened-=Opened;combo.DropDownClosed-=Closed;combo.PreviewKeyDown-=KeyDown;
    combo.PreviewMouseLeftButtonDown-=ComboMouse;combo.PreviewMouseWheel-=Wheel;combo.IsKeyboardFocusWithinChanged-=FocusChanged;combo.DataContextChanged-=ContextChanged;
    tipDescriptor.RemoveValueChanged(combo,TipChanged);sourceDescriptor.RemoveValueChanged(combo,SourceChanged);templateDescriptor.RemoveValueChanged(combo,TemplateChanged);
   }
@@ -75,6 +74,15 @@ public static class ComboSearch {
    else{input.Focus();input.Select(0,0);combo.SetCurrentValue(ComboBox.IsDropDownOpenProperty,true);}
    e.Handled=true;
   }
+  private void VisibilityChanged(object sender,DependencyPropertyChangedEventArgs e){
+   if(!(bool)e.NewValue)return;
+   // A collapsed section can be shown after the initial selection was bound.
+   Queue(()=>{
+    if(!combo.IsVisible||editing||composing)return;
+    if(input is null||list is null){DisconnectParts();combo.ApplyTemplate();ConnectParts();}
+    if(input is not null && input.Text.Length==0 && combo.SelectedIndex>=0)Reset();
+   });
+  }
   private void SourceChanged(object? sender,EventArgs e)=>Queue(Reset);
   private void ContextChanged(object sender,DependencyPropertyChangedEventArgs e)=>Queue(Reset);
   private void Queue(Action action)=>combo.Dispatcher.BeginInvoke(DispatcherPriority.DataBind,new Action(()=>{if(alive)action();}));
@@ -95,16 +103,28 @@ public static class ComboSearch {
    object? value=item;foreach(var part in path.Split('.')){if(value is null)return "";value=TypeDescriptor.GetProperties(value)[part]?.GetValue(value);}
    return value?.ToString()??"";
   }
-  private void Refresh(string query){
-   options=combo.Items.Cast<object>().Select(Describe).ToList();
-   var matches=options.Where(o=>SearchTextMatcher.MatchesChoice(o.SearchText,o.Label,query)).ToArray();
+  private Option? Refresh(string query){
+   // Use the position in the unfiltered view. WPF can retain an equal item
+   // from a previous ItemsSource, so reference identity is not a selection key.
+   var options=combo.Items.Cast<object>().Select(Describe).ToArray();
+   int index=combo.SelectedIndex;
+   var selected=index>=0 && index<options.Length ? options[index] : null;
+   var matches=query.Length==0 ? options : options.Where(o=>SearchTextMatcher.MatchesChoice(o.SearchText,o.Label,query)).ToArray();
    combo.SetValue(ResultsProperty,matches);combo.SetValue(NoMatchesProperty,matches.Length==0);
-   if(list is not null){var preferred=editing?matches.FirstOrDefault(o=>o.Enabled):matches.FirstOrDefault(o=>ReferenceEquals(o.Item,combo.SelectedItem))??matches.FirstOrDefault(o=>o.Enabled);list.SelectedItem=preferred;if(preferred is not null)list.ScrollIntoView(preferred);}
+   if(list is not null){
+    var preferred=(!editing && query.Length==0 ? selected : null)??matches.FirstOrDefault(o=>o.Enabled);
+    list.SelectedItem=preferred;
+    if(preferred is not null)list.ScrollIntoView(preferred);
+   }
+   return selected;
   }
   private void Reset(){
    if(!alive||input is null)return;updating=true;
-   try{editing=false;composing=false;input.IsReadOnly=true;UpdateTip();Refresh("");input.Text=UnattendLocal.Localization.UiText.Translate(options.FirstOrDefault(o=>ReferenceEquals(o.Item,combo.SelectedItem))?.Label??"");}
-   finally{updating=false;}
+   try{
+    editing=false;composing=false;input.IsReadOnly=true;UpdateTip();
+    var selected=Refresh("");
+    input.Text=UnattendLocal.Localization.UiText.Translate(selected?.Label??"");
+   }finally{updating=false;}
   }
   private void TextChanged(object sender,TextChangedEventArgs e){if(updating||!alive||input is null||composing)return;editing=true;Refresh(input.Text);combo.SetCurrentValue(ComboBox.IsDropDownOpenProperty,true);}
   private void SelectionChanged(object sender,SelectionChangedEventArgs e){if(!updating&&ReferenceEquals(e.OriginalSource,combo))Reset();}

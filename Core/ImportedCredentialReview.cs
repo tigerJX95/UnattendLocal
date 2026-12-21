@@ -39,8 +39,7 @@ internal static class ImportedCredentialReview
     {
         string value = text.Trim();
         return value.Equals("[REDACTED]", StringComparison.OrdinalIgnoreCase) ||
-            Masks.Any(key => value == UiText.Source(key) || value == UiText.EnglishResources[key] ||
-                value == UiText.TraditionalChineseResources[key] || value == UiText.TraditionalChineseText(UiText.Source(key)));
+            Masks.Any(key => UiText.MatchesLabel(key,value));
     }
 
     // On failure, preserve the original text so it can be inspected without decoding it as a password.
@@ -96,7 +95,7 @@ internal static class ImportedCredentialReview
         if (Nodes(Join + "//u:Credentials/u:Password | " + Join + "//u:MachinePassword | " + Join + "//u:Provisioning/u:AccountData")
             .Any(node => string.IsNullOrWhiteSpace(node.InnerText) || IsRedacted(node.InnerText)))
             errors.Add(UiText.Source("import.credentials.domain"));
-        if (Nodes("//u:component[@name='Microsoft-Windows-PnpCustomizationsWinPE']//u:Credentials/u:Password").Any(node => IsRedacted(node.InnerText)))
+        if (Nodes("//u:component[@name='Microsoft-Windows-PnpCustomizationsWinPE' or @name='Microsoft-Windows-PnpCustomizationsNonWinPE']//u:Credentials/u:Password").Any(node => IsRedacted(node.InnerText)))
             errors.Add(UiText.Source("import.credentials.driver"));
         if (Nodes("//u:component[@name='Microsoft-Windows-Setup']/u:UserData/u:ProductKey/u:Key")
             .Any(node => !GeneratorService.HasProductKeyFormat(node.InnerText.Trim())))

@@ -13,7 +13,9 @@ public class GeneratorService {
  public List<Choice> Regions=>generator.GeoLocations.Values.Select(x=>new Choice(x.Id,ChoiceLocalization.Get("GeoId",x.Id,x.DisplayName))).ToList();
  public List<Choice> TimeZones=>generator.TimeOffsets.Values.Select(x=>new Choice(x.Id,ChoiceLocalization.Get("TimeOffset",x.Id,x.DisplayName))).ToList();
  public List<Choice> Editions=>generator.WindowsEditions.Values.Where(x=>x.Visible).Select(x=>new Choice(x.Id,EditionLabel(x.Id,x.DisplayName))).OrderBy(x=>x.Id).ToList();
- public string GenericInstallationKey(string id)=>id!=null&&generator.WindowsEditions.TryGetValue(id,out var edition)?edition.ProductKey:"";
+ private WindowsEdition? VisibleEdition(string? id)=>
+  id!=null && generator.WindowsEditions.TryGetValue(id,out var edition) && edition.Visible ? edition : null;
+ public string GenericInstallationKey(string id)=>VisibleEdition(id)?.ProductKey??"";
  private static string EditionLabel(string id,string label)=>id switch {
   "home"=>global::UnattendLocal.Localization.UiText.Source("text.3526a284af49"),"home_n"=>global::UnattendLocal.Localization.UiText.Source("text.f216a6a04ef4"),"home_single"=>global::UnattendLocal.Localization.UiText.Source("text.17a792eeb486"),
   "pro"=>global::UnattendLocal.Localization.UiText.Source("text.992fa5f756cc"),"pro_n"=>global::UnattendLocal.Localization.UiText.Source("text.3dafdc542848"),"pro_education"=>global::UnattendLocal.Localization.UiText.Source("text.40c0f02f152c"),"pro_education_n"=>global::UnattendLocal.Localization.UiText.Source("text.786a6590a69c"),
@@ -237,7 +239,8 @@ public class GeneratorService {
  }
  private IEditionSettings CreateEdition(InstallPlan p)=>p.EditionMode switch {
   "安装时输入密钥"=>new InteractiveEditionSettings(),
-  "按 SKU 使用通用安装密钥"=>new UnattendedEditionSettings(generator.Lookup<WindowsEdition>(!string.IsNullOrWhiteSpace(p.EditionId)?p.EditionId:throw new ConfigurationValidationException(nameof(InstallPlan.EditionId), global::UnattendLocal.Localization.UiText.Source("text.26bd7a690ba8")))),
+  "按 SKU 使用通用安装密钥"=>new UnattendedEditionSettings(VisibleEdition(p.EditionId)
+   ?? throw new ConfigurationValidationException(nameof(InstallPlan.EditionId), global::UnattendLocal.Localization.UiText.Source("text.26bd7a690ba8"))),
   "指定自己的产品密钥"=>new CustomEditionSettings(ConfigurationValidationException.Read(nameof(InstallPlan.CustomProductKey),()=>ValidateProductKey(p.CustomProductKey,global::UnattendLocal.Localization.UiText.Source("text.fecd385fb644")))),
   "使用 BIOS/UEFI 固件密钥"=>new FirmwareEditionSettings(),
   _=>throw new ConfigurationValidationException(nameof(InstallPlan.EditionMode), global::UnattendLocal.Localization.UiText.Source("text.7f9ef38f9bf2"))

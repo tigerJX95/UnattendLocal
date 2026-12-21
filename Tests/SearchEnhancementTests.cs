@@ -91,7 +91,7 @@ static class SearchEnhancementTests
         {
             var title = UiText.Source("v159.firstLogonAnimation");
             var section = UiText.Source("setupLogs.section");
-            foreach (var language in new[] { "zh-CN", "zh-Hant", "en-US" })
+            foreach (var language in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR" })
             {
                 UiText.SetLanguage(language);
                 void CheckHeading(string key, params string[] targets)

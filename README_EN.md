@@ -2,25 +2,27 @@
 
 [简体中文](README.md) | **English** · [Contribute translations](Localization/README.md#english)
 
-## V1.64 Storage Sense, date and time formats, and XML security fixes
+## V1.65 Japanese and Korean support, SKU display and safer imports
 
-- Under **OOBE → Storage Sense**, choose a cleanup schedule and configure temporary files, the Recycle Bin and Downloads. Existing policies remain in effect by default. If you set a retention period for Downloads, Windows may delete files that have not been opened for longer than that period.
-- Under **Basic settings → Date and time formats**, choose one of four short date formats and a 12-hour or 24-hour clock. These options apply to the first user to sign in without changing the time zone, system language or other accounts. [Settings guide](docs/StorageAndRegionalFormats.md#english)
-- Find both groups with Ctrl+F, save them in a plan, or import, edit and remove them in XML. Import preserves manually edited scripts and prevents overwriting scripts with conflicting names.
-- Fixed XML previews that could expose passwords, product keys and embedded Wi-Fi keys in some nonstandard structures. Redaction leaves the original installation file unchanged. [#66](https://github.com/tigerJX95/UnattendLocal/issues/66)
-- XML import now checks nesting depth, node counts and attributes before building the document tree. It rejects disallowed processing instructions and files that exceed the limits, including older files. [#67](https://github.com/tigerJX95/UnattendLocal/issues/67)
+- Added Japanese and Korean across settings, help, tooltips, validation errors, warnings, the installation log viewer and export summaries. The language menu now shows all five names in the current interface language.
+- Switching languages refreshes settings search, regional options, app removal filters and the redacted XML preview. It leaves the target Windows language and region, user input and script contents unchanged.
+- The computer name prompt during setup now supports Traditional Chinese, Japanese and Korean based on the target Windows display language. Import still recognizes older built-in prompts.
+- Fixed a blank SKU selection that could appear alongside a generic installation key. Saved SKU identifiers now match regardless of case. In generic key mode, a missing or unknown SKU hides the key and validation points to the edition selector.
+- XML import checks both WinPE and non-WinPE driver credentials for redaction markers, even after a language change. This prevents a preview placeholder from being used as a password.
+- External language packs and manifests reject unsafe control characters, reserved Windows device names and conflicting language codes that differ only in case. The preview escapes translated text for XML.
+- Moved actions for the desktop background, lock screen and other settings next to their labels. Long labels wrap. The default app associations XML import button now appears in the script toolbar.
 
 [Version history](CHANGELOG_EN.md)
 
 ## 💡 Why this project exists
 
-UnattendLocal is a Windows desktop tool with Simplified Chinese, Traditional Chinese, and English interfaces based on [Christoph Schneegans’ UnattendGenerator](https://github.com/cschneegans/unattend-generator). It lets you edit, check, and generate `autounattend.xml` for Windows 10 / 11 locally.
+UnattendLocal is a Windows desktop tool with Simplified Chinese, Traditional Chinese, English, Japanese, and Korean interfaces based on [Christoph Schneegans’ UnattendGenerator](https://github.com/cschneegans/unattend-generator). It lets you edit, check, and generate `autounattend.xml` for Windows 10 / 11 locally.
 
 > Configure Windows installations offline, and reuse the settings next time.
 
 UnattendLocal started as a personal tool for preparing Windows installation settings locally without relying on an online editor. Saving common settings as a plan makes it easier to reinstall Windows or prepare another computer: load the plan, adjust it for the target environment, and reuse the work.
 
-The project builds on Christoph Schneegans’ established generation core, organizes common options into a Chinese desktop interface, and adds saved plans, configuration summaries, checks, previews, and editing of existing XML. The aim is to make settings easier to understand and verify before generating a file.
+The project builds on Christoph Schneegans’ established generation core, organizes common options into a multilingual desktop interface, and adds saved plans, configuration summaries, checks, previews, and editing of existing XML. The aim is to make settings easier to understand and verify before generating a file.
 
 The project is available to anyone who wants to prepare and reuse Windows installation plans offline.
 
@@ -41,13 +43,13 @@ The displayed product key is a public generic installation key for selecting an 
 
 ## ✨ Main features
 
-- Switch among Simplified Chinese, Traditional Chinese, and English. Independent language resources support incremental translation maintenance.
+- Switch among Simplified Chinese, Traditional Chinese, English, Japanese, and Korean. Independent language resources support incremental translation maintenance.
 
 - Configure static IPv4 and IPv6 independently for a target MAC, including dual-stack addresses, prefixes, gateways and DNS. IPv4 accepts a dotted subnet mask or /prefix in one input.
 
 - View the version, usage notices and embedded third-party licenses through Help and About, with offline reading and clickable project links.
 
-- Search settings through the toolbar magnifier or Ctrl+F using Chinese/English names and aliases, filter by page, then navigate and highlight the result.
+- Search settings through the toolbar magnifier or Ctrl+F using localized names and aliases, filter by page, then navigate and highlight the result.
 - Specify target Windows workgroup names and a Windows PE log directory, preserving unknown domain-join configuration.
 - Independently configure Windows registered-owner and organization information, without changing login accounts, computer names or activation.
 - Configure architecture, display language, region, keyboard, time zone, computer name, installation edition, and product keys.
@@ -66,7 +68,7 @@ The displayed product key is a public generic installation key for selecting an 
 
 ## 📦 Download and usage
 
-Published Windows x64 builds are available on the [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page. For V1.64, choose `UnattendLocal_V1.64_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.64_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features.
+Published Windows x64 builds are available on the [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page. For V1.65, choose `UnattendLocal_V1.65_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.65_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features.
 
 1. Choose a recommended, custom, or minimal starting point from New configuration, or use Open configuration to continue editing an existing file.
 2. Adjust system, appearance, and application removal options as needed.
@@ -96,7 +98,7 @@ Open configuration accepts Windows answer XML and JSON plans. Open an answer XML
 - Choose the naming mode in basic settings.
 - Leaving the fixed name empty still lets Windows generate it.
 - The installation-time dialog requires valid input before setup can continue.
-- The installation-time title, instructions, and invalid-name message use Simplified Chinese when the target Windows UI language is Simplified Chinese and English otherwise.
+- The installation-time title, instructions, and invalid-name message follow the target Windows UI language for Simplified Chinese, Traditional Chinese, Japanese, and Korean. Other locales use English.
 - A naming script must return a valid computer name (1–15 characters, not entirely numeric, without invalid characters, and different from local account names).
 - The tool does not run the script or verify its runtime result.
 - Scripts are stored verbatim in plans and XML; check for sensitive information before sharing.
@@ -104,7 +106,7 @@ Open configuration accepts Windows answer XML and JSON plans. Open an answer XML
 ### Languages and keyboards
 
 - The second and third locale/keyboard pairs apply in fixed language/region mode.
-- They do not install language packs or change this tool’s Chinese interface.
+- They do not install language packs or change the language of this tool.
 - Interactive language selection retains these settings in the plan without writing fixed language settings.
 
 ### System protection and root permissions
@@ -209,7 +211,7 @@ Open configuration accepts Windows answer XML and JSON plans. Open an answer XML
 
 Use Visual Studio 2026 and the .NET 10 SDK with the .NET desktop development workload. Open `UnattendLocal.sln` at the repository root. The solution contains Desktop, Core, vendor/UnattendGenerator, and Tests; Desktop is the default startup project.
 
-On Windows, run `build.cmd` from the source root to build the self-contained and framework-dependent x64 executables. By default, the output goes to `UnattendLocal-release/v1.64` next to the source directory.
+On Windows, run `build.cmd` from the source root to build the self-contained and framework-dependent x64 executables. By default, the output goes to `UnattendLocal-release/v1.65` next to the source directory.
 
 Alternatively, run these commands from the source root:
 
@@ -221,7 +223,7 @@ dotnet publish Desktop/Desktop.csproj -c Release -m:1 -nr:false -r win-x64 --sel
 
 ## 🙏 Credits
 
-- **Christoph Schneegans**: [upstream source](https://github.com/cschneegans/unattend-generator) · [website](https://schneegans.de/windows/unattend-generator/) · [usage guide](https://schneegans.de/windows/unattend-generator/usage/) · [script examples](https://schneegans.de/windows/unattend-generator/samples/). This project builds on his generation core with a Chinese interface and local desktop integration.
+- **Christoph Schneegans**: [upstream source](https://github.com/cschneegans/unattend-generator) · [website](https://schneegans.de/windows/unattend-generator/) · [usage guide](https://schneegans.de/windows/unattend-generator/usage/) · [script examples](https://schneegans.de/windows/unattend-generator/samples/). This project builds on his generation core with a multilingual interface and local desktop integration.
 - **James Newton-King and Newtonsoft.Json contributors**: [Newtonsoft.Json](https://github.com/JamesNK/Newtonsoft.Json), used by the upstream generation core for data processing.
 - **Microsoft / .NET and WPF contributors**: [.NET](https://github.com/dotnet/runtime) · [WPF](https://github.com/dotnet/wpf), providing the desktop and runtime infrastructure.
 - **ChatGPT / Codex (OpenAI)**: [ChatGPT](https://chatgpt.com/) · [Codex](https://openai.com/codex/). Assisted with requirement refinement, implementation, troubleshooting, Chinese-language guidance, and documentation.

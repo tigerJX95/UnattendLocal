@@ -2,6 +2,16 @@
 
 [Back to the README](README_EN.md) · [简体中文](CHANGELOG.md)
 
+## V1.65 Japanese and Korean support, SKU display and safer imports
+
+- Added Japanese and Korean across settings, help, tooltips, validation errors, warnings, the installation log viewer and export summaries. The language menu now shows all five names in the current interface language.
+- Switching languages refreshes settings search, regional options, app removal filters and the redacted XML preview. It leaves the target Windows language and region, user input and script contents unchanged.
+- The computer name prompt during setup now supports Traditional Chinese, Japanese and Korean based on the target Windows display language. Import still recognizes older built-in prompts.
+- Fixed a blank SKU selection that could appear alongside a generic installation key. Saved SKU identifiers now match regardless of case. In generic key mode, a missing or unknown SKU hides the key and validation points to the edition selector.
+- XML import checks both WinPE and non-WinPE driver credentials for redaction markers, even after a language change. This prevents a preview placeholder from being used as a password.
+- External language packs and manifests reject unsafe control characters, reserved Windows device names and conflicting language codes that differ only in case. The preview escapes translated text for XML.
+- Moved actions for the desktop background, lock screen and other settings next to their labels. Long labels wrap. The default app associations XML import button now appears in the script toolbar.
+
 ## V1.64 Storage Sense, date and time formats, and XML security fixes
 
 - Under **OOBE → Storage Sense**, choose a cleanup schedule and configure temporary files, the Recycle Bin and Downloads. Existing policies remain in effect by default. If you set a retention period for Downloads, Windows may delete files that have not been opened for longer than that period.

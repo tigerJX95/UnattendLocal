@@ -10,13 +10,13 @@ public static class SearchTextMatcher {
  public static string SearchText(string label,string identifier){
   string aliases=identifier.Equals("zh-CN",StringComparison.OrdinalIgnoreCase)||identifier.Equals("zh-Hans-CN",StringComparison.OrdinalIgnoreCase)||identifier.StartsWith("0804:",StringComparison.OrdinalIgnoreCase)||identifier.Equals("00000804",StringComparison.OrdinalIgnoreCase)?global::UnattendLocal.Localization.UiText.Source("text.1d6c894a034b"):"";
   if(identifier.Equals("China Standard Time",StringComparison.OrdinalIgnoreCase))aliases+=global::UnattendLocal.Localization.UiText.Source("text.f9cc90981df9");
-  return label+" "+UiText.EnglishText(label)+" "+identifier+aliases+TraditionalTerms(label);
+  return label+" "+UiText.EnglishText(label)+" "+identifier+aliases+LocalizedTerms(label);
  }
- internal static string TraditionalTerms(params string[] labels) => UiText.IsTraditionalChinese
-  ? " " + string.Join(" ", labels.Select(UiText.TraditionalChineseText))
+ internal static string LocalizedTerms(params string[] labels) => UiText.Language is not ("zh-CN" or "en-US")
+  ? " " + string.Join(" ", labels.Select(UiText.Translate))
   : "";
  public static bool Matches(string text,string? query){
-  var haystack=Normalize(text+" "+UiText.EnglishText(text)+TraditionalTerms(text));
+  var haystack=Normalize(text+" "+UiText.EnglishText(text)+LocalizedTerms(text));
   return Normalize(query??"").Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries).All(word=>haystack.Contains(word,StringComparison.OrdinalIgnoreCase));
  }
  public static bool MatchesChoice(string text, string label, string query)
