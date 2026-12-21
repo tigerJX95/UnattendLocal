@@ -36,7 +36,7 @@ static class SettingsSearchTests
         try
         {
             string animationTitle = UiText.Source("v159.firstLogonAnimation");
-            foreach (string language in new[] { "zh-CN", "zh-Hant", "en-US" })
+            foreach (string language in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR" })
             {
                 UiText.SetLanguage(language);
                 foreach (string query in new[] { "动画", "動畫", "sign-in animation", "ＳＩＧＮ－ＩＮ　ＡＮＩＭＡＴＩＯＮ", "登入 動畫" })

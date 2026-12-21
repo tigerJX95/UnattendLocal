@@ -1,5 +1,8 @@
 using System.Text;using System.Xml;using UnattendLocal.Core;
 int count=0;var g=new GeneratorService();
+if(args.Contains("--v165-guard-only")){Console.WriteLine($"V1.65: {V165GuardTests.Run(g)} guard checks passed.");return;}
+int V165Checks() => V165GuardTests.Run(g) + V165LanguageTests.Run(g);
+if(args.Contains("--v165-only")){Console.WriteLine($"V1.65: {V165Checks()} checks passed.");return;}
 int V164Checks() => ImportGuardTests.Run() + StorageRegionalTests.Run(g);
 if(args.Contains("--v164-only")){Console.WriteLine($"V1.64: {V164Checks()} checks passed.");return;}
 if(args.Contains("--import-guards-only")){Console.WriteLine($"Import guards: {ImportGuardTests.Run()} checks passed.");return;}
@@ -2189,6 +2192,7 @@ count+=NativePreferencesTests.Run(g);
 count+=OfficialWindowsSettingsTests.Run(g);
 count+=V163Checks();
 count+=V164Checks();
+count+=V165Checks();
 Console.WriteLine($"V1.15 final total: {count} tests passed.");
 count+=FileReliabilityTests.Run();
 Console.WriteLine($"V1.16 final total: {count} tests passed.");
@@ -2233,4 +2237,4 @@ count+=Ipv4NamingTests.Run(g);count+=ConfigurationReviewTests.Run(g);Console.Wri
 count+=SetupDiagnosticsTests.Run(g);Console.WriteLine($"V1.49 final total: {count} tests passed.");
 count+=CoreIsolationImportTests.Run(g);count+=SidebarNavigationTests.Run();Console.WriteLine($"V1.50 final total: {count} tests passed.");
 count+=DeploymentReviewTests.Run(g);Console.WriteLine($"V1.53 final total: {count} tests passed.");
-count+=TimeZoneTests.Run(g);count+=ImportedCredentialTests.Run(g);count+=CommandOrderTests.Run(g);count+=OfflinePackageDirectoryReviewTests.Run();Console.WriteLine($"V1.58 final total: {count} tests passed.");
+count+=TimeZoneTests.Run(g);count+=ImportedCredentialTests.Run(g);count+=CommandOrderTests.Run(g);count+=OfflinePackageDirectoryReviewTests.Run();Console.WriteLine($"V1.65 final total: {count} tests passed.");

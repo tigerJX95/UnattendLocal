@@ -44,6 +44,12 @@ foreach ($case in @(
     @{ Language = 'zh-CN'; Title = '计算机名'; Prompt = '请输入有效的计算机名：'; Error = '“123”不是有效的计算机名。' },
     @{ Language = 'zh-Hans'; Title = '计算机名'; Prompt = '请输入有效的计算机名：'; Error = '“123”不是有效的计算机名。' },
     @{ Language = 'zh-SG'; Title = '计算机名'; Prompt = '请输入有效的计算机名：'; Error = '“123”不是有效的计算机名。' },
+    @{ Language = 'zh-HK'; Title = '電腦名稱'; Prompt = '請輸入有效的電腦名稱：'; Error = '「123」不是有效的電腦名稱。' },
+    @{ Language = 'zh-Hant'; Title = '電腦名稱'; Prompt = '請輸入有效的電腦名稱：'; Error = '「123」不是有效的電腦名稱。' },
+    @{ Language = 'ja-JP'; Title = 'コンピューター名'; Prompt = '有効なコンピューター名を入力してください。'; Error = '「123」は有効なコンピューター名ではありません。' },
+    @{ Language = 'ja'; Title = 'コンピューター名'; Prompt = '有効なコンピューター名を入力してください。'; Error = '「123」は有効なコンピューター名ではありません。' },
+    @{ Language = 'ko-KR'; Title = '컴퓨터 이름'; Prompt = '올바른 컴퓨터 이름을 입력하세요.'; Error = '“123”은(는) 올바른 컴퓨터 이름이 아닙니다.' },
+    @{ Language = 'ko'; Title = '컴퓨터 이름'; Prompt = '올바른 컴퓨터 이름을 입력하세요.'; Error = '“123”은(는) 올바른 컴퓨터 이름이 아닙니다.' },
     @{ Language = 'en-US'; Title = 'Computer name'; Prompt = 'Enter a valid computer name:'; Error = "'123' is not a valid computer name." },
     @{ Language = 'de-DE'; Title = 'Computer name'; Prompt = 'Enter a valid computer name:'; Error = "'123' is not a valid computer name." }
 )) {
@@ -57,4 +63,4 @@ foreach ($case in @(
         throw "Computer name prompt regression for UI language $($case.Language)."
     }
 }
-Write-Host 'Computer name prompt: 5 PowerShell language and validation scenarios passed.'
+Write-Host 'Computer name prompt: 11 PowerShell language and validation scenarios passed.'

@@ -137,8 +137,11 @@ internal static class Program
             CheckExportErrorNavigation(window);
             CheckButtonToolTips(window);
             CheckTimeZoneBindings(window);
+            CheckEditionBindings(window);
+            CheckLanguageMenu(window);
             PowerTimeoutBindings.Run(DrainDispatcher);
             CheckInitialVolume(window);
+            CheckInlineImageActions(window);
             StorageRegionalBindings.Run(window, DrainDispatcher);
             ExampleEditorBindings.Run(window, DrainDispatcher, CheckScriptExampleCopy);
             CheckAdvancedXmlFormThemes(window);
@@ -203,7 +206,7 @@ internal static class Program
         string previousLanguage = UiText.Language;
         try
         {
-            foreach (string language in new[] { "zh-CN", "zh-Hant", "en-US" })
+            foreach (string language in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR" })
             {
                 UiText.SetLanguage(language);
                 var dialog = new SettingsSearchWindow();
@@ -218,7 +221,7 @@ internal static class Program
 
                     foreach (string input in groups)
                         CheckSearchQueryFits(query, input);
-                    foreach (string input in new[] { "简体中文（动画）", "繁體中文（動畫）", "Windows 11: signed-in", "Ｗｉｎｄｏｗｓ 11・動畫", "动画𠮷龘", "gy É ï" })
+                    foreach (string input in new[] { "简体中文（动画）", "繁體中文（動畫）", "Windows 11: signed-in", "Ｗｉｎｄｏｗｓ 11・動畫", "动画𠮷龘", "gy É ï", "サインイン アニメーション", "첫 로그인 애니메이션" })
                         CheckSearchQueryFits(query, input);
 
                     query.FontSize = 26;
@@ -466,6 +469,114 @@ internal static class Program
         finally { UiText.SetLanguage(previousLanguage); }
     }
 
+    private static void CheckLanguageMenu(MainWindow window)
+    {
+        var button = (Button)window.FindName("LanguagePickerButton");
+        var menu = button.ContextMenu ?? throw new Exception("Missing language menu.");
+        var vm = (MainViewModel)window.DataContext;
+        string previous = UiText.Language;
+        string plan = PlanStore.Serialize(vm.Plan, includeSecrets: true);
+        try
+        {
+            menu.PlacementTarget = button;
+            foreach (string ui in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR", "zh-CN" })
+            {
+                UiText.SetLanguage(ui);
+                menu.IsOpen = true;
+                DrainDispatcher();
+                menu.UpdateLayout();
+                var items = menu.Items.OfType<MenuItem>().ToArray();
+                if (items.Length != UiText.Languages.Count || items.Count(item => item.IsChecked) != 1)
+                    throw new Exception(ui + ": expected one selected language.");
+                foreach (var language in UiText.Languages)
+                {
+                    var item = items.Single(i => Equals(i.Tag, language.Code));
+                    item.ApplyTemplate();
+                    var label = (TextBlock)item.Template.FindName("LanguageLabel", item);
+                    var mark = (FrameworkElement)item.Template.FindName("SelectedMark", item);
+                    bool selected = language.Code == ui;
+                    if (item.IsChecked != selected || (mark.Visibility == Visibility.Visible) != selected ||
+                        !Equals(item.Header, language.MenuLabel()) || label.Text != language.MenuLabel())
+                        throw new Exception($"{ui}/{language.Code}: wrong label or selection in language menu.");
+                }
+                menu.IsOpen = false;
+                DrainDispatcher();
+            }
+            if (plan != PlanStore.Serialize(vm.Plan, includeSecrets: true))
+                throw new Exception("Language menu changed the installation plan.");
+            Console.WriteLine("PASS localized language menu headers, visible labels and check marks.");
+        }
+        finally
+        {
+            menu.IsOpen = false;
+            UiText.SetLanguage(previous);
+            DrainDispatcher();
+        }
+    }
+
+    private static void CheckEditionBindings(MainWindow window)
+    {
+        var pages = (TabControl)window.FindName("Pages");
+        var vm = (MainViewModel)window.DataContext;
+        var combo = (ComboBox)window.FindName("SettingAnchor043");
+        var preview = (TextBox)window.FindName("GenericInstallationKeyPreview");
+        var plan = vm.Plan;
+        var page = pages.SelectedItem;
+        string previous = UiText.Language;
+        void Verify(string? id)
+        {
+            DrainDispatcher();
+            var input = (TextBox)combo.Template.FindName("SearchInput", combo);
+            var row = id == null ? null : vm.Editions.Single(c => c.Id == id);
+            string display = row == null ? "" : UiText.Translate(row.Label);
+            string key = row == null ? "" : vm.Service.GenericInstallationKey(row.Id);
+            if (!combo.IsVisible || !Equals(combo.SelectedValue, id) || !ReferenceEquals(combo.SelectedItem, row)
+                || (row != null && string.IsNullOrWhiteSpace(display)) || input.Text != display || preview.Text != key)
+                throw new Exception($"{UiText.Language}/{id}: SKU selection, closed search box and generic key disagree.");
+        }
+        try
+        {
+            vm.Plan = InstallPlan.New();
+            pages.SelectedIndex = 2;
+            Verify("pro");
+            foreach (string code in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR" })
+            {
+                UiText.SetLanguage(code);
+                Verify("pro");
+            }
+            vm.Plan.EditionMode = UiText.Source("text.5056d73b13ec");
+            DrainDispatcher();
+            vm.Plan.EditionMode = UiText.Source("text.cc706914a2ad");
+            Verify("pro");
+            combo.SetCurrentValue(Selector.SelectedItemProperty, ComboSearch.GetResults(combo)
+                .Single(o => o.Item is GeneratorService.Choice { Id: "home" }).Item);
+            Verify("home");
+            if (vm.Plan.EditionId != "home") throw new Exception("SKU edit was not committed.");
+            pages.SelectedIndex = 0;
+            DrainDispatcher();
+            var mixed = InstallPlan.New();
+            mixed.EditionId = "Pro";
+            vm.Plan = mixed;
+            pages.SelectedIndex = 2;
+            Verify("pro");
+            if (vm.Plan.EditionId != "Pro") throw new Exception("Loading changed the original plan.");
+            vm.Plan = InstallPlan.NewCustom();
+            Verify(null);
+            vm.Plan.EditionId = "enterprise";
+            Verify("enterprise");
+            vm.Plan.EditionId = "unknown";
+            Verify(null);
+            Console.WriteLine("PASS SKU display, search, key and plan binding across five languages.");
+        }
+        finally
+        {
+            vm.Plan = plan;
+            pages.SelectedItem = page;
+            UiText.SetLanguage(previous);
+            DrainDispatcher();
+        }
+    }
+
     private static void CheckTimeZoneBindings(MainWindow window)
     {
         var pages = (TabControl)window.FindName("Pages");
@@ -506,6 +617,63 @@ internal static class Program
             UiText.SetLanguage(language);
             viewModel.Plan = originalPlan;
             pages.SelectedItem = originalPage;
+            DrainDispatcher();
+        }
+    }
+
+    private static void CheckInlineImageActions(MainWindow window)
+    {
+        var vm = (MainViewModel)window.DataContext;
+        var pages = (TabControl)window.FindName("Pages");
+        var page = pages.SelectedItem;
+        var savedPlan = vm.Plan;
+        var language = UiText.Language;
+        double width = window.Width;
+        try
+        {
+            vm.Plan = InstallPlan.New();
+            pages.SelectedItem = pages.Items.OfType<TabItem>()
+                .Single(p => Equals(p.Header, UiText.Source("text.3d42fd8cced1")));
+            var rowStyle = (Style)window.FindResource("InlineActionRow");
+            foreach (double size in new[] { window.MinWidth, width })
+            foreach (string code in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR" })
+            foreach (bool script in new[] { false, true })
+            {
+                window.Width = size;
+                UiText.SetLanguage(code);
+                vm.Plan.WallpaperMode = script ? WallpaperSettings.Script : WallpaperSettings.Default;
+                vm.Plan.LockScreenMode = script ? ImageBackgroundSettings.LockScript : ImageBackgroundSettings.LockDefault;
+                DrainDispatcher();
+                window.UpdateLayout();
+                var rows = VisualDescendants<DockPanel>(window)
+                    .Where(r => r.IsVisible && r.Style == rowStyle).ToArray();
+                foreach (string target in new[] { "wallpaper", "lockscreen" })
+                {
+                    var actions = rows.Where(r => r.Children[0] is Button b && Equals(b.Tag, target)).ToArray();
+                    if (actions.Length != (script ? 2 : 1))
+                        throw new Exception($"{target}/{code}: expected one image action and a script example only in script mode.");
+                    foreach (var row in actions)
+                    {
+                        var caption = (TextBlock)row.Children[1];
+                        var action = (Button)row.Children[0];
+                        Point right = caption.TranslatePoint(new Point(caption.ActualWidth, caption.ActualHeight / 2), row);
+                        Point left = action.TranslatePoint(new Point(0, action.ActualHeight / 2), row);
+                        if (string.IsNullOrWhiteSpace(caption.Text) || caption.ActualWidth <= 0 ||
+                            caption.TextWrapping != TextWrapping.Wrap || action.ActualWidth < 35 || action.ToolTip == null ||
+                            Math.Abs(left.Y - right.Y) > 1.5 || Math.Abs(left.X - right.X - 10) > 1.5 ||
+                            left.X + action.ActualWidth > row.ActualWidth + 1.5)
+                            throw new Exception($"{target}/{code}/{size}: inline control overlaps, overflows or is not centered.");
+                    }
+                }
+            }
+            Console.WriteLine("PASS image actions aligned at both window widths across all five UI languages.");
+        }
+        finally
+        {
+            window.Width = width;
+            vm.Plan = savedPlan;
+            pages.SelectedItem = page;
+            UiText.SetLanguage(language);
             DrainDispatcher();
         }
     }
@@ -702,7 +870,7 @@ internal static class Program
             var status = (TextBlock)log.FindName("LogStatus");
             var intro = (TextBlock)owner.FindName("ExportIntro");
             var warning = (TextBlock)owner.FindName("ExportImportWarning");
-            foreach (string culture in new[] { "zh-CN", "zh-Hant", "en-US" })
+            foreach (string culture in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR" })
             {
                 UiText.SetLanguage(culture);
                 foreach (string theme in new[] { "Dark", "Light", "Dark" })

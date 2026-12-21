@@ -80,7 +80,7 @@ public sealed class SearchSetting
         private readonly List<GeneratorService.Choice> editions = service.Editions;
 
         private static SearchSetting Pick(string value, List<GeneratorService.Choice> choices, bool active) =>
-            Option(value, choices.FirstOrDefault(c => c.Id == value)?.Label, true, active);
+            Option(value, choices.FirstOrDefault(c => string.Equals(c.Id, value, StringComparison.OrdinalIgnoreCase))?.Label, true, active);
 
         public SearchSetting? Read(SettingSearchResult row, InstallPlan p)
         {

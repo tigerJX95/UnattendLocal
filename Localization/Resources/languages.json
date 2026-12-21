@@ -10,5 +10,13 @@
   {
     "Code": "en-US",
     "Name": "English"
+  },
+  {
+    "Code": "ja-JP",
+    "Name": "日本語"
+  },
+  {
+    "Code": "ko-KR",
+    "Name": "한국어"
   }
 ]

@@ -6,7 +6,7 @@ UnattendLocal 的界面译文集中保存在本目录的 `Resources/`。翻译�
 | --- | --- |
 | `Resources/zh-CN.json` | 简体中文源文 |
 | `Resources/<语言代码>.json` | 对应语言的界面译文 |
-| `Resources/languages.json` | 语言代码和原生名称 |
+| `Resources/languages.json` | 语言代码和原生名称。菜单按当前界面的 `language.menu.<语言代码>` 显示名称，未提供该键的扩展语言沿用原生名称 |
 | `Resources/translation-state.json` | 工具维护的源文审阅记录 |
 | `Resources/catalog.json` | 稳定键、使用位置、占位符和技术内容规则 |
 
@@ -50,7 +50,7 @@ UnattendLocal 的界面译文集中保存在本目录的 `Resources/`。翻译�
 - 风险提示清楚区分清空、格式化、删除、禁用和只读保留。用词可参照术语表，由译者结合界面审核。
 - 源文变化导致任务过期时，重新导出并迁移已完成译文。工具会在写入前拒绝过期条目。
 
-新增语言支持部分翻译，缺失条目回退英语。完整度由资源检查输出。PR 描述中说明覆盖范围、用词地区和校对方式。
+内置的五种语言需要覆盖完整键集。第三方语言支持部分翻译，缺失条目回退英语。完整度由资源检查输出。PR 描述中说明覆盖范围、用词地区和校对方式。
 
 ## 在程序中预览
 
@@ -58,7 +58,7 @@ UnattendLocal 的界面译文集中保存在本目录的 `Resources/`。翻译�
 
 具备 .NET 10 SDK 和 Windows 构建环境时，可运行 `verify.ps1` 做完整验证。GitHub PR 会校验语言资源、源文审阅状态、翻译工具及运行时本地化。维护者在合并前确认语言显示和实际译文。
 
-桌面语言包覆盖配置工具的界面。安装阶段的 PowerShell / VBScript 提示，以及第三方许可原文，各自有独立的维护位置。例如，安装时输入计算机名的提示位于 [`Core/Resources/ComputerNamePrompt.ps1`](../Core/Resources/ComputerNamePrompt.ps1)，当前按目标 Windows 界面语言选择简体中文或英语。请在 PR 中注明发现的覆盖缺口。
+桌面语言包覆盖配置工具的界面。安装阶段的 PowerShell / VBScript 提示，以及第三方许可原文，各自有独立的维护位置。例如，安装时输入计算机名的提示位于 [`Core/Resources/ComputerNamePrompt.ps1`](../Core/Resources/ComputerNamePrompt.ps1)，当前按目标 Windows 界面语言选择简体中文、繁体中文、日语、韩语或英语。请在 PR 中注明发现的覆盖缺口。
 
 ## English
 
@@ -70,4 +70,4 @@ Edit each task's `target`. Preserve keys, placeholders, source metadata, protect
 
 Run both `python Tools/localization.py check` and `python Tools/check_i18n.py`. Commit the language pack, manifest for a new language, and generated review state. In the PR, describe the locale, translated scope and review method. Runtime language files belong in `Languages/` beside the executable for preview. Missing entries in additional languages fall back to English.
 
-Setup-time script messages are maintained separately. For example, [`Core/Resources/ComputerNamePrompt.ps1`](../Core/Resources/ComputerNamePrompt.ps1) currently selects Simplified Chinese or English from the target Windows UI culture. Adding an app language does not automatically translate this prompt.
+Setup-time script messages are maintained separately. For example, [`Core/Resources/ComputerNamePrompt.ps1`](../Core/Resources/ComputerNamePrompt.ps1) selects Simplified Chinese, Traditional Chinese, Japanese, Korean or English from the target Windows UI culture. Adding an app language does not automatically translate this prompt.

@@ -4337,5 +4337,10 @@
   "regional.mdy": "Month/day/year (12/31/2026)",
   "regional.h24": "24-hour (15:04)",
   "regional.h12": "12-hour (3:04 PM)",
-  "regional.invalid": "Select a valid date or time format."
+  "regional.invalid": "Select a valid date or time format.",
+  "language.menu.zh-CN": "Simplified Chinese",
+  "language.menu.zh-Hant": "Traditional Chinese",
+  "language.menu.en-US": "English",
+  "language.menu.ja-JP": "Japanese",
+  "language.menu.ko-KR": "Korean"
 }

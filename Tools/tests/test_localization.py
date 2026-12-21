@@ -142,9 +142,17 @@ class TranslationJobs(unittest.TestCase):
 
     def test_initialization_rejects_existing_or_unsafe_language_without_writes(self):
         before = {p.name: p.read_bytes() for p in self.root.glob('*.json')}
-        for code, name in [('en-US', 'English'), ('../escape', 'Bad'), ('zh-Hant', '  ')]:
+        for code, name in [('en-US', 'English'), ('../escape', 'Bad'), ('zh-Hant', '  '),
+                           ('en-us', 'English'), ('con', 'Device'), ('nul', 'Device'), ('prn', 'Printer'),
+                           ('ja-JP', 'A\u202eB'), ('ko-KR', 'A\nB'), ('fr', 'A\x00B')]:
             with self.assertRaises(ValueError): loc.init_language(self.root, code, name)
             self.assertEqual(before, {p.name: p.read_bytes() for p in self.root.glob('*.json')})
+
+    def test_unsafe_text_rejected_but_layout_whitespace_allowed(self):
+        for control in ('\0', '\x07', '\u061c', '\u200e', '\u202e', '\u2066', '\u2069', '\uffff'):
+            with self.assertRaises(ValueError):
+                loc.validate('key', 'x' + control + 'y', {}, '示例')
+        loc.validate('key', '例\r\n\t예제', {}, '示例')
 
     def test_partial_import_still_rejects_invalid_completed_translations(self):
         self.data['entries'][0]['target'] = 'Missing placeholder'

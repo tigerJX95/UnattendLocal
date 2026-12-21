@@ -51,6 +51,11 @@ jobs:
               n.startswith((b'Localization/', b'Desktop/'))
               or n in (
                   b'Tests/LocalizationTests.cs',
+                  b'Tests/V165LanguageTests.cs',
+                  b'Tests/V165GuardTests.cs',
+                  b'Core/Resources/ComputerNamePrompt.ps1',
+                  b'Tests/ComputerNamePrompt.Tests.ps1',
+                  b'Core/ImportedCredentialReview.cs',
                   b'Tools/check_i18n.py',
                   b'Tools/localization.py',
                   b'.github/workflows/i18n-check.yml',
@@ -100,6 +105,12 @@ jobs:
       - name: Verify runtime localization behavior
         shell: pwsh
         run: dotnet Tests/bin/Release/net10.0/Tests.dll --localization-only
+      - name: Verify built-in languages, cross-language redaction and pack validation
+        shell: pwsh
+        run: dotnet Tests/bin/Release/net10.0/Tests.dll --v165-only
+      - name: Verify setup prompt language and computer name validation
+        shell: pwsh
+        run: ./Tests/ComputerNamePrompt.Tests.ps1
 
   required-i18n-gate:
     name: i18n required gate

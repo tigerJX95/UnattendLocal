@@ -15,7 +15,7 @@ public static class SettingsSearchCatalog
 {
     internal static string Aliases(string terms, params string[] headingKeys) =>
         string.Join(" ", headingKeys.Select(UiText.Source).SelectMany(title =>
-            new[] { title, UiText.TraditionalChineseText(title), UiText.EnglishText(title) }).Prepend(terms));
+            UiText.BuiltInTexts(title).Prepend(title)).Prepend(terms));
 
     private static SearchSetting ClipboardState(string policy) => SearchSetting.LabeledChoice(policy, policy != ClipboardPolicies.Default,
         [(ClipboardPolicies.Default, UiText.Source("v163.clipboard.default")), (ClipboardPolicies.Allow, UiText.Source("v163.clipboard.allow")),
@@ -360,6 +360,7 @@ public static class SettingsSearchCatalog
 
         return settings.Where(s => SearchTextMatcher.Matches(
                 string.Join(" ", s.Title, s.Page, s.Aliases, s.Description,
+                    UiText.Translate(s.Title), UiText.Translate(s.Page), UiText.Translate(s.Description), UiText.Translate(s.Aliases),
                     UiText.EnglishText(s.Title), UiText.EnglishText(s.Page), UiText.EnglishText(s.Description), UiText.EnglishText(s.Aliases),
                     UiText.TraditionalChineseText(s.Title), UiText.TraditionalChineseText(s.Page), UiText.TraditionalChineseText(s.Description), UiText.TraditionalChineseText(s.Aliases)), query))
             .OrderBy(s => Rank(s, query))
@@ -368,7 +369,7 @@ public static class SettingsSearchCatalog
 
     private static int Rank(SettingSearchResult result, string query)
     {
-        if (SearchTextMatcher.Exact(result.Title, query) || SearchTextMatcher.Exact(UiText.EnglishText(result.Title), query) ||
+        if (SearchTextMatcher.Exact(UiText.Translate(result.Title), query) || SearchTextMatcher.Exact(result.Title, query) || SearchTextMatcher.Exact(UiText.EnglishText(result.Title), query) ||
             SearchTextMatcher.Exact(UiText.TraditionalChineseText(result.Title), query)) return 0;
         if (SearchTextMatcher.Matches(result.Title, query) || SearchTextMatcher.Matches(UiText.TraditionalChineseText(result.Title), query)) return 1;
         return SearchTextMatcher.Matches(result.Aliases, query) ? 2 : 3;

@@ -40899,5 +40899,45 @@
     ],
     "RawArgs": [],
     "SourceHash": "9707ea130ef2222d56c6501c502717713119cb60a871504912b31dd806f86ec8"
+  },
+  "language.menu.zh-CN": {
+    "Source": "简体中文",
+    "Contexts": [
+      "Desktop/MainWindow.xaml.cs (interface language menu)"
+    ],
+    "RawArgs": [],
+    "SourceHash": "9937e365aaf3a0854053a3179584ad9cd82e1164ea8535b50c1e6ae7102b373c"
+  },
+  "language.menu.zh-Hant": {
+    "Source": "繁体中文",
+    "Contexts": [
+      "Desktop/MainWindow.xaml.cs (interface language menu)"
+    ],
+    "RawArgs": [],
+    "SourceHash": "7bf7a60617de1a5da9d96c0b77ec574ddb527f199694571d4cb234af2c2625ed"
+  },
+  "language.menu.en-US": {
+    "Source": "英语",
+    "Contexts": [
+      "Desktop/MainWindow.xaml.cs (interface language menu)"
+    ],
+    "RawArgs": [],
+    "SourceHash": "d1648bacbc1630a60ebc0091fa7a4cb7d831c4696a80f302dcacfc59838895a0"
+  },
+  "language.menu.ja-JP": {
+    "Source": "日语",
+    "Contexts": [
+      "Desktop/MainWindow.xaml.cs (interface language menu)"
+    ],
+    "RawArgs": [],
+    "SourceHash": "3a944ddb3868f4b21ed515205ad6a7e0177451af2549a6f55f1996fc5a3d7045"
+  },
+  "language.menu.ko-KR": {
+    "Source": "韩国语",
+    "Contexts": [
+      "Desktop/MainWindow.xaml.cs (interface language menu)"
+    ],
+    "RawArgs": [],
+    "SourceHash": "099c9944dc88e122cee61001c8c8a2a23840ec45cb1733c893086dea98e6c16d"
   }
 }

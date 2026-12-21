@@ -18,6 +18,7 @@ public static class ComputerNamingSettings
     private static readonly Lazy<Dictionary<string, string>> BuiltInModes = new(() => new()
     {
         [Normal(PromptScript)] = Prompt,
+        [Normal(ReadResource("ComputerNamePromptV164.ps1"))] = Prompt,
         [LegacyPromptSignature.Value] = Prompt,
         [Normal(MacScript)] = Mac,
         [Normal(Ipv4Script)] = Ipv4
