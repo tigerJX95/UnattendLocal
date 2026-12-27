@@ -9852,7 +9852,8 @@
     ],
     "RawArgs": [],
     "SourceHash": "60c0b09a1b456e109ada600f0cb2d8bc24e0236adf57de5b73ea03d52cecb55c",
-    "ProtectedTokens": []
+    "ProtectedTokens": [],
+    "StructuredLines": true
   },
   "text.432490e8c1f4": {
     "Source": "；需重新导入配置",
@@ -10870,7 +10871,8 @@
     ],
     "RawArgs": [],
     "SourceHash": "2827208a2731106d8ee402a1da7dc29b5456d7c54ae9091dfe7dff3af709ebb5",
-    "ProtectedTokens": []
+    "ProtectedTokens": [],
+    "StructuredLines": true
   },
   "text.aa7c1f31a0d0": {
     "Source": "PE 日志目录：",
@@ -10879,7 +10881,8 @@
     ],
     "RawArgs": [],
     "SourceHash": "aa7c1f31a0d0cc21fa0518e5a7107ed5e3a69f5b649154d88ef97a707d631986",
-    "ProtectedTokens": []
+    "ProtectedTokens": [],
+    "StructuredLines": true
   },
   "text.f8c14e582fc2": {
     "Source": "（仅 windowsPE）",
@@ -10897,7 +10900,8 @@
     ],
     "RawArgs": [],
     "SourceHash": "b85c2d1c6bca15e13ad3a98eb5fd8a3f80af5180d5ca06529d5eed08825a129e",
-    "ProtectedTokens": []
+    "ProtectedTokens": [],
+    "StructuredLines": true
   },
   "text.f67a259b9d36": {
     "Source": "生成基准已有日志目录或自定义 PE 流程，不能重复添加 LogPath。",
@@ -11922,12 +11926,12 @@
     "ProtectedTokens": []
   },
   "text.6056233c2319": {
-    "Source": "默认不勾选，遵循 Windows 默认行为。启用此开关会在目标安装的 specialize 阶段设置 VerifiedAndReputablePolicyState=0，关闭 Windows 11 智能应用控制（Smart App Control，SAC），降低对不受信任或潜在危险应用的保护；不等于关闭 Defender 防病毒。按微软当前说明，关闭后重新开启通常需要重置或重新安装 Windows，不能当作临时暂停。实际适用性受系统版本和组织策略影响。取消只影响新配置，不恢复已安装系统；本工具不修改当前电脑。",
+    "Source": "默认不勾选，遵循 Windows 默认行为。启用此开关会在目标安装的 specialize 阶段设置 VerifiedAndReputablePolicyState=0，关闭 Windows 11 智能应用控制（Smart App Control，SAC），降低对不受信任或潜在危险应用的保护；不等于关闭 Defender 防病毒。安装较新的 Windows 更新后，部分设备可直接在“Windows 安全中心”重新开启此功能。某些情况下仍需重置或重新安装 Windows，请勿将关闭此功能视为临时暂停。实际适用性受系统版本和组织策略影响。取消只影响新配置，不恢复已安装系统；本工具不修改当前电脑。",
     "Contexts": [
       "Core/SecurityOptions.cs:20"
     ],
     "RawArgs": [],
-    "SourceHash": "6056233c231994a8ba400319b3d144efe4af8402951dabd7eec6f220d2532ecd",
+    "SourceHash": "8cb6fdc9e70ebdf671adbee56758956392904f7eca05ee7d93249562dd940fe1",
     "ProtectedTokens": []
   },
   "text.acbace430d43": {
@@ -16235,16 +16239,16 @@
     "ProtectedTokens": []
   },
   "text.5c25e9075b12": {
-    "Source": "未找到匹配设置，请换用简短名称或中英文关键词。",
+    "Source": "未找到匹配设置。请尝试更短的名称或中英文关键词。",
     "Contexts": [
       "Desktop/SettingsSearchWindow.xaml.cs:68"
     ],
     "RawArgs": [],
-    "SourceHash": "5c25e9075b124bb263c718b9c7073ab0a7db14665447b10688c83733d03ce06c",
+    "SourceHash": "b6db86af423a779ccae97c325681d34c2ff783ae82197e6e60e259e931701a0c",
     "ProtectedTokens": []
   },
   "message.25dcd97d4076": {
-    "Source": "{0} · 共 {1} 项；支持中英文名称、别名与多个关键词。",
+    "Source": "{0} · 共 {1} 项。可按名称、别名或多个关键词搜索。",
     "Contexts": [
       "Desktop/SettingsSearchWindow.xaml.cs:69"
     ],
@@ -16252,7 +16256,7 @@
       false,
       false
     ],
-    "SourceHash": "962c125eca69db5fc76ac2b251ae9576018bbc98c19d214dd3afd5de6f2cc548",
+    "SourceHash": "217e491cb211926a954c515d654d51efcbc7363fca2220d2b4b3ad10ef4cabae",
     "ProtectedTokens": []
   },
   "text.e4c98e0a6fdf": {
@@ -40939,5 +40943,32 @@
     ],
     "RawArgs": [],
     "SourceHash": "099c9944dc88e122cee61001c8c8a2a23840ec45cb1733c893086dea98e6c16d"
+  },
+  "language.menu.id-ID": {
+    "Source": "印度尼西亚语",
+    "SourceHash": "7d4387ca81dd51cfd31c17f7e2df02cb61babbd0e2402a96edd30625941d62bc",
+    "Contexts": [
+      "Desktop/MainWindow.xaml.cs (interface language menu)"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": []
+  },
+  "summary.edgeUninstallLabel": {
+    "Source": "Edge 卸载入口",
+    "SourceHash": "8f6fa9c0ee5d8472df17341b297b58d2e0ecf172fc3ab9dc445cf4eb4220ce5a",
+    "Contexts": [
+      "Desktop/ConfigurationSummaryView.xaml:SummaryRow.Label"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": []
+  },
+  "summary.wifiLabel": {
+    "Source": "无线配置",
+    "SourceHash": "7d81ee21b599cb156f0fda8ab64224321d2ae7596cff24aba4618342214dd30c",
+    "Contexts": [
+      "Desktop/ConfigurationSummaryView.xaml:SummaryRow.Label"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": []
   }
 }

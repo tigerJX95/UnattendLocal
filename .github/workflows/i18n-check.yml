@@ -48,20 +48,12 @@ jobs:
           from pathlib import Path
           names = Path(os.environ['RUNNER_TEMP'], 'changed-paths.bin').read_bytes().split(b'\0')
           relevant = any(
-              n.startswith((b'Localization/', b'Desktop/'))
+              n.startswith((b'Localization/', b'Desktop/', b'Tests/', b'Core/', b'Tools/'))
               or n in (
-                  b'Tests/LocalizationTests.cs',
-                  b'Tests/V165LanguageTests.cs',
-                  b'Tests/V165GuardTests.cs',
-                  b'Core/Resources/ComputerNamePrompt.ps1',
-                  b'Tests/ComputerNamePrompt.Tests.ps1',
-                  b'Core/ImportedCredentialReview.cs',
-                  b'Tools/check_i18n.py',
-                  b'Tools/localization.py',
+                  b'verify.ps1',
                   b'.github/workflows/i18n-check.yml',
                   b'docs/InternationalizationCI.md',
               )
-              or n.startswith(b'Tools/tests/')
               for n in names if n
           )
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
@@ -108,6 +100,12 @@ jobs:
       - name: Verify built-in languages, cross-language redaction and pack validation
         shell: pwsh
         run: dotnet Tests/bin/Release/net10.0/Tests.dll --v165-only
+      - name: Build WPF regression runner
+        shell: pwsh
+        run: dotnet build Tests/WpfBindings/WpfBindings.csproj -c Release -m:1 -nr:false -warnaserror
+      - name: Verify built-in Indonesian on id-ID, en-US and zh-CN hosts and WPF on id-ID
+        shell: pwsh
+        run: ./Tests/IndonesianLanguage.Tests.ps1 -RequireWindows
       - name: Verify setup prompt language and computer name validation
         shell: pwsh
         run: ./Tests/ComputerNamePrompt.Tests.ps1

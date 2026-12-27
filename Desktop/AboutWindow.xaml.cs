@@ -19,6 +19,7 @@ public partial class AboutWindow : Window
         new("Newtonsoft.Json 13.0.4 · MIT", "Newtonsoft.Json.txt"),
         new("DiscUtils 0.16.13 · MIT", "DiscUtils.txt"),
         new("GitHub Octicons · MIT", "Octicons.txt"),
+        new("Unicode CLDR 48.0 · Unicode License v3", "Unicode.txt"),
         new(".NET Runtime · MIT", "DotNetRuntime.txt"),
         new("Windows Desktop / WPF · MIT", "WindowsDesktop.txt"),
         new(global::UnattendLocal.Localization.UiText.Source("text.6ac0b322bfd3"), "DotNetThirdParty.txt"),

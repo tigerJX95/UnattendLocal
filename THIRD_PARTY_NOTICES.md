@@ -73,3 +73,9 @@ License texts are preserved verbatim. The project MIT license and third-party li
 ## DiscUtils 0.16.13
 
 ISO export uses DiscUtils.Iso9660 and its transitive DiscUtils.Core / DiscUtils.Streams dependencies under MIT. Full original license: [DiscUtils.txt](docs/licenses/DiscUtils.txt). Project: https://github.com/DiscUtils/DiscUtils .
+
+## Unicode CLDR 48.0
+
+印尼语中的部分语言与地区名称参考了 [Unicode CLDR](https://cldr.unicode.org/)。[Unicode License v3](docs/licenses/Unicode.txt) 随应用分发。
+
+Some Indonesian language and territory names are based on Unicode CLDR 48.0. The Unicode License v3 is included in the application.

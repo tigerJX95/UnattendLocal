@@ -42,6 +42,7 @@ public static class UiText
     private static readonly Dictionary<string, string> English = Read<Dictionary<string, string>>("en-US");
     private static readonly Dictionary<string, string> TraditionalChinese = Read<Dictionary<string, string>>("zh-Hant");
     private static readonly Dictionary<string, string> Japanese = Read<Dictionary<string, string>>("ja-JP");
+    private static readonly Dictionary<string, string> Indonesian = Read<Dictionary<string, string>>("id-ID");
     private static readonly Dictionary<string, string> Korean = Read<Dictionary<string, string>>("ko-KR");
     private static readonly Dictionary<string, string> SourceKeys = Catalog.GroupBy(p => p.Value.Source).ToDictionary(g => g.Key, g => g.First().Key, StringComparer.Ordinal);
     private static readonly Dictionary<string, string> NormalizedKeys = Catalog.Where(p => p.Value.Source.Any(c => c is >= '\u4e00' and <= '\u9fff')).GroupBy(p => Normalize(p.Value.Source)).ToDictionary(g => g.Key, g => g.First().Key, StringComparer.Ordinal);
@@ -54,6 +55,7 @@ public static class UiText
     public static IReadOnlyDictionary<string, string> EnglishResources => English;
     public static IReadOnlyDictionary<string, string> TraditionalChineseResources => TraditionalChinese;
     public static IReadOnlyDictionary<string,string> JapaneseResources => Japanese;
+    public static IReadOnlyDictionary<string,string> IndonesianResources => Indonesian;
     public static IReadOnlyDictionary<string,string> KoreanResources => Korean;
     public static IEnumerable<string> BuiltInTexts(string source)
     {
@@ -157,7 +159,7 @@ public static class UiText
     private static Dictionary<string,string> BuiltInPack(string code) => code switch
     {
         "zh-CN" => Chinese, "zh-Hant" => TraditionalChinese,
-        "ja-JP" => Japanese, "ko-KR" => Korean, _ => English
+        "ja-JP" => Japanese, "ko-KR" => Korean, "id-ID" => Indonesian, _ => English
     };
     private static string GetFor(string code,string key, bool paragraphs = true)
     {

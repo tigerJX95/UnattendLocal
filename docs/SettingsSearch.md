@@ -1,8 +1,8 @@
 # 设置搜索 / Settings search
 
-点击顶部放大镜或按 Ctrl+F。可先从左侧选择分类，浏览该分类的设置，也可在右侧输入简体中文、繁体中文或英文名称及关键词。任一界面语言都可以搜索这三种写法。多个关键词使用空格分隔，支持全角字符规范化。切换分类会保留关键词，并在窗口内更新结果。
+点击顶部放大镜或按 Ctrl+F。可先从左侧选择分类，浏览该分类的设置，也可在右侧按当前界面语言输入设置名称或关键词。所有界面语言还支持简体中文、繁体中文和英文检索。多个关键词使用空格分隔，支持全角字符规范化。切换分类会保留关键词，并在窗口内更新结果。
 
-Click the toolbar magnifier or press Ctrl+F. Choose a category on the left to browse its settings, or enter names or keywords in Simplified Chinese, Traditional Chinese, or English. All three work with any interface language. Separate multiple keywords with spaces. Changing the category keeps the query and updates the results in the same window.
+Click the toolbar magnifier or press Ctrl+F. Choose a category on the left to browse its settings, or enter names or keywords in the current interface language. Simplified Chinese, Traditional Chinese and English also work in every interface language. Separate multiple keywords with spaces. Changing the category keeps the query and updates the results in the same window.
 
 结果显示设置名称、页面、说明和当前值。密码、密钥及自定义内容仅显示是否已设置。点击结果或按 Enter 确认后，搜索窗口关闭，主窗口定位到该设置并高亮约四秒。输入框中的方向键可选择结果，Ctrl+L 返回输入框并全选。分类下拉框中的 Enter 用于确认分类。按 Esc 或点击标题栏的 × 可关闭窗口。再次打开时从全部分类和空白关键词开始。
 

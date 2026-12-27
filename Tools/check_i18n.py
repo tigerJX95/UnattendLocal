@@ -7,6 +7,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from localization import safe_text, valid_name, valid_code
+from check_indonesian import check as check_indonesian
 
 base = Path(__file__).resolve().parents[1] / 'Localization' / 'Resources'
 errors = []
@@ -30,7 +31,7 @@ catalog, manifest, state, zh = (load(n) for n in ('catalog.json', 'languages.jso
 if not isinstance(catalog, dict) or not isinstance(manifest, list) or not isinstance(state, dict) or not isinstance(zh, dict):
     sys.exit('Required i18n files invalid; ' + '; '.join(errors))
 keys = set(catalog)
-required_languages = {'zh-CN', 'zh-Hant', 'en-US', 'ja-JP', 'ko-KR'}
+required_languages = {'zh-CN', 'zh-Hant', 'en-US', 'ja-JP', 'ko-KR', 'id-ID'}
 codes = []
 for item in manifest:
     if not isinstance(item, dict): errors.append('Invalid language item'); continue
@@ -103,6 +104,12 @@ for path in sorted((base.parents[1] / 'Desktop').rglob('*.xaml')):
                     if value.startswith('{loc:Source ') or re.search(r'[\u4e00-\u9fff]', value):
                         errors.append(f'{path.name}: tooltip bypasses display localization: {value}')
 print(f'XAML presentation: {button_count} buttons, {tooltip_count} explicit tooltips checked')
+if not errors:
+    try:
+        filled, fallback, choices = check_indonesian()
+        print(f'id-ID built-in: {filled} translated entries, {fallback} fallback entries, {choices} choices')
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        errors.append(f'id-ID built-in: {exc}')
 for e in errors[:50]: print('ERROR:',e,file=sys.stderr)
 if len(errors)>50: print(f'...and {len(errors)-50} more',file=sys.stderr)
 print(f'i18n check: {"FAIL" if errors else "PASS"} ({len(errors)} issues)')

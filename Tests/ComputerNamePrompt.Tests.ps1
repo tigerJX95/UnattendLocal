@@ -51,6 +51,8 @@ foreach ($case in @(
     @{ Language = 'ko-KR'; Title = '컴퓨터 이름'; Prompt = '올바른 컴퓨터 이름을 입력하세요.'; Error = '“123”은(는) 올바른 컴퓨터 이름이 아닙니다.' },
     @{ Language = 'ko'; Title = '컴퓨터 이름'; Prompt = '올바른 컴퓨터 이름을 입력하세요.'; Error = '“123”은(는) 올바른 컴퓨터 이름이 아닙니다.' },
     @{ Language = 'en-US'; Title = 'Computer name'; Prompt = 'Enter a valid computer name:'; Error = "'123' is not a valid computer name." },
+    @{ Language = 'id-ID'; Title = 'Nama komputer'; Prompt = 'Masukkan nama komputer yang valid:'; Error = '“123” bukan nama komputer yang valid.' },
+    @{ Language = 'id'; Title = 'Nama komputer'; Prompt = 'Masukkan nama komputer yang valid:'; Error = '“123” bukan nama komputer yang valid.' },
     @{ Language = 'de-DE'; Title = 'Computer name'; Prompt = 'Enter a valid computer name:'; Error = "'123' is not a valid computer name." }
 )) {
     [ComputerNameTestDialog]::Prompts = 0
@@ -63,4 +65,4 @@ foreach ($case in @(
         throw "Computer name prompt regression for UI language $($case.Language)."
     }
 }
-Write-Host 'Computer name prompt: 11 PowerShell language and validation scenarios passed.'
+Write-Host 'Computer name prompt: 13 PowerShell language and validation scenarios passed.'
