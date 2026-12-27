@@ -27,6 +27,7 @@
         <RowDefinition Height="Auto"/>
         <RowDefinition Height="Auto"/>
         <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
       <TextBlock x:Name="Ac" TextAlignment="Center" Grid.Column="1" FontWeight="SemiBold" TextWrapping="Wrap" Text="{loc:Text power.timeout.ac}"/>
       <TextBlock x:Name="Dc" TextAlignment="Center" Grid.Column="3" FontWeight="SemiBold" TextWrapping="Wrap" Text="{loc:Text power.timeout.dc}"/>
@@ -46,7 +47,27 @@
       <TextBlock x:Name="Disk" Grid.Row="4" Style="{StaticResource RowLabel}" Text="{loc:Text power.timeout.disk}"/>
       <loc:PowerTimeoutEditor Grid.Row="4" Grid.Column="1" RowLabel="Disk" Minutes="{Binding Plan.PowerDiskAcMinutes}"/>
       <loc:PowerTimeoutEditor Grid.Row="4" Grid.Column="3" RowLabel="Disk" Minutes="{Binding Plan.PowerDiskDcMinutes}"/>
+      <TextBlock x:Name="Lid" Grid.Row="5" Style="{StaticResource RowLabel}" Text="{loc:Text v167.lid}"/>
+      <ComboBox x:Name="LidAc" Grid.Row="5" Grid.Column="1" Margin="0,4"
+                AutomationProperties.Name="{loc:Text power.timeout.ac}" AutomationProperties.LabeledBy="{Binding ElementName=Lid}"
+                SelectedValuePath="Tag" SelectedValue="{Binding Plan.LidAc,Mode=TwoWay}">
+        <ComboBoxItem Tag="keep" Content="{loc:Source power.timeout.keep}"/>
+        <ComboBoxItem Tag="0" Content="{loc:Source v167.noAction}"/>
+        <ComboBoxItem Tag="1" Content="{loc:Source v167.sleep}"/>
+        <ComboBoxItem Tag="2" Content="{loc:Source v167.hibernate}"/>
+        <ComboBoxItem Tag="3" Content="{loc:Source v167.shutdown}"/>
+      </ComboBox>
+      <ComboBox x:Name="LidDc" Grid.Row="5" Grid.Column="3" Margin="0,4"
+                AutomationProperties.Name="{loc:Text power.timeout.dc}" AutomationProperties.LabeledBy="{Binding ElementName=Lid}"
+                SelectedValuePath="Tag" SelectedValue="{Binding Plan.LidDc,Mode=TwoWay}">
+        <ComboBoxItem Tag="keep" Content="{loc:Source power.timeout.keep}"/>
+        <ComboBoxItem Tag="0" Content="{loc:Source v167.noAction}"/>
+        <ComboBoxItem Tag="1" Content="{loc:Source v167.sleep}"/>
+        <ComboBoxItem Tag="2" Content="{loc:Source v167.hibernate}"/>
+        <ComboBoxItem Tag="3" Content="{loc:Source v167.shutdown}"/>
+      </ComboBox>
     </Grid>
+    <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v167.lidHelp}" Foreground="{DynamicResource SecondaryBrush}"/>
     <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text power.timeout.note}"
                Foreground="{DynamicResource SecondaryBrush}"/>
   </StackPanel>

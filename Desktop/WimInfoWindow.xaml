@@ -1,0 +1,221 @@
+<Window x:Class="UnattendLocal.Desktop.WimInfoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:UnattendLocal.Desktop"
+        Title="{loc:Text wimInfo.title}" Style="{StaticResource {x:Type Window}}"
+        Width="1040" Height="665" MinWidth="580" MinHeight="470"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontFamily="Microsoft YaHei UI" FontSize="14" PreviewKeyDown="WindowKeyDown">
+  <Window.Resources>
+    <Style x:Key="MetaText" TargetType="TextBlock">
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="ToolTipService.InitialShowDelay" Value="350"/>
+      <Setter Property="ToolTip" Value="{Binding Text,RelativeSource={RelativeSource Self}}"/>
+      <Setter Property="Margin" Value="10,0"/>
+    </Style>
+    <Style x:Key="SizeText" TargetType="TextBlock" BasedOn="{StaticResource MetaText}">
+      <Setter Property="ToolTip" Value="{Binding ExactSize}"/>
+    </Style>
+    <Style x:Key="Commands" TargetType="ContextMenu">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+      <Setter Property="Padding" Value="4"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ContextMenu">
+            <Border CornerRadius="7" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}"
+                    Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+              <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Setter Property="ItemContainerStyle">
+        <Setter.Value>
+          <Style TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                  <Border x:Name="MenuBackground" Background="Transparent" CornerRadius="4" Padding="12,7">
+                    <TextBlock Text="{Binding Header,RelativeSource={RelativeSource TemplatedParent}}"/>
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsHighlighted" Value="True">
+                      <Setter TargetName="MenuBackground" Property="Background" Value="{DynamicResource HoverBrush}"/>
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="ColumnTitle" TargetType="DataGridColumnHeader">
+      <Setter Property="Foreground" Value="{DynamicResource SecondaryBrush}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="DataGridColumnHeader">
+            <Grid Background="{DynamicResource SurfaceBrush}">
+              <Border BorderThickness="0,0,1,1" BorderBrush="{DynamicResource BorderBrush}" Padding="10,9">
+                <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"
+                           Text="{Binding Content,RelativeSource={RelativeSource TemplatedParent}}"/>
+              </Border>
+              <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Width="6" Cursor="SizeWE">
+                <Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent"/></ControlTemplate></Thumb.Template>
+              </Thumb>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="ImageRow" TargetType="DataGridRow">
+      <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource HoverBrush}"/></Trigger>
+        <Trigger Property="IsSelected" Value="True">
+          <Setter Property="Background" Value="{DynamicResource NavSelectedBrush}"/>
+          <Setter Property="Foreground" Value="{DynamicResource NavSelectedTextBrush}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="ImageCell" TargetType="DataGridCell">
+      <Setter Property="Foreground" Value="{Binding Foreground,RelativeSource={RelativeSource AncestorType=DataGridRow}}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Style.Triggers>
+        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+          <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+  </Window.Resources>
+  <Grid Margin="18,14,18,16">
+    <Grid.Resources>
+      <!-- Metadata is literal text. Do not route it through the global help topic template. -->
+      <Style TargetType="ToolTip" BasedOn="{StaticResource {x:Type ToolTip}}">
+        <Setter Property="ContentTemplate">
+          <Setter.Value><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></Setter.Value>
+        </Setter>
+      </Style>
+    </Grid.Resources>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="3*" MinHeight="100"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="2*" MinHeight="75" MaxHeight="190"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,10">
+      <Border DockPanel.Dock="Right" Background="{DynamicResource AccentTintBrush}" CornerRadius="6" Padding="10,4">
+        <TextBlock Text="{loc:Text wimInfo.readonly}" Foreground="{DynamicResource AccentTextBrush}" FontWeight="SemiBold"/>
+      </Border>
+      <TextBlock Text="{loc:Text wimInfo.inventory}" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      <TextBlock x:Name="ImageCount" FontSize="15" Foreground="{DynamicResource SecondaryBrush}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+    </DockPanel>
+    <Border Grid.Row="1" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1" Padding="1" CornerRadius="7">
+      <DataGrid x:Name="Images" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                CanUserDeleteRows="False" CanUserReorderColumns="False" CanUserSortColumns="False"
+                CanUserResizeRows="False" CanUserResizeColumns="True" RowHeight="38" HeadersVisibility="Column"
+                SelectionMode="Single" SelectionUnit="FullRow" ClipboardCopyMode="None" FrozenColumnCount="1"
+                GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderBrush}"
+                ColumnHeaderStyle="{StaticResource ColumnTitle}" CellStyle="{StaticResource ImageCell}" RowStyle="{StaticResource ImageRow}"
+                Background="{DynamicResource CardBrush}" BorderThickness="0" Foreground="{DynamicResource ForegroundBrush}"
+                HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                AutomationProperties.Name="{loc:Text wimInfo.inventory}" SelectionChanged="ImageSelectionChanged"
+                ContextMenuOpening="PrepareGridMenu" PreviewKeyDown="GridKeyDown">
+        <DataGrid.ContextMenu>
+          <ContextMenu Style="{StaticResource Commands}">
+            <MenuItem Header="{loc:Text wimInfo.cell}" Click="CopyCell"/>
+            <MenuItem Header="{loc:Text wimInfo.row}" Click="CopyRow"/>
+            <MenuItem Header="{loc:Text wimInfo.copyDetails}" Click="CopyDetails"/>
+          </ContextMenu>
+        </DataGrid.ContextMenu>
+        <DataGrid.Columns>
+          <DataGridTemplateColumn Header="{loc:Text wimInfo.index}" Width="85" MinWidth="72">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <Grid Margin="8,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="18"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <Path Data="M1,7 L5,11 13,2" Stroke="{DynamicResource AccentTextBrush}" StrokeThickness="2"
+                        StrokeLineJoin="Round" VerticalAlignment="Center" HorizontalAlignment="Left">
+                    <Path.Style>
+                      <Style TargetType="Path">
+                        <Setter Property="Visibility" Value="Hidden"/>
+                        <Style.Triggers><DataTrigger Binding="{Binding Matches}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                      </Style>
+                    </Path.Style>
+                  </Path>
+                  <TextBlock Grid.Column="1" Text="{Binding Index}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Index}"/>
+                </Grid>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="{loc:Text wimInfo.displayName}" Binding="{Binding DisplayName,Mode=OneWay}"
+                              ElementStyle="{StaticResource MetaText}" Width="*" MinWidth="155"/>
+          <DataGridTextColumn Header="{loc:Text wimInfo.name}" Binding="{Binding ImageName,Mode=OneWay}"
+                              ElementStyle="{StaticResource MetaText}" Width="*" MinWidth="155"/>
+          <DataGridTextColumn Header="{loc:Text wimInfo.arch}" Binding="{Binding Architecture,Mode=OneWay}"
+                              ElementStyle="{StaticResource MetaText}" Width="135" MinWidth="84"/>
+          <DataGridTextColumn Header="{loc:Text wimInfo.size}" Binding="{Binding ExpandedSize,Mode=OneWay}"
+                              ElementStyle="{StaticResource SizeText}" Width="144" MinWidth="105"/>
+          <DataGridTextColumn Header="{loc:Text wimInfo.created}" Binding="{Binding Created,Mode=OneWay}"
+                              ElementStyle="{StaticResource MetaText}" Width="188" MinWidth="150"/>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+    <Grid Grid.Row="2" Margin="0,14,0,8">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock Text="{loc:Text wimInfo.details}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      <TextBlock Grid.Column="1" x:Name="SelectedTitle" Style="{StaticResource MetaText}" Foreground="{DynamicResource AccentTextBrush}"/>
+      <TextBlock Grid.Column="2" x:Name="Feedback" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center"/>
+    </Grid>
+    <Border Grid.Row="3" CornerRadius="7" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Background="{DynamicResource CardBrush}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="12,7">
+        <ItemsControl x:Name="Properties" HorizontalContentAlignment="Stretch">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Grid Background="Transparent" Margin="4,5,10,5" Focusable="True">
+                <Grid.ContextMenu>
+                  <ContextMenu Style="{StaticResource Commands}">
+                    <MenuItem Header="{loc:Text wimInfo.copyValue}" Click="CopyProperty"/>
+                    <MenuItem Header="{loc:Text wimInfo.copyDetails}" Click="CopyDetails"/>
+                  </ContextMenu>
+                </Grid.ContextMenu>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="0.9*"/><ColumnDefinition Width="1.1*"/></Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Label}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
+                <TextBlock Grid.Column="1" Text="{Binding Value}" ToolTip="{Binding Value}" MaxHeight="44" TextTrimming="CharacterEllipsis" TextWrapping="Wrap"/>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Border>
+    <Grid Grid.Row="4" Margin="0,13,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <Label Target="{Binding ElementName=FilePath}" Content="{loc:Text wimInfo.path}" VerticalAlignment="Center"
+             Foreground="{DynamicResource SecondaryBrush}" Padding="0,0,12,0"/>
+      <TextBox Grid.Column="1" x:Name="FilePath" Margin="0" IsReadOnly="True" IsUndoEnabled="False" VerticalContentAlignment="Center"
+               HorizontalScrollBarVisibility="Hidden" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/>
+      <Button Grid.Column="2" x:Name="BrowseButton" Content="{loc:Source wimInfo.browse}" Click="BrowseClick" Margin="8,0,0,0">
+        <Button.ToolTip><ToolTip ContentTemplate="{x:Null}" Content="{loc:Text wimInfo.browse}"/></Button.ToolTip>
+      </Button>
+    </Grid>
+    <StackPanel Grid.Row="5" Margin="0,10,0,0">
+      <TextBlock x:Name="ReadStatus" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}" Margin="0,0,0,6"/>
+      <DockPanel>
+        <TextBlock Text="{loc:Text wimInfo.review}" Margin="0,0,12,0" FontWeight="SemiBold"/>
+        <TextBlock x:Name="Review" TextWrapping="Wrap" Foreground="{DynamicResource AccentTextBrush}"/>
+      </DockPanel>
+      <TextBlock Text="{loc:Text wimInfo.hint}" Foreground="{DynamicResource SecondaryBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0"/>
+    </StackPanel>
+  </Grid>
+</Window>

@@ -641,6 +641,13 @@
             <ComboBox x:Name="SettingAnchor055" SelectedValue="{Binding Plan.ImageSelection}" SelectedValuePath="Content" ToolTip="{Binding DataContext.HelpTips[image],RelativeSource={RelativeSource AncestorType=Window}}"><ComboBoxItem Content="{loc:Source text.cc65b6582544}" IsEnabled="{Binding CanUseSetupImageSelection}"/><ComboBoxItem Content="{loc:Source text.5965e61aee4c}" IsEnabled="{Binding CanUseSetupImageSelection}"/><ComboBoxItem Content="{loc:Source text.9cbbdbe44e5d}"/></ComboBox>
             <StackPanel IsEnabled="{Binding IsImageName}"><TextBlock Text="{loc:Text text.4695024199e3}"/><TextBox x:Name="SettingAnchor056" Text="{Binding Plan.ImageName,UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding DataContext.HelpTips[image],RelativeSource={RelativeSource AncestorType=Window}}" /></StackPanel>
             <StackPanel IsEnabled="{Binding IsImageIndex}"><TextBlock Text="{loc:Text text.cbea94a9d1f2}"/><TextBox x:Name="SettingAnchor057" Text="{Binding Plan.ImageIndex,UpdateSourceTrigger=PropertyChanged,ValidatesOnExceptions=True}" ToolTip="{Binding DataContext.HelpTips[image],RelativeSource={RelativeSource AncestorType=Window}}" /></StackPanel>
+            <DockPanel Style="{StaticResource InlineActionRow}" Margin="0,8,0,0">
+              <Button x:Name="InspectWimButton" Style="{StaticResource InlineActionButton}" Click="InspectWimClick"
+                      Content="{loc:Source v167.wim}" AutomationProperties.Name="{loc:Text v167.wim}"/>
+              <TextBlock Text="{loc:Text v167.wim}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/>
+            </DockPanel>
+            <TextBlock x:Name="WimBusy" Text="{loc:Text v167.wimBusy}" Visibility="Collapsed"/>
+            <TextBlock Text="{loc:Text v167.wimHelp}" Style="{StaticResource ExplanationText}" Foreground="{DynamicResource SecondaryBrush}"/>
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v125.pe.image}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" Visibility="{Binding Plan.UseGeneratedPe,Converter={StaticResource VisibleWhen}}"/>
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.75629fb37adc}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" />
           </StackPanel></Border>
@@ -817,7 +824,7 @@
             <Border Style="{StaticResource Card}">
               <StackPanel IsEnabled="{Binding IsAutomaticAccounts}">
                 <TextBlock x:Name="SettingAnchor071" Text="{loc:Text text.9e1c063ae8aa}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" ToolTip="{Binding DataContext.HelpTips[user],RelativeSource={RelativeSource AncestorType=Window}}" />
-                <ListBox x:Name="LocalUsersList" Style="{StaticResource LocalAccountsListStyle}" ItemsSource="{Binding Plan.Users}" SelectedItem="{Binding SelectedUser}" DisplayMemberPath="Name" MinHeight="90" MaxHeight="150" ToolTip="{Binding DataContext.HelpTips[user],RelativeSource={RelativeSource AncestorType=Window}}" />
+                <ListBox x:Name="LocalUsersList" Style="{StaticResource ThemedListBoxStyle}" ItemsSource="{Binding Plan.Users}" SelectedItem="{Binding SelectedUser}" DisplayMemberPath="Name" MinHeight="90" MaxHeight="150" ToolTip="{Binding DataContext.HelpTips[user],RelativeSource={RelativeSource AncestorType=Window}}" />
                 <StackPanel Orientation="Horizontal">
                   <Button x:Name="AddUserButton" Content="{loc:Source text.1d3c7c25917e}" Click="AddUser" />
                   <Button Content="{loc:Source text.b487f606a41e}" Click="RemoveUser" />
@@ -1577,6 +1584,11 @@
             <TextBlock x:Name="SettingAnchor166" Text="{loc:Text text.8252e535891f}" FontSize="18" FontWeight="SemiBold" />
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.361115b31800}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" />
             <ComboBox x:Name="SettingAnchor167" SelectedValue="{Binding Plan.StartPinsMode}" SelectedValuePath="Content" ToolTip="{Binding DataContext.HelpTips[startpins],RelativeSource={RelativeSource AncestorType=Window}}"><ComboBoxItem Content="{loc:Source text.0b6ea014b2f6}" /><ComboBoxItem Content="{loc:Source text.3b7c66281c7d}" /><ComboBoxItem Content="{loc:Source text.a1f94fed5e17}" /></ComboBox>
+            <CheckBox x:Name="ApplyPinsOnceToggle" IsChecked="{Binding ApplyPinsOnce,Mode=TwoWay,ValidatesOnExceptions=True}"
+                      IsEnabled="{Binding CanApplyPinsOnce}" Content="{loc:Text v167.pinsOnce}">
+              <CheckBox.ToolTip><ToolTip ContentTemplate="{x:Null}" Content="{loc:Text v167.pinsHelp}"/></CheckBox.ToolTip>
+            </CheckBox>
+            <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v167.pinsHelp}" Foreground="{DynamicResource SecondaryBrush}"/>
             <StackPanel>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.643ef78c868c}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" />
               <DockPanel LastChildFill="True" Margin="0,4,0,4">

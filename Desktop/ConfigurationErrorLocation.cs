@@ -105,6 +105,7 @@ public sealed record ConfigurationErrorLocation(SettingSearchResult Setting, int
             nameof(InstallPlan.PageFileInitialMiB) => "PageFileInitialEditor",
             nameof(InstallPlan.PageFileMaximumMiB) => "PageFileMaximumEditor",
             nameof(InstallPlan.InitialVolume) or "InitialVolumeEditor" or "InitialVolumeSlider" => "InitialVolumeToggle",
+            nameof(InstallPlan.LidAc) or nameof(InstallPlan.LidDc) or
             nameof(InstallPlan.PowerDisplayAcMinutes) or nameof(InstallPlan.PowerDisplayDcMinutes) or
                 nameof(InstallPlan.PowerSleepAcMinutes) or nameof(InstallPlan.PowerSleepDcMinutes) or
                 nameof(InstallPlan.PowerHibernateAcMinutes) or nameof(InstallPlan.PowerHibernateDcMinutes) or

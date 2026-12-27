@@ -39,7 +39,11 @@
         <Button.ToolTip><ToolTip ContentTemplate="{x:Null}" Content="{loc:Text setupLogs.hint}" /></Button.ToolTip>
       </Button>
     </Grid>
-    <TextBlock Grid.Row="1" x:Name="LogName" TextTrimming="CharacterEllipsis" Visibility="Collapsed" Margin="0,0,0,8" />
+    <StackPanel Grid.Row="1">
+      <TextBlock x:Name="LogName" TextTrimming="CharacterEllipsis" Visibility="Collapsed" Margin="0,0,0,8"/>
+      <TextBlock x:Name="StaleNotice" Text="{loc:Text v167.staleLog}" Visibility="Collapsed"
+                 Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+    </StackPanel>
     <TextBlock Grid.Row="2" x:Name="TruncatedNotice" Text="{loc:Text setupLogs.truncated}" Visibility="Collapsed"
                Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,0,0,8" />
     <TextBox Grid.Row="3" x:Name="LogText" IsReadOnly="True" IsUndoEnabled="False" TextWrapping="NoWrap"

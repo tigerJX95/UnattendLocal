@@ -86,7 +86,9 @@ public partial class SetupLogWindow : Window
             if (clearFilter) LogFilter.Clear();
             preview = loaded;
             logPath = path;
-            LogName.Text = Path.GetFileName(path);
+            LogName.Text = DateTime.Now.ToString("G") + " · " + Path.GetFileName(path);
+            LogName.ToolTip = path;
+            StaleNotice.Visibility = Visibility.Collapsed;
             LogName.Visibility = Visibility.Visible;
             LogFilter.IsEnabled = true;
             TruncatedNotice.Visibility = loaded.Truncated ? Visibility.Visible : Visibility.Collapsed;
@@ -94,6 +96,7 @@ public partial class SetupLogWindow : Window
         }
         catch (Exception error) when (error is ArgumentException or IOException or UnauthorizedAccessException)
         {
+            if (preview != null) StaleNotice.Visibility = Visibility.Visible;
             if (IsVisible)
                 ErrorDialog.Show(this, error, UiText.Source("setupLogs.failed"));
         }
