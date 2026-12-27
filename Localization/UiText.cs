@@ -246,7 +246,13 @@ public static class UiText
         }
         if (entry.Opaque && value != entry.Source) return false;
         if (entry.ProtectedTokens?.Any(token => !value.Contains(token, StringComparison.Ordinal)) == true) return false;
-        if (entry.FilterPatterns != null && !value.Split('|').Where((_, i) => i % 2 == 1).SequenceEqual(entry.FilterPatterns)) return false;
+        if (entry.FilterPatterns is { } patterns)
+        {
+            var parts = value.Split('|');
+            if (parts.Length != patterns.Length * 2) return false;
+            for (int i = 0; i < patterns.Length; i++)
+                if (string.IsNullOrWhiteSpace(parts[2*i]) || parts[2*i+1] != patterns[i]) return false;
+        }
         return true;
     }
     private static IEnumerable<Match> PlaceholderMatches(string text) => PlaceholderPattern.Matches(text).Cast<Match>()
@@ -395,7 +401,10 @@ public static class UiText
                     }
                     catch (FormatException) { return source; }
                 }
-                return p.Separator == null ? string.Concat(parts) : string.Join(Render(p.Separator, stack, depth + 1,code), parts);
+                if (p.Separator == null) return string.Concat(parts);
+                var separator = p.Separator == "、" && code is "en-US" or "ko-KR" or "id-ID"
+                    ? ", " : Render(p.Separator, stack, depth + 1,code);
+                return string.Join(separator, parts);
             }
             if (NormalizedKeys.TryGetValue(Normalize(source), out key)) return GetFor(code,key);
             if (source.Contains('\n')) return string.Join('\n', source.Split('\n').Select(line => Render(line, stack, depth + 1,code)));
