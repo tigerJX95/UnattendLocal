@@ -2,6 +2,27 @@
 
 [Back to the README](README_EN.md) · [简体中文](CHANGELOG.md)
 
+## V1.67 Read-only WIM inspection and deployment options
+
+### Features and improvements
+
+- [Inspect local WIM files](docs/V167.md) without mounting them. The list shows each index, display name, image name, architecture, expanded size and creation date. Details include OS version, edition ID, languages, installation type, file and directory counts, and modification time. Open another file or copy a cell, row, property or full set of details.
+- Match the plan by index or original image name. The list marks a unique match and reports missing or ambiguous matches and architecture or language differences. Browsing another row leaves the installation target unchanged.
+- Check the generated XML for first sign-in commands. If the configuration does not confirm administrator privileges, the review warns about possible UAC prompts or command failures.
+- Apply Windows 11 Start pins only once for an empty layout or valid custom JSON. Toggling the option preserves other properties and formatting.
+- Configure separate lid actions for AC and battery power. Keep current settings by default, do nothing, sleep, hibernate or shut down.
+- Updated messages and help in all six languages, including new plan prompts, OEM examples and terminology. Expanded localization checks for file filters, diagnostics and deployment options.
+
+### Fixes
+
+- Corrected the English save-plan title and clarified that omitting credential fields leaves custom script contents intact. [#76](https://github.com/tigerJX95/UnattendLocal/issues/76)
+- Corrected the English MAC address example and aligned network scope, IPv6 prefix and CompactOS guidance with validation rules. [#77](https://github.com/tigerJX95/UnattendLocal/issues/77)
+- Removed stray spaces from script file patterns in the English Save As dialog. Language pack loading and translation imports now validate filter labels and patterns. [#78](https://github.com/tigerJX95/UnattendLocal/issues/78)
+- Restored specific validation messages for account lockout policies and Sticky Keys. Invalid lockout settings now point to the affected field. [#79](https://github.com/tigerJX95/UnattendLocal/issues/79)
+- Check the final UTF-8 JSON size before saving. Plans over 128 MiB leave the existing file untouched. [#80](https://github.com/tigerJX95/UnattendLocal/issues/80)
+- Show the file name and time of the last successful setup log read, with the full path on hover. Mark the previous preview if a subsequent read fails. [#81](https://github.com/tigerJX95/UnattendLocal/issues/81)
+- Fixed a white flash in dark mode while typing, deleting characters or composing text in settings search. Old results remain unavailable during refresh.
+
 ## V1.66 Indonesian support and configuration summary fixes
 
 Release date　2026-12-27

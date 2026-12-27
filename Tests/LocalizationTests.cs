@@ -34,7 +34,7 @@ static class LocalizationTests
                 Check(UiText.IsValidEntry(item.Key, item.Value) && UiText.IsValidEntry(item.Key, english), "valid placeholders/tokens: " + item.Key);
                 Check(entry.GetProperty("SourceHash").GetString() == Hash(UiText.Source(item.Key)), "canonical hash: " + item.Key);
                 Check(state.RootElement.GetProperty("en-US").GetProperty(item.Key).GetString() == Hash(item.Value), "translation review hash: " + item.Key);
-                Check(entry.TryGetProperty("Opaque", out var opaque) && opaque.GetBoolean() || english == "简体中文" || !Regex.IsMatch(english, "[\u4e00-\u9fff]"), "English coverage: " + item.Key);
+                Check(entry.TryGetProperty("Opaque", out var opaque) && opaque.GetBoolean() || !Regex.IsMatch(english, "[\u4e00-\u9fff]"), "English coverage: " + item.Key);
             }
             string cancel = Key("取消"), canonical = UiText.Source(cancel);
             Check(UiText.Languages.Any(language => language.Code == "zh-Hant" && language.Name == "繁體中文"), "Traditional Chinese has a native name without a region label");
