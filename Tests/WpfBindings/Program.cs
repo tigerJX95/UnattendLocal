@@ -120,14 +120,19 @@ internal static class Program
     {
         var app = new App();
         app.InitializeComponent();
-        var window = new MainWindow();
+        // App.OnStartup reads the saved language before raising Startup. Restore the
+        // test language there, before WPF constructs the window from StartupUri.
+        app.Startup += (_, _) => UiText.SetLanguage("id-ID");
+        DrainDispatcher();
+        var window = app.MainWindow as MainWindow
+            ?? throw new InvalidOperationException("WPF startup did not create the main window.");
         try
         {
-            window.Show();
-            DrainDispatcher();
             window.UpdateLayout();
-            if (window.Language != XmlLanguage.GetLanguage("id-ID") || CultureInfo.CurrentUICulture.Name != "id-ID")
-                throw new Exception("Incorrect Indonesian WPF culture.");
+            if (UiText.Language != "id-ID" || window.Language != XmlLanguage.GetLanguage("id-ID") ||
+                CultureInfo.CurrentUICulture.Name != "id-ID")
+                throw new Exception($"Incorrect Indonesian WPF culture: UI={UiText.Language}, " +
+                    $"window={window.Language.IetfLanguageTag}, culture={CultureInfo.CurrentUICulture.Name}.");
             CheckLanguageMenu(window);
             CheckEditionBindings(window);
             CheckTimeZoneBindings(window);
