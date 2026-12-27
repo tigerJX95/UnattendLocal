@@ -301,12 +301,16 @@ internal static class Program
     {
         query.SelectAll();
         query.SelectedText = input;
+        // Let the scroll host publish its viewport after text or font changes.
         query.UpdateLayout();
+        DrainDispatcher();
         var start = query.GetRectFromCharacterIndex(0);
         var end = query.GetRectFromCharacterIndex(input.Length - 1, trailingEdge: true);
         if (query.Text != input || start.IsEmpty || end.IsEmpty || start.Height <= 0 ||
             query.ViewportHeight < Math.Max(start.Height, end.Height) || Math.Abs(start.Top - end.Top) > 0.5)
-            throw new Exception($"{query.Language.IetfLanguageTag}: the complete search query must fit on one line: {input}");
+            throw new Exception($"{query.Language.IetfLanguageTag}: the complete search query must fit on one line: {input}. " +
+                $"Text matches={query.Text == input}, font={query.FontSize}, height={query.ActualHeight}, " +
+                $"viewport={query.ViewportHeight}, start={start}, end={end}, dpi={VisualTreeHelper.GetDpi(query).PixelsPerInchY}.");
     }
 
     private static void CheckSettingsSearchCategory()
