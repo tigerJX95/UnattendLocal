@@ -1217,7 +1217,7 @@
   "text.0a17ec6f46cc": "智慧應用控制",
   "text.081fc746e8e3": "核心隔離",
   "text.bdbc575db6bc": "C 盤根目錄權限",
-  "text.6056233c2319": "預設不核取，遵循 Windows 預設行為。啟用此開關會在目標安裝的 specialize 階段設定 VerifiedAndReputablePolicyState=0，關閉 Windows 11 智慧應用控制（Smart App Control，SAC），降低對不受信任或潛在危險應用的保護；不等於關閉 Defender 防病毒。按微軟目前說明，關閉後重新開啟通常需要重置或重新安裝 Windows，不能當作臨時暫停。實際適用性受系統版本和組織原則影響。取消隻影響新設定，不恢復已安裝系統；本工具不修改目前電腦。",
+  "text.6056233c2319": "預設不核取，遵循 Windows 預設行為。啟用此開關會在目標安裝的 specialize 階段設定 VerifiedAndReputablePolicyState=0，關閉 Windows 11 智慧應用控制（Smart App Control，SAC），降低對不受信任或潛在危險應用的保護；不等於關閉 Defender 防病毒。安裝較新的 Windows 更新後，部分裝置可直接在「Windows 安全性」中重新開啟此功能。某些情況下仍須重設或重新安裝 Windows，請勿將關閉此功能視為暫時停用。實際適用性受系統版本和組織原則影響。取消勾選只影響新設定，不恢復已安裝系統；本工具不修改目前電腦。",
   "text.acbace430d43": "預設不核取。啟用後在 specialize 階段設定 Windows SmartScreen、WTDS 釣魚與密碼風險提示相關項，並隱藏安全中心托盤圖示；預設使用者階段設定 Edge SmartScreen、潛在不受歡迎應用及 Windows 應用網頁內容評估相關項。會降低網站、下載和應用信譽檢查保護，隱藏圖示也減少狀態可見性；不關閉 Defender 防病毒引擎，不保證所有應用或瀏覽器停止檢查。組織原則和系統更新可能覆蓋設定。取消隻影響新設定，不恢復已安裝系統；本工具不修改目前電腦。",
   "text.6c2addb6d545": "預設不核取，表示不新增覆蓋，並非強制啟用。啟用此開關會在 specialize 階段設定 VBS 及記憶體完整性（HVCI）相關登錄項為關閉，降低基於虛擬化的核心保護，也可能影響相依性 VBS 的安全能力。某些驅動或應用有相容要求，應優先檢查相容版本；不能保證效能提升。不會解除安裝 Hyper-V、WSL2、Docker 或虛擬機器工具，也不修改 BIOS/UEFI 虛擬化設定。組織原則及韌體鎖定可能影響結果。取消隻影響新設定，不重新啟用已安裝系統保護；本工具不修改目前電腦。",
   "text.f67700e2e182": "預設不核取。啟用後在 specialize 階段執行 icacls.exe C:\\ /remove:g \"*S-1-5-11\"，移除 Authenticated Users（已驗證使用者）組在 C 盤根目錄的顯式允許權限，減少普通使用者直接在根目錄建立目錄等操作。沿用固定命令，不遞迴重設整個磁碟權限，不改動其他盤；其他組的權限仍可能允許寫入。可能影響相依性普通使用者在根目錄寫入的舊軟體或工作流程。取消隻影響新生成設定，不還原已安裝系統權限；本工具不修改目前電腦。",
@@ -1675,8 +1675,8 @@
   "text.a76384631aba": "請完成輸入法選詞。",
   "text.17b50b3fb946": "正在篩選設定…",
   "message.9fef9b79ea72": "“{0}”中沒有匹配設定。可切換為全部分類，或更換關鍵詞。",
-  "text.5c25e9075b12": "未找到匹配設定，請換用簡短名稱或中英文關鍵詞。",
-  "message.25dcd97d4076": "{0} · 共 {1} 項；支援中英文名稱、別名與多個關鍵詞。",
+  "text.5c25e9075b12": "找不到相符的設定。請嘗試較短的名稱或中英文關鍵字。",
+  "message.25dcd97d4076": "{0} · 共 {1} 項。可依名稱、別名或多個關鍵字搜尋。",
   "text.e4c98e0a6fdf": "按一下展開選項；\n按兩下文字或直接打字進入篩選。\n↑↓選擇，Enter 確認，Esc 取消。",
   "text.fe323490f04c": "選項選擇",
   "text.58386516447e": "生成前待填",
@@ -4342,5 +4342,8 @@
   "language.menu.zh-Hant": "繁體中文",
   "language.menu.en-US": "英語",
   "language.menu.ja-JP": "日語",
-  "language.menu.ko-KR": "韓國語"
+  "language.menu.ko-KR": "韓國語",
+  "language.menu.id-ID": "印尼語",
+  "summary.edgeUninstallLabel": "Edge 解除安裝入口",
+  "summary.wifiLabel": "無線設定"
 }

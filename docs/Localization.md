@@ -4,11 +4,11 @@
 
 ## 使用界面语言
 
-主窗口右上角的语言菜单使用当前界面语言显示所有选项。在简体中文界面中，五个选项为「简体中文」「繁体中文」「英语」「日语」「韩国语」。切换后名称和选中标记随即更新，程序会记住选择。未保存的配置和已选选项保留。
+主窗口右上角的语言菜单使用当前界面语言显示所有选项。在简体中文界面中，六个选项为「简体中文」「繁体中文」「英语」「日语」「韩国语」「印度尼西亚语」。切换后名称和选中标记随即更新，程序会记住选择。未保存的配置和已选选项保留。
 
 界面语言只影响工具的显示，不改变目标 Windows 的显示语言、区域或键盘配置。旧 JSON 方案中的中文选项值继续使用原有格式；不会因英文界面被改成英文。用户名、密码、SSID、路径、标识符、脚本、策略及原始 XML 不作为译文处理。
 
-程序目录包含：
+完整语言包在程序目录中的文件结构如下。
 
 ```text
 Languages/
@@ -18,11 +18,12 @@ Languages/
   en-US.json
   ja-JP.json
   ko-KR.json
+  id-ID.json
 ```
 
-`zh-CN.json`、`zh-Hant.json`、`en-US.json`、`ja-JP.json` 和 `ko-KR.json` 是 UTF-8 的“资源键: 译文”对象。可独立替换或修订语言文件，重新启动程序，或切换到该语言重新加载；无须修改程序代码。只修改文字值，保留资源键、`{0}` 等占位符、链接和文件筛选模式。带 `StructuredLines` 标记的摘要模板还需保留行数、各行占位符和标签分隔符；它们用于分组显示。
+`zh-CN.json`、`zh-Hant.json`、`en-US.json`、`ja-JP.json`、`ko-KR.json` 和 `id-ID.json` 是 UTF-8 的“资源键: 译文”对象。可独立替换或修订语言文件，重新启动程序，或切换到该语言重新加载；无须修改程序代码。只修改文字值，保留资源键、`{0}` 等占位符、链接和文件筛选模式。带 `StructuredLines` 标记的摘要模板还需保留行数、各行占位符和标签分隔符；它们用于分组显示。
 
-语言包支持部分覆盖。缺少条目时使用内置的对应语言；新增语言缺少条目时回退英语。缺少整个文件时仍可使用内置简体中文、繁体中文、英语、日语和韩语。重复键、未知键、空值、损坏的占位符和被改变的受保护内容会使整个文件被拒绝，不会部分加载；界面显示提示并保留有效资源。语言文件只作为文本数据读取，不执行脚本或 XAML。读取上限为每包 4 MiB、语言列表 64 KiB。
+语言包支持部分覆盖。缺少条目时使用内置的对应语言；新增语言缺少条目时回退英语。缺少整个文件时仍可使用内置简体中文、繁体中文、英语、日语、韩语和印度尼西亚语。重复键、未知键、空值、损坏的占位符和被改变的受保护内容会使整个文件被拒绝，不会部分加载；界面显示提示并保留有效资源。语言文件只作为文本数据读取，不执行脚本或 XAML。读取上限为每包 4 MiB、语言列表 64 KiB。
 
 安装时输入计算机名的提示跟随目标 Windows 的界面语言，独立于配置工具的语言选择。
 
@@ -41,6 +42,7 @@ Languages/
 | `zh-Hant.json` | 繁体中文显示文案 |
 | `ja-JP.json` | 日语显示文案 |
 | `ko-KR.json` | 韩语显示文案 |
+| `id-ID.json` | 印度尼西亚语显示文案 |
 | `languages.json` | 语言代码和原生名称列表 |
 | `catalog.json` | 稳定键、兼容源值、使用位置、参数及受保护内容 |
 | `translation-state.json` | 各语言已审阅源文的 SHA-256，检测源文变化后待更新的译文 |
@@ -82,9 +84,9 @@ XAML 静态显示使用 `{loc:Text export.exampleHelp}`；绑定的说明使用 
 
 See the [translation contribution guide](../Localization/README.md#english) for language initialization, partial imports, UI preview and pull requests.
 
-Choose Simplified Chinese, Traditional Chinese, English, Japanese, or Korean at the top right of the main window. The interface updates immediately and remembers the selection. This does not change the installation plan, the target Windows language, scripts, user input, IDs or generated XML.
+Choose Simplified Chinese, Traditional Chinese, English, Japanese, Korean, or Indonesian at the top right of the main window. The interface updates immediately and remembers the selection. This does not change the installation plan, the target Windows language, scripts, user input, IDs or generated XML.
 
-UTF-8 language packs are independent JSON dictionaries in the `Languages` directory beside the executable. Replace or edit a pack, then restart or select that language again. Embedded Simplified Chinese, Traditional Chinese, and English resources remain available when files are absent. Partial packs overlay the bundled language; additional languages fall back to English for missing keys. Invalid packs are rejected as a whole. Third-party licenses and script contents remain in their original language; Windows supplies the native file-dialog button language.
+UTF-8 language packs are independent JSON dictionaries in the `Languages` directory beside the executable. Replace or edit a pack, then restart or select that language again. All six built-in languages remain available if the external files are absent. Partial packs overlay the bundled language; additional languages fall back to English for missing keys. Invalid packs are rejected as a whole. Third-party licenses and script contents remain in their original language; Windows supplies the native file-dialog button language.
 
 Source packs live in `Localization/Resources`. Stable keys and canonical compatibility values are recorded in `catalog.json`; editable Chinese wording lives in `zh-CN.json`. Revise displayed wording without changing canonical values used by old plans. `translation-state.json` records the source hash reviewed for each target entry.
 

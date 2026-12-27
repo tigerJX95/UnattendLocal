@@ -1217,7 +1217,7 @@
   "text.0a17ec6f46cc": "Smart Application Control",
   "text.081fc746e8e3": "Core isolation",
   "text.bdbc575db6bc": "C Root Directory Permissions",
-  "text.6056233c2319": "Off by default, following Windows defaults. Sets VerifiedAndReputablePolicyState=0 during specialize to disable Windows 11 Smart App Control (SAC), reducing protection against untrusted or potentially dangerous apps. This does not disable Defender Antivirus.\n\nMicrosoft's current guidance says re-enabling after disabling generally requires resetting or reinstalling Windows; do not treat this as a temporary pause. Applicability depends on Windows version and organizational policies. Clearing this only affects new configurations; it does not restore an installed system or modify this computer.",
+  "text.6056233c2319": "Off by default, following Windows defaults. Sets VerifiedAndReputablePolicyState=0 during specialize to disable Windows 11 Smart App Control (SAC), reducing protection against untrusted or potentially dangerous apps. This does not disable Defender Antivirus.\n\nWith recent Windows updates, some devices let you turn this feature back on in Windows Security. Others may still require a reset or a Windows reinstall. Do not use this setting to pause protection temporarily. Applicability depends on Windows version and organizational policies. Clearing this only affects new configurations; it does not restore an installed system or modify this computer.",
   "text.acbace430d43": "Off by default. During specialize, configure Windows SmartScreen and WTDS phishing/password-risk settings and hide the Windows Security tray icon. During DefaultUser, configure Edge SmartScreen, potentially unwanted app checks and Windows-app web-content evaluation.\n\nThis reduces website, download and app reputation protection; hiding the icon also reduces visibility of security status. Defender's antivirus engine remains enabled, and not every app or browser is guaranteed to stop checking. Organizational policies or updates may override settings. Clearing this only changes new configurations; it does not restore an installed system or modify this computer.",
   "text.6c2addb6d545": "Off by default means no override, rather than forced enablement. During specialize, disable VBS and memory integrity (HVCI) registry settings. This reduces virtualization-based kernel protection and may affect other VBS-dependent security features.\n\nCheck compatible drivers or app versions first. No performance improvement is guaranteed. Hyper-V, WSL2, Docker and guest tools are not uninstalled, and BIOS/UEFI virtualization settings are unchanged. Organizational policies or firmware locks may affect results. Clearing this only changes new configurations; it does not re-enable protection on an installed system or modify this computer.",
   "text.f67700e2e182": "Off by default. During specialize, run icacls.exe C:\\ /remove:g \"*S-1-5-11\" to remove explicit allow permissions for Authenticated Users at the C: root, reducing ordinary users' ability to create root-level directories and perform similar operations.\n\nThis fixed command does not recursively reset the disk's permissions or change other drives. Other group permissions may still allow writes. Older software or workflows that require ordinary users to write at the root may be affected. Clearing this only changes new configurations; it does not restore installed permissions or modify this computer.",
@@ -1675,8 +1675,8 @@
   "text.a76384631aba": "Please complete the input method selection.",
   "text.17b50b3fb946": "Filtering settings...",
   "message.9fef9b79ea72": "“ {0} . You can switch to all categories or replace keywords.",
-  "text.5c25e9075b12": "No matching settings were found, switch to a short name or a Chinese keyword.",
-  "message.25dcd97d4076": "{0} • The Republic {1} item; in support of Chinese English name, alias and multiple keywords.",
+  "text.5c25e9075b12": "No matching settings. Try a shorter name or a keyword in English or Chinese.",
+  "message.25dcd97d4076": "{0} · {1} results. Search by name, alias, or multiple keywords.",
   "text.e4c98e0a6fdf": "Click to expand options; double-click text or type directly into the filter. Select  ⁇ , Enter confirm, Esc cancel.",
   "text.fe323490f04c": "Options Selection",
   "text.58386516447e": "To be completed before generation",
@@ -4342,5 +4342,8 @@
   "language.menu.zh-Hant": "Traditional Chinese",
   "language.menu.en-US": "English",
   "language.menu.ja-JP": "Japanese",
-  "language.menu.ko-KR": "Korean"
+  "language.menu.ko-KR": "Korean",
+  "language.menu.id-ID": "Indonesian",
+  "summary.edgeUninstallLabel": "Edge uninstall option",
+  "summary.wifiLabel": "Wireless configuration"
 }

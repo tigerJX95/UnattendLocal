@@ -19,6 +19,7 @@ public static class ComputerNamingSettings
     {
         [Normal(PromptScript)] = Prompt,
         [Normal(ReadResource("ComputerNamePromptV164.ps1"))] = Prompt,
+        [Normal(ReadResource("ComputerNamePromptV165.ps1"))] = Prompt,
         [LegacyPromptSignature.Value] = Prompt,
         [Normal(MacScript)] = Mac,
         [Normal(Ipv4Script)] = Ipv4

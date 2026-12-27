@@ -2,6 +2,16 @@
 
 [Back to the README](README_EN.md) · [简体中文](CHANGELOG.md)
 
+## V1.66 Indonesian support and configuration summary fixes
+
+Release date　2026-12-27
+
+- Added Indonesian (Bahasa Indonesia). All six built-in languages cover settings, help, tooltips, search, validation errors, warnings, the installation log viewer and export summaries.
+- Search settings by name or alias in Indonesian, Chinese or English when using the Indonesian interface. Switching the interface language preserves the target Windows language, regional format, keyboard, time zone and entered values.
+- The computer name prompt during setup now supports Indonesian and follows the target Windows display language. Importing older answer files still recognizes the previous built-in prompt scripts.
+- Fixed untranslated Wi-Fi configuration and Edge uninstall labels in the configuration summary. Corrected the Indonesian messages for default and read-only PE log directories while preserving custom paths.
+- Clarified when Smart App Control (SAC) can be turned back on directly and when Windows may still require a reset or reinstall.
+
 ## V1.65 Japanese and Korean support, SKU display and safer imports
 
 - Added Japanese and Korean across settings, help, tooltips, validation errors, warnings, the installation log viewer and export summaries. The language menu now shows all five names in the current interface language.

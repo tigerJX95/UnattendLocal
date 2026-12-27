@@ -62,6 +62,7 @@ try {
     $tests = Join-Path $PSScriptRoot 'Tests/bin/Release/net10.0/Tests.dll'
     & (Join-Path $PSScriptRoot 'Tests/PeCommandChain.Runtime.Tests.ps1') -TestsDll $tests
     # Tests is a console regression runner, not a dotnet test project.
+    & (Join-Path $PSScriptRoot 'Tests/IndonesianLanguage.Tests.ps1')
     & dotnet $tests | Out-Host
     if ($LASTEXITCODE -ne 0) { throw 'Regression checks failed.' }
     $versionOutput = @(& dotnet $tests --version-display-only)

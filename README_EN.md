@@ -2,21 +2,21 @@
 
 [简体中文](README.md) | **English** · [Contribute translations](Localization/README.md#english)
 
-## V1.65 Japanese and Korean support, SKU display and safer imports
+## V1.66 Indonesian support and configuration summary fixes
 
-- Added Japanese and Korean across settings, help, tooltips, validation errors, warnings, the installation log viewer and export summaries. The language menu now shows all five names in the current interface language.
-- Switching languages refreshes settings search, regional options, app removal filters and the redacted XML preview. It leaves the target Windows language and region, user input and script contents unchanged.
-- The computer name prompt during setup now supports Traditional Chinese, Japanese and Korean based on the target Windows display language. Import still recognizes older built-in prompts.
-- Fixed a blank SKU selection that could appear alongside a generic installation key. Saved SKU identifiers now match regardless of case. In generic key mode, a missing or unknown SKU hides the key and validation points to the edition selector.
-- XML import checks both WinPE and non-WinPE driver credentials for redaction markers, even after a language change. This prevents a preview placeholder from being used as a password.
-- External language packs and manifests reject unsafe control characters, reserved Windows device names and conflicting language codes that differ only in case. The preview escapes translated text for XML.
-- Moved actions for the desktop background, lock screen and other settings next to their labels. Long labels wrap. The default app associations XML import button now appears in the script toolbar.
+Release date　2026-12-27
+
+- Added Indonesian (Bahasa Indonesia). All six built-in languages cover settings, help, tooltips, search, validation errors, warnings, the installation log viewer and export summaries.
+- Search settings by name or alias in Indonesian, Chinese or English when using the Indonesian interface. Switching the interface language preserves the target Windows language, regional format, keyboard, time zone and entered values.
+- The computer name prompt during setup now supports Indonesian and follows the target Windows display language. Importing older answer files still recognizes the previous built-in prompt scripts.
+- Fixed untranslated Wi-Fi configuration and Edge uninstall labels in the configuration summary. Corrected the Indonesian messages for default and read-only PE log directories while preserving custom paths.
+- Clarified when Smart App Control (SAC) can be turned back on directly and when Windows may still require a reset or reinstall.
 
 [Version history](CHANGELOG_EN.md)
 
 ## 💡 Why this project exists
 
-UnattendLocal is a Windows desktop tool with Simplified Chinese, Traditional Chinese, English, Japanese, and Korean interfaces based on [Christoph Schneegans’ UnattendGenerator](https://github.com/cschneegans/unattend-generator). It lets you edit, check, and generate `autounattend.xml` for Windows 10 / 11 locally.
+UnattendLocal is a Windows desktop tool with Simplified Chinese, Traditional Chinese, English, Japanese, Korean, and Indonesian interfaces based on [Christoph Schneegans’ UnattendGenerator](https://github.com/cschneegans/unattend-generator). It lets you edit, check, and generate `autounattend.xml` for Windows 10 / 11 locally.
 
 > Configure Windows installations offline, and reuse the settings next time.
 
@@ -43,7 +43,7 @@ The displayed product key is a public generic installation key for selecting an 
 
 ## ✨ Main features
 
-- Switch among Simplified Chinese, Traditional Chinese, English, Japanese, and Korean. Independent language resources support incremental translation maintenance.
+- Switch among Simplified Chinese, Traditional Chinese, English, Japanese, Korean, and Indonesian. Independent language resources support incremental translation maintenance.
 
 - Configure static IPv4 and IPv6 independently for a target MAC, including dual-stack addresses, prefixes, gateways and DNS. IPv4 accepts a dotted subnet mask or /prefix in one input.
 
@@ -68,7 +68,7 @@ The displayed product key is a public generic installation key for selecting an 
 
 ## 📦 Download and usage
 
-Published Windows x64 builds are available on the [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page. For V1.65, choose `UnattendLocal_V1.65_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.65_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features.
+Published Windows x64 builds are available on the [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page. For V1.66, choose `UnattendLocal_V1.66_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.66_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features.
 
 1. Choose a recommended, custom, or minimal starting point from New configuration, or use Open configuration to continue editing an existing file.
 2. Adjust system, appearance, and application removal options as needed.
@@ -98,7 +98,7 @@ Open configuration accepts Windows answer XML and JSON plans. Open an answer XML
 - Choose the naming mode in basic settings.
 - Leaving the fixed name empty still lets Windows generate it.
 - The installation-time dialog requires valid input before setup can continue.
-- The installation-time title, instructions, and invalid-name message follow the target Windows UI language for Simplified Chinese, Traditional Chinese, Japanese, and Korean. Other locales use English.
+- The installation-time title, instructions, and invalid-name message follow the target Windows UI language for Simplified Chinese, Traditional Chinese, Japanese, Korean, and Indonesian. Other locales use English.
 - A naming script must return a valid computer name (1–15 characters, not entirely numeric, without invalid characters, and different from local account names).
 - The tool does not run the script or verify its runtime result.
 - Scripts are stored verbatim in plans and XML; check for sensitive information before sharing.
@@ -211,7 +211,7 @@ Open configuration accepts Windows answer XML and JSON plans. Open an answer XML
 
 Use Visual Studio 2026 and the .NET 10 SDK with the .NET desktop development workload. Open `UnattendLocal.sln` at the repository root. The solution contains Desktop, Core, vendor/UnattendGenerator, and Tests; Desktop is the default startup project.
 
-On Windows, run `build.cmd` from the source root to build the self-contained and framework-dependent x64 executables. By default, the output goes to `UnattendLocal-release/v1.65` next to the source directory.
+On Windows, run `build.cmd` from the source root to build the self-contained and framework-dependent x64 executables. By default, the output goes to `UnattendLocal-release/v1.66` next to the source directory.
 
 Alternatively, run these commands from the source root:
 

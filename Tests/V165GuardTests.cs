@@ -26,7 +26,7 @@ internal static class V165GuardTests
                     new { Code="zh-CN", Name="简体中文" }, new { Code="en-US", Name=name }, new { Code=bad, Name="Other" } }));
                 Check(!UiText.LoadLanguageManifest(manifest,out _), "unsafe or ambiguous manifest name: "+bad.Trim());
             }
-            foreach (string source in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR" })
+            foreach (string source in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR", "id-ID" })
             foreach (var comp in new[]{"Microsoft-Windows-PnpCustomizationsWinPE","Microsoft-Windows-PnpCustomizationsNonWinPE"})
             {
                 string xml=$"""

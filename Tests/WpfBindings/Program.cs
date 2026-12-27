@@ -23,11 +23,22 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        bool indonesian = args.Length == 2 && args[1] == "--indonesian";
+        if (args.Length != 1 && !indonesian)
+            throw new ArgumentException("Provide MainWindow.xaml and optionally --indonesian.");
+        if (indonesian)
+        {
+            var host = new CultureInfo("id-ID", false);
+            CultureInfo.CurrentCulture = CultureInfo.DefaultThreadCurrentCulture = host;
+            UiText.SetLanguage("id-ID");
+            if (UiText.Get("navigation.title") != "Navigasi" || UiText.Languages.Count != 6)
+                throw new InvalidOperationException("Built-in Indonesian not active.");
+        }
         var xaml = XDocument.Load(args[0]);
         XNamespace ns = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
         XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
         int checks = 0;
-        foreach (var culture in new[] { "en-US", "zh-CN" })
+        foreach (var culture in indonesian ? new[] { "id-ID" } : new[] { "en-US", "zh-CN" })
         foreach (var mode in new[] { "fixed", "match", "interactive", "script" })
         foreach (var field in new[] { "PeMinCapacityEditor", "PeMaxCapacityEditor" })
         {
@@ -81,7 +92,7 @@ internal static class Program
             Check(Value() is null && !Validation.GetHasError(editor), "Whitespace must mean no capacity limit.");
             Enter("128");
             Check(Value() == 128 && !Validation.GetHasError(editor), "A second valid value must reach the plan.");
-            foreach (var invalid in new[] { "abc", "64abc", "64.5", "99999999999999999999" })
+            foreach (var invalid in new[] { "abc", "64abc", "64.5", "64,5", "1.234", "1,234", "99999999999999999999" })
             {
                 Enter(invalid);
                 Check(Validation.GetHasError(editor) && Value() == 128, "Invalid input must remain a blocking binding error.");
@@ -96,7 +107,52 @@ internal static class Program
             DrainDispatcher();
         }
         Console.WriteLine($"Optional capacity WPF bindings: {checks} checks passed.");
-        CheckLocalAccountsListTheme();
+        if (indonesian)
+        {
+            CheckIndonesianWindows();
+            Console.WriteLine("Indonesian WPF regression passed.");
+        }
+        else CheckLocalAccountsListTheme();
+    }
+
+    // The Indonesian UI regression runs in a dedicated process. Never mutate user language preferences.
+    private static void CheckIndonesianWindows()
+    {
+        var app = new App();
+        app.InitializeComponent();
+        var window = new MainWindow();
+        try
+        {
+            window.Show();
+            DrainDispatcher();
+            window.UpdateLayout();
+            if (window.Language != XmlLanguage.GetLanguage("id-ID") || CultureInfo.CurrentUICulture.Name != "id-ID")
+                throw new Exception("Incorrect Indonesian WPF culture.");
+            CheckLanguageMenu(window);
+            CheckEditionBindings(window);
+            CheckTimeZoneBindings(window);
+            foreach (string theme in new[] { "Light", "Dark" })
+            {
+                UiTheme.Apply(theme, save: false);
+                var search = new SettingsSearchWindow();
+                try
+                {
+                    search.Show();
+                    DrainDispatcher();
+                    var query = (TextBox)search.FindName("QueryBox");
+                    if (query.Language != XmlLanguage.GetLanguage("id-ID"))
+                        throw new Exception("Indonesian query language lost.");
+                    foreach (var term in new[] { "Tombol Sticky", "kunci produk", "nama komputer", "Pengaturan dasar" })
+                        CheckSearchQueryFits(query, term);
+                    query.FontSize = 26;
+                    CheckSearchQueryFits(query, "Pengaturan");
+                }
+                finally { search.Close(); }
+            }
+            CheckInlineImageActions(window);
+            Console.WriteLine("PASS id-ID window, search, SKU, time zone, themes, menu and layout.");
+        }
+        finally { window.Close(); }
     }
 
     private static void CheckLocalAccountsListTheme()
@@ -206,7 +262,7 @@ internal static class Program
         string previousLanguage = UiText.Language;
         try
         {
-            foreach (string language in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR" })
+            foreach (string language in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR", "id-ID" })
             {
                 UiText.SetLanguage(language);
                 var dialog = new SettingsSearchWindow();
@@ -221,7 +277,7 @@ internal static class Program
 
                     foreach (string input in groups)
                         CheckSearchQueryFits(query, input);
-                    foreach (string input in new[] { "简体中文（动画）", "繁體中文（動畫）", "Windows 11: signed-in", "Ｗｉｎｄｏｗｓ 11・動畫", "动画𠮷龘", "gy É ï", "サインイン アニメーション", "첫 로그인 애니메이션" })
+                    foreach (string input in new[] { "简体中文（动画）", "繁體中文（動畫）", "Windows 11: signed-in", "Ｗｉｎｄｏｗｓ 11・動畫", "动画𠮷龘", "gy É ï", "サインイン アニメーション", "첫 로그인 애니메이션", "Animasi masuk pertama" })
                         CheckSearchQueryFits(query, input);
 
                     query.FontSize = 26;
@@ -479,7 +535,7 @@ internal static class Program
         try
         {
             menu.PlacementTarget = button;
-            foreach (string ui in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR", "zh-CN" })
+            foreach (string ui in UiText.Languages.Select(item => item.Code).Append("zh-CN"))
             {
                 UiText.SetLanguage(ui);
                 menu.IsOpen = true;
@@ -539,7 +595,7 @@ internal static class Program
             vm.Plan = InstallPlan.New();
             pages.SelectedIndex = 2;
             Verify("pro");
-            foreach (string code in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR" })
+            foreach (string code in UiText.Languages.Select(item => item.Code))
             {
                 UiText.SetLanguage(code);
                 Verify("pro");
@@ -566,7 +622,7 @@ internal static class Program
             Verify("enterprise");
             vm.Plan.EditionId = "unknown";
             Verify(null);
-            Console.WriteLine("PASS SKU display, search, key and plan binding across five languages.");
+            Console.WriteLine("PASS SKU display, search, key and plan binding across six languages.");
         }
         finally
         {
@@ -592,7 +648,7 @@ internal static class Program
         {
             pages.SelectedItem = pages.Items.OfType<TabItem>()
                 .Single(page => Equals(page.Header, UiText.Source("text.692873ddd8f4")));
-            foreach (string culture in new[] { "en-US", "zh-CN" })
+            foreach (string culture in new[] { "en-US", "zh-CN", "id-ID" })
             {
                 UiText.SetLanguage(culture);
                 viewModel.Plan = InstallPlan.New();
@@ -610,7 +666,7 @@ internal static class Program
                     viewModel.Plan.TimeZone != "India Standard Time")
                     throw new Exception($"{culture}: changing language must preserve an explicit time zone.");
             }
-            Console.WriteLine("Time zone WPF bindings passed in both interface languages.");
+            Console.WriteLine("Time zone WPF bindings passed in the selected interface languages.");
         }
         finally
         {
@@ -636,7 +692,7 @@ internal static class Program
                 .Single(p => Equals(p.Header, UiText.Source("text.3d42fd8cced1")));
             var rowStyle = (Style)window.FindResource("InlineActionRow");
             foreach (double size in new[] { window.MinWidth, width })
-            foreach (string code in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR" })
+            foreach (string code in UiText.Languages.Select(item => item.Code))
             foreach (bool script in new[] { false, true })
             {
                 window.Width = size;
@@ -666,7 +722,7 @@ internal static class Program
                     }
                 }
             }
-            Console.WriteLine("PASS image actions aligned at both window widths across all five UI languages.");
+            Console.WriteLine("PASS image actions aligned at both window widths across all six UI languages.");
         }
         finally
         {
@@ -870,7 +926,7 @@ internal static class Program
             var status = (TextBlock)log.FindName("LogStatus");
             var intro = (TextBlock)owner.FindName("ExportIntro");
             var warning = (TextBlock)owner.FindName("ExportImportWarning");
-            foreach (string culture in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR" })
+            foreach (string culture in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR", "id-ID" })
             {
                 UiText.SetLanguage(culture);
                 foreach (string theme in new[] { "Dark", "Light", "Dark" })

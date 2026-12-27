@@ -38,7 +38,7 @@ internal static class V165LanguageTests
         try
         {
             File.WriteAllText(path, JsonSerializer.Serialize(manifest.Where(x => x.Code is "zh-CN" or "zh-Hant" or "en-US")));
-            Check(UiText.LoadLanguageManifest(path, out _) && UiText.Languages.Count >= 5, "older external manifest retains built-in languages");
+            Check(UiText.LoadLanguageManifest(path, out _) && UiText.Languages.Count >= 6 && UiText.IsSupported("id-ID"), "older external manifest retains built-in languages");
             UiText.SetLanguage("zh-CN");
             var model = new MainViewModel();
             const string secret = "OnlyForRegression!123";
@@ -47,7 +47,8 @@ internal static class V165LanguageTests
             model.ShowXmlPreview(bytes);
             foreach (var (code, nativeName, pack) in new[] {
                 ("ja-JP", "日本語", UiText.JapaneseResources),
-                ("ko-KR", "한국어", UiText.KoreanResources) })
+                ("ko-KR", "한국어", UiText.KoreanResources),
+                ("id-ID", "Bahasa Indonesia", UiText.IndonesianResources) })
             {
                 Check(UiText.Languages.Any(x => x.Code == code && x.Name == nativeName), code + " native language name");
                 UiText.SetLanguage(code);
@@ -94,13 +95,18 @@ internal static class V165LanguageTests
             old.Users[0].Password = secret;
             old.Users[0].AllowEmptyPassword = false;
             old.ComputerNameMode = ComputerNamingSettings.Script;
-            using var resource = typeof(GeneratorService).Assembly.GetManifestResourceStream("UnattendLocal.Core.Resources.ComputerNamePromptV164.ps1")!;
-            using var reader = new StreamReader(resource);
-            old.ComputerNameScript = reader.ReadToEnd();
-            foreach (byte[] xml in new[] { generator.Generate(old), generator.GenerateStandalone(old) })
+            foreach (string version in new[] { "V164", "V165" })
             {
-                var imported = XmlPlanImport.Import(Encoding.UTF8.GetString(xml), generator);
-                Check(imported.ComputerNameMode == ComputerNamingSettings.Prompt && imported.ComputerNameScript == "", "V1.64 prompt import");
+                using var resource = typeof(GeneratorService).Assembly.GetManifestResourceStream(
+                    $"UnattendLocal.Core.Resources.ComputerNamePrompt{version}.ps1")!;
+                using var reader = new StreamReader(resource);
+                old.ComputerNameScript = reader.ReadToEnd();
+                foreach (byte[] xml in new[] { generator.Generate(old), generator.GenerateStandalone(old) })
+                {
+                    var imported = XmlPlanImport.Import(Encoding.UTF8.GetString(xml), generator);
+                    Check(imported.ComputerNameMode == ComputerNamingSettings.Prompt &&
+                        imported.ComputerNameScript == "", version + " prompt import");
+                }
             }
         }
         finally
@@ -117,13 +123,14 @@ internal static class V165LanguageTests
     {
         var expected = new Dictionary<string,string[]>
         {
-            ["zh-CN"] = ["简体中文", "繁体中文", "英语", "日语", "韩国语"],
-            ["zh-Hant"] = ["簡體中文", "繁體中文", "英語", "日語", "韓國語"],
-            ["en-US"] = ["Simplified Chinese", "Traditional Chinese", "English", "Japanese", "Korean"],
-            ["ja-JP"] = ["中国語（簡体字）", "中国語（繁体字）", "英語", "日本語", "韓国語"],
-            ["ko-KR"] = ["중국어(간체)", "중국어(번체)", "영어", "일본어", "한국어"]
+            ["zh-CN"] = ["简体中文", "繁体中文", "英语", "日语", "韩国语", "印度尼西亚语"],
+            ["zh-Hant"] = ["簡體中文", "繁體中文", "英語", "日語", "韓國語", "印尼語"],
+            ["en-US"] = ["Simplified Chinese", "Traditional Chinese", "English", "Japanese", "Korean", "Indonesian"],
+            ["ja-JP"] = ["中国語（簡体字）", "中国語（繁体字）", "英語", "日本語", "韓国語", "インドネシア語"],
+            ["ko-KR"] = ["중국어(간체)", "중국어(번체)", "영어", "일본어", "한국어", "인도네시아어"],
+            ["id-ID"] = ["Tionghoa Sederhana", "Tionghoa Tradisional", "Inggris", "Jepang", "Korea", "Bahasa Indonesia"]
         };
-        string[] codes = ["zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR"];
+        string[] codes = ["zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR", "id-ID"];
         foreach (string ui in codes)
         {
             UiText.SetLanguage(ui);
@@ -156,7 +163,7 @@ internal static class V165LanguageTests
             check(key == generator.GenericInstallationKey(row.Id) && key == vm.SelectedEditionKey, "SKU key export " + row.Id);
             vm.Plan.EditionId = row.Id.ToUpperInvariant();
             check(ReferenceEquals(row, vm.SelectedEdition) && vm.SelectedEditionKey == key, "case-insensitive SKU " + row.Id);
-            foreach (string lang in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR" })
+            foreach (string lang in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR", "id-ID" })
             {
                 UiText.SetLanguage(lang);
                 check(!string.IsNullOrWhiteSpace(UiText.Translate(vm.SelectedEdition?.Label)) &&

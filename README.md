@@ -2,21 +2,21 @@
 
 **简体中文** | [English](README_EN.md) · [参与翻译](Localization/README.md)
 
-## V1.65 日语与韩语支持、SKU 显示和导入保护
+## V1.66 印度尼西亚语支持与配置摘要修复
 
-- 新增日语和韩语界面。五种语言均覆盖设置、帮助、工具提示、校验错误、风险提示、安装日志界面和导出摘要。语言菜单按当前界面语言显示所有选项。
-- 切换语言后，设置搜索、地区选项、应用移除筛选与 XML 遮蔽预览同步更新。切换界面语言不会改动目标 Windows 的语言与区域、用户输入或脚本正文。
-- 安装时的计算机名提示新增繁体中文、日语和韩语，跟随目标 Windows 的界面语言。导入时仍能识别旧版内置提示脚本。
-- 修复 SKU 名称为空却显示通用安装密钥的问题。兼容旧方案中大小写不同的 SKU 编号。按 SKU 使用通用安装密钥时，若未选中有效版本，隐藏密钥并在检查时定位到该项。
-- 导入 XML 时，同时检查 WinPE 和非 WinPE 驱动目录凭据，防止将预览中的遮蔽文字当作密码。切换语言后仍可识别这些标记。
-- 加强外部语言包校验，拒绝不安全的控制字符、Windows 保留设备名和大小写冲突的语言代码。预览中的外部译文按 XML 规则转义。
-- 将桌面背景、锁屏图片等操作按钮移至对应文字右侧，长文字自动换行。默认应用关联 XML 导入按钮移至脚本工具栏。
+发布日期　2026-12-27
+
+- 新增印度尼西亚语（Bahasa Indonesia）。六种内置语言均覆盖设置、帮助、工具提示、搜索、校验错误、风险提示、安装日志界面和导出摘要。
+- 在印尼语界面中可用印尼语、中英文名称或别名搜索设置。切换界面语言会保留目标 Windows 的语言、区域格式、键盘、时区和已填写的内容。
+- 安装时的计算机名提示新增印尼语，跟随目标 Windows 的界面语言。导入旧版应答文件时，仍可识别原有的内置提示脚本。
+- 修复配置摘要中「无线配置」和「Edge 卸载入口」标题可能残留中文的问题。修正印尼语下 PE 日志目录的默认位置及只读提示，保留自定义路径原文。
+- 更新智能应用控制（SAC）的风险说明，区分可直接重新启用和仍需重置或重装 Windows 的情况。
 
 [历史版本](CHANGELOG.md)
 
 ## 💡 开发初衷
 
-UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://github.com/cschneegans/unattend-generator) 开发的 Windows 桌面配置工具，支持简体中文、繁体中文、英语、日语和韩语界面，用于在本地编辑、检查和生成 Windows 10 / 11 的 `autounattend.xml`。
+UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://github.com/cschneegans/unattend-generator) 开发的 Windows 桌面配置工具，支持简体中文、繁体中文、英语、日语、韩语和印度尼西亚语界面，用于在本地编辑、检查和生成 Windows 10 / 11 的 `autounattend.xml`。
 
 > 方便自己在本地离线配置，也方便下一次直接复用。
 
@@ -41,7 +41,7 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 ## ✨ 主要功能
 
-- 即时切换简体中文、繁体中文、英语、日语和韩语界面。语言资源独立存放，支持增量翻译维护。
+- 即时切换简体中文、繁体中文、英语、日语、韩语和印度尼西亚语界面。语言资源独立存放，支持增量翻译维护。
 
 - 按目标网卡 MAC 分别配置静态 IPv4 / IPv6，可同时启用双栈；指定地址、前缀、网关和 DNS，IPv4 在同一框填写子网掩码或 /前缀长度。
 
@@ -66,12 +66,12 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 ## 📦 下载与使用
 
-已发布版本可从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载。V1.65 的程序文件及运行要求如下。
+已发布版本可从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载。V1.66 的程序文件及运行要求如下。
 
 | 程序文件 | 运行要求 |
 | --- | --- |
-| `UnattendLocal_V1.65_x64_SelfContained.exe` | 内含 .NET 运行时，无需单独安装。 |
-| `UnattendLocal_V1.65_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
+| `UnattendLocal_V1.66_x64_SelfContained.exe` | 内含 .NET 运行时，无需单独安装。 |
+| `UnattendLocal_V1.66_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
 
 两个版本提供相同的功能。
 
@@ -102,7 +102,7 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 - 在“基础设置”选择命名方式。
 - 固定名称留空时仍由 Windows 自动生成；安装时输入会中断无人值守流程，需完成有效输入才能继续。
-- 安装时输入的标题、说明和无效名称提示跟随目标 Windows 的界面语言。支持简体中文、繁体中文、日语和韩语，其他环境使用英语。
+- 安装时输入的标题、说明和无效名称提示跟随目标 Windows 的界面语言。支持简体中文、繁体中文、日语、韩语和印度尼西亚语，其他环境使用英语。
 - 脚本必须返回一个有效计算机名（1–15 个字符，不能是纯数字或包含非法符号，也不应与本地账户同名）；工具不会执行或预先验证脚本结果。
 - 命名脚本按原文保存在方案和 XML 中，分享前检查敏感信息。
 
@@ -200,7 +200,7 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 使用 Visual Studio 2026 与 .NET 10 SDK，安装“.NET 桌面开发”，打开仓库根目录的 `UnattendLocal.sln`。四个项目为 Desktop、Core、vendor/UnattendGenerator、Tests，默认将 Desktop 设为启动项目。
 
-在 Windows 上运行源码根目录的 `build.cmd`，可生成 x64 自包含版和依赖框架版 EXE。默认输出到源码目录旁的 `UnattendLocal-release/v1.65`。
+在 Windows 上运行源码根目录的 `build.cmd`，可生成 x64 自包含版和依赖框架版 EXE。默认输出到源码目录旁的 `UnattendLocal-release/v1.66`。
 
 也可在源码根目录手动执行：
 

@@ -1217,7 +1217,7 @@
   "text.0a17ec6f46cc": "智能应用控制",
   "text.081fc746e8e3": "核心隔离",
   "text.bdbc575db6bc": "C 盘根目录权限",
-  "text.6056233c2319": "默认不勾选，遵循 Windows 默认行为。启用此开关会在目标安装的 specialize 阶段设置 VerifiedAndReputablePolicyState=0，关闭 Windows 11 智能应用控制（Smart App Control，SAC），降低对不受信任或潜在危险应用的保护；不等于关闭 Defender 防病毒。按微软当前说明，关闭后重新开启通常需要重置或重新安装 Windows，不能当作临时暂停。实际适用性受系统版本和组织策略影响。取消只影响新配置，不恢复已安装系统；本工具不修改当前电脑。",
+  "text.6056233c2319": "默认不勾选，遵循 Windows 默认行为。启用此开关会在目标安装的 specialize 阶段设置 VerifiedAndReputablePolicyState=0，关闭 Windows 11 智能应用控制（Smart App Control，SAC），降低对不受信任或潜在危险应用的保护；不等于关闭 Defender 防病毒。安装较新的 Windows 更新后，部分设备可直接在“Windows 安全中心”重新开启此功能。某些情况下仍需重置或重新安装 Windows，请勿将关闭此功能视为临时暂停。实际适用性受系统版本和组织策略影响。取消只影响新配置，不恢复已安装系统；本工具不修改当前电脑。",
   "text.acbace430d43": "默认不勾选。启用后在 specialize 阶段设置 Windows SmartScreen、WTDS 钓鱼与密码风险提示相关项，并隐藏安全中心托盘图标；默认用户阶段配置 Edge SmartScreen、潜在不受欢迎应用及 Windows 应用网页内容评估相关项。会降低网站、下载和应用信誉检查保护，隐藏图标也减少状态可见性；不关闭 Defender 防病毒引擎，不保证所有应用或浏览器停止检查。组织策略和系统更新可能覆盖设置。取消只影响新配置，不恢复已安装系统；本工具不修改当前电脑。",
   "text.6c2addb6d545": "默认不勾选，表示不添加覆盖，并非强制启用。启用此开关会在 specialize 阶段设置 VBS 及内存完整性（HVCI）相关注册表项为关闭，降低基于虚拟化的内核保护，也可能影响依赖 VBS 的安全能力。某些驱动或应用有兼容要求，应优先检查兼容版本；不能保证性能提升。不会卸载 Hyper-V、WSL2、Docker 或虚拟机工具，也不修改 BIOS/UEFI 虚拟化设置。组织策略及固件锁定可能影响结果。取消只影响新配置，不重新启用已安装系统保护；本工具不修改当前电脑。",
   "text.f67700e2e182": "默认不勾选。启用后在 specialize 阶段执行 icacls.exe C:\\ /remove:g \"*S-1-5-11\"，移除 Authenticated Users（已验证用户）组在 C 盘根目录的显式允许权限，减少普通用户直接在根目录创建目录等操作。沿用固定命令，不递归重设整个磁盘权限，不改动其他盘；其他组的权限仍可能允许写入。可能影响依赖普通用户在根目录写入的旧软件或工作流程。取消只影响新生成配置，不还原已安装系统权限；本工具不修改当前电脑。",
@@ -1675,8 +1675,8 @@
   "text.a76384631aba": "请完成输入法选词。",
   "text.17b50b3fb946": "正在筛选设置…",
   "message.9fef9b79ea72": "“{0}”中没有匹配设置。可切换为全部分类，或更换关键词。",
-  "text.5c25e9075b12": "未找到匹配设置，请换用简短名称或中英文关键词。",
-  "message.25dcd97d4076": "{0} · 共 {1} 项；支持中英文名称、别名与多个关键词。",
+  "text.5c25e9075b12": "未找到匹配设置。请尝试更短的名称或中英文关键词。",
+  "message.25dcd97d4076": "{0} · 共 {1} 项。可按名称、别名或多个关键词搜索。",
   "text.e4c98e0a6fdf": "单击展开选项；\n双击文字或直接打字进入筛选。\n↑↓选择，Enter 确认，Esc 取消。",
   "text.fe323490f04c": "选项选择",
   "text.58386516447e": "生成前待填",
@@ -4342,5 +4342,8 @@
   "language.menu.zh-Hant": "繁体中文",
   "language.menu.en-US": "英语",
   "language.menu.ja-JP": "日语",
-  "language.menu.ko-KR": "韩国语"
+  "language.menu.ko-KR": "韩国语",
+  "language.menu.id-ID": "印度尼西亚语",
+  "summary.edgeUninstallLabel": "Edge 卸载入口",
+  "summary.wifiLabel": "无线配置"
 }

@@ -1,4 +1,10 @@
 using System.Text;using System.Xml;using UnattendLocal.Core;
+if (args.Length > 0 && args[0] == "--indonesian-only")
+{
+    if (args.Length != 2) throw new ArgumentException("Expected an explicit host culture.");
+    IndonesianLanguageTests.Run(args[1]);
+    return;
+}
 int count=0;var g=new GeneratorService();
 if(args.Contains("--v165-guard-only")){Console.WriteLine($"V1.65: {V165GuardTests.Run(g)} guard checks passed.");return;}
 int V165Checks() => V165GuardTests.Run(g) + V165LanguageTests.Run(g);

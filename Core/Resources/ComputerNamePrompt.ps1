@@ -45,6 +45,10 @@ if( $uiLanguage -match '^(?:zh-CN|zh-SG|zh-Hans(?:-.+)?)$' ) {
 	$title = '컴퓨터 이름';
 	$prompt = '올바른 컴퓨터 이름을 입력하세요.';
 	$invalid = '“{0}”은(는) 올바른 컴퓨터 이름이 아닙니다.';
+} elseif( $uiLanguage -match '^id(?:-|$)' ) {
+	$title = 'Nama komputer';
+	$prompt = 'Masukkan nama komputer yang valid:';
+	$invalid = '“{0}” bukan nama komputer yang valid.';
 } else {
 	$title = 'Computer name';
 	$prompt = 'Enter a valid computer name:';
