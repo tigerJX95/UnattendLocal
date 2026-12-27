@@ -26,6 +26,7 @@ internal static class Program
         bool indonesian = args.Length == 2 && args[1] == "--indonesian";
         if (args.Length != 1 && !indonesian)
             throw new ArgumentException("Provide MainWindow.xaml and optionally --indonesian.");
+        CheckSearchLinePrecision();
         if (indonesian)
         {
             var host = new CultureInfo("id-ID", false);
@@ -297,17 +298,33 @@ internal static class Program
         Console.WriteLine($"PASS search input viewport for {han.Length} Han characters from the language packs, plus English, mixed queries, and enlarged text.");
     }
 
+    private static bool SearchLineFits(double viewportHeight, double lineHeight)
+    {
+        // WPF TextDpi.ToTextDpi rounds to 1/300 DIP. Glyph bounds can retain
+        // finer font metrics than the viewport, even for the same formatted line.
+        const double textUnitsPerDip = 300;
+        return Math.Round(viewportHeight * textUnitsPerDip) >= Math.Round(lineHeight * textUnitsPerDip);
+    }
+
+    private static void CheckSearchLinePrecision()
+    {
+        // Observed at 96 DPI for "Pengaturan" at font size 26. A shortfall of
+        // one text unit must still fail, as must a full DIP of clipping.
+        if (!SearchLineFits(33.02, 33.0205078125) || SearchLineFits(33.02, 33.02 + 1.0 / 300) ||
+            SearchLineFits(33.02, 34.02))
+            throw new Exception("Search height must be compared at WPF text precision.");
+        Console.WriteLine("PASS search line height rounding and clipping boundaries.");
+    }
+
     private static void CheckSearchQueryFits(TextBox query, string input)
     {
         query.SelectAll();
         query.SelectedText = input;
-        // Let the scroll host publish its viewport after text or font changes.
         query.UpdateLayout();
-        DrainDispatcher();
         var start = query.GetRectFromCharacterIndex(0);
         var end = query.GetRectFromCharacterIndex(input.Length - 1, trailingEdge: true);
         if (query.Text != input || start.IsEmpty || end.IsEmpty || start.Height <= 0 ||
-            query.ViewportHeight < Math.Max(start.Height, end.Height) || Math.Abs(start.Top - end.Top) > 0.5)
+            !SearchLineFits(query.ViewportHeight, Math.Max(start.Height, end.Height)) || Math.Abs(start.Top - end.Top) > 0.5)
             throw new Exception($"{query.Language.IetfLanguageTag}: the complete search query must fit on one line: {input}. " +
                 $"Text matches={query.Text == input}, font={query.FontSize}, height={query.ActualHeight}, " +
                 $"viewport={query.ViewportHeight}, start={start}, end={end}, dpi={VisualTreeHelper.GetDpi(query).PixelsPerInchY}.");
