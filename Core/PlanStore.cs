@@ -12,6 +12,8 @@ public static class PlanStore {
   if(!includeSecrets) {copy.NeedsBuiltinAdministratorPassword=copy.NeedsBuiltinAdministratorPassword||FirstLogonSettings.IsBuiltin(copy)&&!copy.AllowEmptyBuiltinAdministratorPassword;copy.BuiltinAdministratorPassword="";foreach(var u in copy.Users){u.NeedsPassword=u.NeedsPassword||!u.AllowEmptyPassword;u.Password="";}copy.NeedsWifiPassword=copy.NeedsWifiPassword||WifiSettings.NeedsPassword(copy);copy.WifiPassword="";copy.NeedsWifiProfile=copy.NeedsWifiProfile||copy.WifiMode==WifiSettings.Profile;copy.WifiProfileXml="";copy.NeedsInstallationKey=copy.EditionMode==global::UnattendLocal.Localization.UiText.Source("text.2a5194b6a242");copy.NeedsActivationKey=copy.UseActivationKey;copy.CustomProductKey="";copy.ActivationProductKey="";}
   return JsonSerializer.Serialize(copy,Options);
  }
+ public static string SerializeForFile(InstallPlan plan,bool includeSecrets) =>
+  PlanFileImport.CheckSerializedSize(Serialize(plan,includeSecrets));
  public static InstallPlan Deserialize(string json) {
   using var input=JsonDocument.Parse(json);
   PlanFileImport.ValidateJsonPlan(input.RootElement);

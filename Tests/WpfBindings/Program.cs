@@ -148,6 +148,7 @@ internal static class Program
                     var query = (TextBox)search.FindName("QueryBox");
                     if (query.Language != XmlLanguage.GetLanguage("id-ID"))
                         throw new Exception("Indonesian query language lost.");
+                    CheckSearchResultsTheme(search);
                     foreach (var term in new[] { "Tombol Sticky", "kunci produk", "nama komputer", "Pengaturan dasar" })
                         CheckSearchQueryFits(query, term);
                     query.FontSize = 26;
@@ -155,6 +156,7 @@ internal static class Program
                 }
                 finally { search.Close(); }
             }
+            CheckPinsAndWim(window);
             CheckInlineImageActions(window);
             Console.WriteLine("PASS id-ID window, search, SKU, time zone, themes, menu and layout.");
         }
@@ -202,6 +204,7 @@ internal static class Program
             CheckEditionBindings(window);
             CheckLanguageMenu(window);
             PowerTimeoutBindings.Run(DrainDispatcher);
+            CheckPinsAndWim(window);
             CheckInitialVolume(window);
             CheckInlineImageActions(window);
             StorageRegionalBindings.Run(window, DrainDispatcher);
@@ -257,6 +260,36 @@ internal static class Program
         Console.WriteLine("PASS script editor guidance, example and content copy availability.");
     }
 
+    private static void CheckSearchResultsTheme(SettingsSearchWindow dialog)
+    {
+        var results = (ListBox)dialog.FindName("Results");
+        var query = (TextBox)dialog.FindName("QueryBox");
+        var clear = (Button)dialog.FindName("ClearQueryButton");
+        void CheckSurface(bool enabled)
+        {
+            // Disabled WPF themes can override the rendered border while ListBox.Background
+            // still reports the expected color. Check the template surface itself.
+            results.ApplyTemplate();
+            if (results.IsEnabled != enabled ||
+                results.Template.FindName("ListBorder", results) is not Border surface ||
+                surface.Background is not SolidColorBrush background ||
+                surface.BorderBrush is not SolidColorBrush outline ||
+                background.Color != ((SolidColorBrush)dialog.FindResource("SurfaceBrush")).Color ||
+                outline.Color != ((SolidColorBrush)dialog.FindResource("BorderBrush")).Color)
+                throw new Exception($"{UiTheme.Current}/{UiText.Language}: unexpected search list surface, enabled={enabled}.");
+        }
+
+        CheckSurface(true);
+        // Inspect synchronously before the debounce timer replaces the old results.
+        foreach (string term in new[] { "W", "WI", "WIM", "WI", "W", "" })
+        {
+            query.Text = term;
+            CheckSurface(false);
+        }
+        clear.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        CheckSurface(true);
+    }
+
     private static void CheckSearchInputLanguages()
     {
         var han = UiText.SourceResources.Values.Concat(UiText.TraditionalChineseResources.Values)
@@ -281,6 +314,7 @@ internal static class Program
                     if (query.Language != XmlLanguage.GetLanguage(language))
                         throw new Exception($"{language}: the search field must use the active language for font fallback.");
 
+                    CheckSearchResultsTheme(dialog);
                     foreach (string input in groups)
                         CheckSearchQueryFits(query, input);
                     foreach (string input in new[] { "简体中文（动画）", "繁體中文（動畫）", "Windows 11: signed-in", "Ｗｉｎｄｏｗｓ 11・動畫", "动画𠮷龘", "gy É ï", "サインイン アニメーション", "첫 로그인 애니메이션", "Animasi masuk pertama" })
@@ -513,6 +547,101 @@ internal static class Program
             DrainDispatcher();
         }
         Console.WriteLine("PASS export error navigation reveals the complete Start pins card or the largest fitting editor group.");
+    }
+
+    private static void CheckWimTable(MainWindow owner)
+    {
+        string previousLanguage = UiText.Language, previousTheme = UiTheme.Current;
+        const string path = @"C:\fixtures\install.wim";
+        const string xml = """
+            <WIM><IMAGE INDEX="7"><DISPLAYNAME>Windows 11 Pro</DISPLAYNAME><NAME>Professional</NAME>
+            <WINDOWS><EDITIONID>Professional</EDITIONID><ARCH>9</ARCH></WINDOWS></IMAGE>
+            <IMAGE INDEX="1"><NAME>Education</NAME><WINDOWS><EDITIONID>Education</EDITIONID></WINDOWS></IMAGE></WIM>
+            """;
+        var plan = new InstallPlan { ImageSelection = UiText.Source("text.9cbbdbe44e5d"), ImageIndex = 7 };
+        var dialog = new WimInfoWindow(plan, path, WimCatalog.Parse(xml)) { Owner = owner, ShowActivated = false };
+        try
+        {
+            dialog.Show();
+            DrainDispatcher();
+            var grid = (DataGrid)dialog.FindName("Images");
+            var details = (ItemsControl)dialog.FindName("Properties");
+            var file = (TextBox)dialog.FindName("FilePath");
+            if (!grid.IsReadOnly || grid.CanUserAddRows || grid.CanUserDeleteRows || grid.Columns.Count != 6 ||
+                grid.Items.Count != 2 || grid.SelectedItem is not WimPresentation { Index: 7, Matches: true } ||
+                !file.IsReadOnly || file.Text != path || details.Items.Count != 8)
+                throw new Exception("WIM inspection must open on the unique match with a read-only list and path.");
+            grid.SelectedIndex = 0;
+            string[] headers = ["index", "displayName", "name", "arch", "size", "created"];
+            foreach (string theme in new[] { "Light", "Dark" })
+            {
+                UiTheme.Apply(theme, save: false);
+                foreach (string language in new[] { "en-US", "ja-JP", "ko-KR", "id-ID", "zh-Hant", "zh-CN" })
+                {
+                    UiText.SetLanguage(language);
+                    DrainDispatcher();
+                    if (grid.SelectedItem is not WimPresentation { Index: 1, Matches: false } ||
+                        grid.Items[1] is not WimPresentation { Index: 7, Matches: true } || plan.ImageIndex != 7 ||
+                        details.Items[1] is not WimPresentation.Detail { Value: "Education" } detail ||
+                        detail.Label != UiText.Get("wimInfo.edition") || dialog.Title != UiText.Get("wimInfo.title") ||
+                        grid.Columns.Where((column, i) => !Equals(column.Header, UiText.Get("wimInfo." + headers[i]))).Any() ||
+                        grid.ContextMenu?.Items.Count != 3 ||
+                        !Equals(((MenuItem)grid.ContextMenu.Items[0]).Header, UiText.Get("wimInfo.cell")))
+                        throw new Exception($"{theme}/{language}: WIM browsing or localized table failed.");
+                }
+            }
+        }
+        finally
+        {
+            dialog.Close();
+            UiText.SetLanguage(previousLanguage);
+            UiTheme.Apply(previousTheme, save: false);
+            DrainDispatcher();
+        }
+    }
+
+    private static void CheckPinsAndWim(MainWindow window)
+    {
+        CheckWimTable(window);
+        var vm = (MainViewModel)window.DataContext;
+        var tabs = (TabControl)window.FindName("Pages");
+        var original = (vm.Plan, tabs.SelectedIndex, UiText.Language);
+        try
+        {
+            var plan = QuickPresets.Create(QuickPresets.Minimal);
+            vm.Plan = plan;
+            tabs.SelectedIndex = 9;
+            var once = (CheckBox)window.FindName("ApplyPinsOnceToggle");
+            DrainDispatcher();
+            if (once.IsEnabled) throw new Exception("Default Start pins must be untouched.");
+            plan.StartPinsMode = ShellSettings.CustomJson;
+            plan.StartPinsJson = "{";
+            DrainDispatcher();
+            if (once.IsEnabled || plan.StartPinsJson != "{") throw new Exception("Invalid pins draft must remain editable.");
+            plan.StartPinsJson = ShellSettings.PinsExample;
+            DrainDispatcher();
+            if (!once.IsEnabled || !once.IsVisible) throw new Exception("Missing Start pins control.");
+            once.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
+            DrainDispatcher();
+            string draft = plan.StartPinsJson;
+            if (ShellSettings.PinsOnce(plan) != true) throw new Exception("Start pins checkbox did not update JSON.");
+            tabs.SelectedIndex = 3;
+            var inspect = (Button)window.FindName("InspectWimButton");
+            foreach (var language in new[] { "en-US", "ja-JP", "ko-KR", "id-ID", "zh-Hant", "zh-CN" })
+            {
+                UiText.SetLanguage(language);
+                DrainDispatcher();
+                if (!inspect.IsVisible || AutomationProperties.GetName(inspect) != UiText.Get("v167.wim") ||
+                    plan.StartPinsJson != draft || once.IsChecked != true)
+                    throw new Exception($"{language}: WIM action or Start pins binding failed.");
+            }
+        }
+        finally
+        {
+            UiText.SetLanguage(original.Language);
+            (vm.Plan, tabs.SelectedIndex) = (original.Plan, original.SelectedIndex);
+            DrainDispatcher();
+        }
     }
 
     private static void CheckButtonToolTips(MainWindow window)
@@ -948,6 +1077,7 @@ internal static class Program
             var openButton = (Button)log.FindName("OpenButton");
             var reloadButton = (Button)log.FindName("ReloadButton");
             var logName = (TextBlock)log.FindName("LogName");
+            var stale = (TextBlock)log.FindName("StaleNotice");
             var logText = (TextBox)log.FindName("LogText");
             var status = (TextBlock)log.FindName("LogStatus");
             var intro = (TextBlock)owner.FindName("ExportIntro");
@@ -961,6 +1091,8 @@ internal static class Program
                     DrainDispatcher();
                     log.UpdateLayout();
                     string context = $"{culture}/{theme}/SetupLogWindow";
+                    if (stale.Visibility != Visibility.Collapsed || stale.Text != UiText.Get("v167.staleLog"))
+                        throw new Exception(context + ": the initial preview must not display a read failure.");
                     CheckDialogTheme(log, context);
                     owner.UpdateLayout();
                     if (!heading.IsVisible || heading.Text != UiText.Get("setupLogs.section") || heading.FontSize < 16

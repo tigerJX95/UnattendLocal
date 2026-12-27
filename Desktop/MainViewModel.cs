@@ -445,11 +445,13 @@ public class MainViewModel : Observable {
  private void RefreshDesktop(){foreach(var name in new[]{nameof(IsCustomDesktopIcons),nameof(IsCustomStartFolders),nameof(DesktopIconSelection),nameof(StartFolderSelection)})Notify(name);}
  public bool IsCustomTaskbar=>Plan.TaskbarIconsMode==ShellSettings.CustomXml;
  public bool IsCustomTiles=>Plan.StartTilesMode==ShellSettings.CustomXml;
+ public bool CanApplyPinsOnce=>ShellSettings.PinsOnce(Plan).HasValue;
+ public bool ApplyPinsOnce { get=>ShellSettings.PinsOnce(Plan)==true; set=>ShellSettings.SetPinsOnce(Plan,value); }
  public bool IsCustomPins=>Plan.StartPinsMode==ShellSettings.CustomJson;
  public bool ShowSearchPreview=>Plan.TaskbarSearch!=global::UnattendLocal.Localization.UiText.Source("text.145219e726b8");
  public bool ShowSearchText=>Plan.TaskbarSearch is "完整搜索框" or "图标和文字";
  public double SearchPreviewWidth=>Plan.TaskbarSearch switch {"完整搜索框"=>260,"图标和文字"=>120,_=>44};
- private void RefreshShell(){foreach(var name in new[]{nameof(IsCustomTaskbar),nameof(IsCustomTiles),nameof(IsCustomPins),nameof(ShowSearchPreview),nameof(ShowSearchText),nameof(SearchPreviewWidth)})Notify(name);}
+ private void RefreshShell(){foreach(var name in new[]{nameof(IsCustomTaskbar),nameof(IsCustomTiles),nameof(IsCustomPins),nameof(CanApplyPinsOnce),nameof(ApplyPinsOnce),nameof(ShowSearchPreview),nameof(ShowSearchText),nameof(SearchPreviewWidth)})Notify(name);}
  private void InvalidatePreview(){Preview=global::UnattendLocal.Localization.UiText.Source("text.92a3dbdf6833");Status=global::UnattendLocal.Localization.UiText.Source("text.aa9344791149");}
  private void ObserveUsers(){
   foreach(var user in observedUsers.Where(u=>!Plan.Users.Contains(u)).ToList()){user.PropertyChanged-=HelpSettingChanged;observedUsers.Remove(user);}

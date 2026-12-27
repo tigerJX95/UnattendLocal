@@ -220,6 +220,7 @@ public partial class InstallPlan : Observable {
  private string _StartTilesMode=global::UnattendLocal.Localization.UiText.Source("text.ea371476026f"); public string StartTilesMode {get=>_StartTilesMode;set=>Set(ref _StartTilesMode,value);}
  private string _StartTilesXml=""; public string StartTilesXml {get=>_StartTilesXml;set=>Set(ref _StartTilesXml,value);}
  private string _StartPinsMode=global::UnattendLocal.Localization.UiText.Source("text.0b6ea014b2f6"); public string StartPinsMode {get=>_StartPinsMode;set=>Set(ref _StartPinsMode,value);}
+ private bool _StartPinsEmptyOnce; public bool StartPinsEmptyOnce {get=>_StartPinsEmptyOnce;set=>Set(ref _StartPinsEmptyOnce,value);}
  private string _StartPinsJson=""; public string StartPinsJson {get=>_StartPinsJson;set=>Set(ref _StartPinsJson,value);}
  private bool _DisableWidgets; public bool DisableWidgets {get=>_DisableWidgets;set=>Set(ref _DisableWidgets,value);}
  private bool _LeftTaskbar; public bool LeftTaskbar {get=>_LeftTaskbar;set=>Set(ref _LeftTaskbar,value);}

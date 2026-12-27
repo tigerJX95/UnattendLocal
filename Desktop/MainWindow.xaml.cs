@@ -171,7 +171,7 @@ public partial class MainWindow : Window {
    ErrorDialog.Show(this, error, vm.Status);
   }
  }
- private void XmlComponentExampleClick(object s,RoutedEventArgs e)=>Run(()=>{if(vm.Plan.XmlComponents.Count>=AdditionalXmlSettings.MaxCount)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.e0be0678cd02"));var row=new XmlComponentEntry{Content=AdditionalXmlSettings.Example};vm.Plan.XmlComponents.Add(row);vm.SelectedXmlComponent=row;vm.Status=global::UnattendLocal.Localization.UiText.Source("text.fbe871ae011e");});
+ private void XmlComponentExampleClick(object s,RoutedEventArgs e)=>Run(()=>{if(vm.Plan.XmlComponents.Count>=AdditionalXmlSettings.MaxCount)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.e0be0678cd02"));var row=new XmlComponentEntry{Content=AdditionalXmlSettings.LocalizedExample()};vm.Plan.XmlComponents.Add(row);vm.SelectedXmlComponent=row;vm.Status=global::UnattendLocal.Localization.UiText.Source("text.fbe871ae011e");});
  private void AddOemSupportClick(object sender, RoutedEventArgs e) => Run(() =>
  {
   if (vm.Plan.XmlComponents.Count >= AdditionalXmlSettings.MaxCount)
@@ -205,8 +205,8 @@ public partial class MainWindow : Window {
   string details=kind==QuickPresets.LocalAccount
    ? global::UnattendLocal.Localization.UiText.Source("text.c70dfacdd3e8")
    : global::UnattendLocal.Localization.UiText.Source("text.89a00025649c");
-  if(LocalizedMessageBox.Show(this,global::UnattendLocal.Localization.UiText.Concat(new object?[] { details, global::UnattendLocal.Localization.UiText.Source("text.8066a4f44651") },new bool[]{false,false}),global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.50ef2f4cf6a4"), kind },new bool[]{false,false}),MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
-  Load(plan);Pages.SelectedIndex=0;vm.Status=global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.d4b08f2eb33f"), kind, global::UnattendLocal.Localization.UiText.Source("text.3027befd4ecc") },new bool[]{false,false,false});
+  if(LocalizedMessageBox.Show(this,global::UnattendLocal.Localization.UiText.Concat(new object?[] { details, global::UnattendLocal.Localization.UiText.Source("text.8066a4f44651") },new bool[]{false,false}),UiText.Format("v167.presetTitle",kind),MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+  Load(plan);Pages.SelectedIndex=0;vm.Status=UiText.Format("v167.presetDone",kind);
  }
  private void NewCustomClick(object s,RoutedEventArgs e){if(Discard()){Load(InstallPlan.NewCustom());vm.Status=global::UnattendLocal.Localization.UiText.Source("text.bf343d68e487");}}
  private void NewClick(object s,RoutedEventArgs e){if(Discard())Load(InstallPlan.New());}
@@ -247,7 +247,7 @@ public partial class MainWindow : Window {
   var answer=LocalizedMessageBox.Show(this,UiText.Source("text.8bacde0493a7"),UiText.Source("text.47c61ce5cda2"),
    MessageBoxButton.YesNoCancel,MessageBoxImage.Question,MessageBoxResult.No);
   if(answer==MessageBoxResult.Cancel)return;
-  AtomicFile.WriteAllText(dialog.FileName,PlanStore.Serialize(vm.Plan,answer==MessageBoxResult.Yes),new UTF8Encoding(false),overwrite);
+  AtomicFile.WriteAllText(dialog.FileName,PlanStore.SerializeForFile(vm.Plan,answer==MessageBoxResult.Yes),new UTF8Encoding(false),overwrite);
   vm.Status=UiText.Source("text.9a986abbc474");
  });
  // An unfinished numeric draft only blocks generation when its protocol is selected.

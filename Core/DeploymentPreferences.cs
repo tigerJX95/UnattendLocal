@@ -21,6 +21,8 @@ internal sealed class DeploymentPreferences
     [
         new("Clipboard", ScriptPhase.System, ClipboardPolicies.BuildScript, ClipboardPolicies.TryImport,
             p => p.ClipboardHistoryPolicy = p.ClipboardSyncPolicy = ClipboardPolicies.Default),
+        new("LidActions", ScriptPhase.FirstLogon, LidActions.BuildScript, LidActions.TryImport,
+            p => p.LidAc = p.LidDc = LidActions.Keep),
         new("PowerTimeouts", ScriptPhase.FirstLogon, PowerTimeouts.BuildScript, PowerTimeouts.TryImport, p =>
         {
             p.PowerDisplayAcMinutes = p.PowerDisplayDcMinutes = p.PowerSleepAcMinutes = p.PowerSleepDcMinutes = "";
@@ -104,6 +106,8 @@ internal sealed class DeploymentPreferences
         if (p.SetInitialVolume) lines.Add(UiText.Format("audio.volumeSummary", UiText.Arg(p.InitialVolume)));
         if (p.MuteAtFirstLogon) lines.Add(UiText.Source("audio.mute"));
         lines.AddRange(PowerTimeouts.Describe(p));
+        lines.AddRange(LidActions.Describe(p));
+        if (ShellSettings.PinsOnce(p) == true) lines.Add(UiText.Source("v167.pinsOnce"));
         lines.AddRange(StorageSense.Describe(p));
         lines.AddRange(RegionalFormats.Describe(p));
         void AddPolicy(string key, string policy)

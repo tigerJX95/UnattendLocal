@@ -18,6 +18,8 @@ public sealed class ActionIconConverter : IValueConverter
         }
         const string folder = "M2,8 V4 H9 L12,7 H20 V10 M2,8 H21 L18,20 H2 Z";
         const string document = "M4,2 H13 L18,7 V20 H4 Z M13,2 V7 H18 ";
+        Add(global::UnattendLocal.Localization.UiText.Source("wimInfo.browse"), folder, global::UnattendLocal.Localization.UiText.Source("v167.wimHelp"));
+        Add(global::UnattendLocal.Localization.UiText.Source("v167.wim"), folder, global::UnattendLocal.Localization.UiText.Source("v167.wimHelp"));
         Add(global::UnattendLocal.Localization.UiText.Source("plan.open"), folder, global::UnattendLocal.Localization.UiText.Source("plan.open.help"));
         Add(global::UnattendLocal.Localization.UiText.Source("setupLogs.choose"), folder, global::UnattendLocal.Localization.UiText.Source("setupLogs.hint"));
         Add(global::UnattendLocal.Localization.UiText.Source("setupLogs.reload"), "M4,8 A8,8 0 1 1 3,15 M4,8 V2 M4,8 H10", global::UnattendLocal.Localization.UiText.Source("setupLogs.reload"));

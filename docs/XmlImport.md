@@ -57,7 +57,7 @@ Open the two-document icon on the Configuration plans page and choose Compare wi
 - 将一个 `.xml` 或 `.json` 文件拖入主窗口任意位置（包括输入框和脚本编辑区），或使用「打开配置」。
 - XML 必须是 Windows 应答文件，JSON 必须具有本程序支持的方案结构；开始菜单 JSON、WLANProfile、AppLocker 或布局 XML 应使用各自设置页的导入入口。
 - 每次只支持一个文件，不导入文件夹或脚本文件。
-- 文件上限：XML 32 MiB、JSON 128 MiB；XML 文本仍受 16 Mi 字符及结构限制。
+- XML 文件上限为 32 MiB，文本仍受 16 Mi 字符及结构限制。JSON 方案上限为 128 MiB。保存前按最终 JSON 的 UTF-8 字节数核对，超限时保留原文件。
 
 ### 确认替换与取消
 
@@ -95,7 +95,7 @@ Open the two-document icon on the Configuration plans page and choose Compare wi
 - XML must be a Windows answer file; JSON must have a supported application-plan structure.
 - Import Start-menu JSON, WLANProfile, AppLocker and layout XML through their own settings.
 - Folders, scripts and multiple files are not imported.
-- File limits are 32 MiB for XML and 128 MiB for JSON; XML also retains its 16 Mi-character and structure limits.
+- XML files are limited to 32 MiB and retain the 16 Mi-character and structure limits. The 128 MiB limit on JSON plans applies to the final UTF-8 output. Saving an oversized plan leaves the existing file untouched.
 
 ### Replacement and cancellation
 

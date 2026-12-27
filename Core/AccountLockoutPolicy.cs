@@ -14,7 +14,7 @@ public static class AccountLockoutPolicy {
   return null;
  }
  public static ILockoutSettings Build(InstallPlan p){
-  if(ValidationIssue(p) is {} issue)throw new ConfigurationValidationException(issue.Field,issue.Message+"。");
+  if(ValidationIssue(p) is {} issue)throw new ConfigurationValidationException(issue.Field,issue.Message);
   return p.AccountLockoutMode switch {Default=>new DefaultLockoutSettings(),Disabled=>new DisableLockoutSettings(),Custom=>new CustomLockoutSettings(p.LockoutThreshold,p.LockoutDurationMinutes,p.LockoutResetMinutes),_=>throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.04637ff6e2a2"))};
  }
  public static string ModeSummary(InstallPlan p){

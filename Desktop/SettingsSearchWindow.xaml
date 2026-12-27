@@ -30,7 +30,13 @@
       </WrapPanel>
       <TextBlock x:Name="CountText" Foreground="{DynamicResource SecondaryBrush}" Margin="0,0,0,10" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
     </StackPanel>
-    <ListBox Grid.Row="2" x:Name="Results" SelectionChanged="ResultSelectionChanged" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" PreviewMouseLeftButtonDown="ResultPressed" PreviewMouseLeftButtonUp="ResultReleased" MouseLeave="ResultsMouseLeave" BorderBrush="{DynamicResource BorderBrush}" Background="{DynamicResource SurfaceBrush}" AutomationProperties.Name="{loc:Text text.4ec864845901}">
+    <ListBox Grid.Row="2" x:Name="Results" Style="{StaticResource ThemedListBoxStyle}"
+             SelectionChanged="ResultSelectionChanged" HorizontalContentAlignment="Stretch"
+             ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+             ScrollViewer.VerticalScrollBarVisibility="Auto"
+             PreviewMouseLeftButtonDown="ResultPressed" PreviewMouseLeftButtonUp="ResultReleased" MouseLeave="ResultsMouseLeave"
+             BorderBrush="{DynamicResource BorderBrush}" Background="{DynamicResource SurfaceBrush}"
+             AutomationProperties.Name="{loc:Text text.4ec864845901}">
       <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="8,7">
         <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>

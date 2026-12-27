@@ -27,7 +27,11 @@ public static class SettingsSearchCatalog
             p.PowerHibernateAcMinutes, p.PowerHibernateDcMinutes, p.PowerDiskAcMinutes, p.PowerDiskDcMinutes];
         int count = values.Count(v => !string.IsNullOrEmpty(v));
         string id = string.Join("|", values);
-        return SearchSetting.LabeledChoice(id, count != 0, [(id, count == 0 ? UiText.Source("power.timeout.keep") : UiText.Format("power.timeout.count", count.ToString()))]);
+        var labels = LidActions.Describe(p).ToList();
+        if (count > 0) labels.Insert(0, UiText.Format("power.timeout.count", count.ToString()));
+        id += "|" + p.LidAc + "|" + p.LidDc;
+        return SearchSetting.LabeledChoice(id, labels.Count > 0, [(id, labels.Count == 0 ?
+            UiText.Source("power.timeout.keep") : UiText.Join(" · ", labels))]);
     }
 
     private static readonly SettingSearchResult[] Settings =
@@ -129,6 +133,8 @@ public static class SettingsSearchCatalog
         new(global::UnattendLocal.Localization.UiText.Source("text.452494b412fd"), global::UnattendLocal.Localization.UiText.Source("text.32a2f4068ea1"), 3, "SettingAnchor055", "image", global::UnattendLocal.Localization.UiText.Source("text.3dfab004c9c8") + " " + global::UnattendLocal.Localization.UiText.Source("text.452494b412fd")),
         new(global::UnattendLocal.Localization.UiText.Source("text.4695024199e3"), global::UnattendLocal.Localization.UiText.Source("text.32a2f4068ea1"), 3, "SettingAnchor056", "image", "ImageName Image Name  "),
         new(global::UnattendLocal.Localization.UiText.Source("text.cbea94a9d1f2"), global::UnattendLocal.Localization.UiText.Source("text.32a2f4068ea1"), 3, "SettingAnchor057", "image", "ImageIndex Image Index  "),
+        new(UiText.Source("v167.wim"), UiText.Source("text.32a2f4068ea1"), 3, "InspectWimButton", "image",
+            Aliases("WIM WIMGAPI install.wim 本地镜像", "v167.wim"), UiText.Source("v167.wimHelp")),
         new(global::UnattendLocal.Localization.UiText.Source("text.9c7118d933a3"), global::UnattendLocal.Localization.UiText.Source("text.32a2f4068ea1"), 3, "SettingAnchor059", "compactos", global::UnattendLocal.Localization.UiText.Source("text.fb0de812557d")+" "+global::UnattendLocal.Localization.UiText.Source("text.a019e8f52463")),
         new(global::UnattendLocal.Localization.UiText.Source("text.272d80cb5501"), global::UnattendLocal.Localization.UiText.Source("text.32a2f4068ea1"), 3, "SettingAnchor061", "diskmode", global::UnattendLocal.Localization.UiText.Source("text.40aeff61a3df") + " " + global::UnattendLocal.Localization.UiText.Source("text.272d80cb5501")),
         new(global::UnattendLocal.Localization.UiText.Source("text.1d8e5a94144a"), global::UnattendLocal.Localization.UiText.Source("text.32a2f4068ea1"), 3, "SettingAnchor062", "disktarget", "TargetDiskId Target Disk Id  "),
@@ -208,7 +214,7 @@ public static class SettingsSearchCatalog
         new(global::UnattendLocal.Localization.UiText.Source("v121.pagefile.initial"), "OOBE", 6, "PageFileInitialEditor", "", "PageFileInitialMiB pagefile initial 分页文件 初始大小"),
         new(global::UnattendLocal.Localization.UiText.Source("v121.pagefile.maximum"), "OOBE", 6, "PageFileMaximumEditor", "", "PageFileMaximumMiB pagefile maximum 分页文件 最大大小"),
         new(UiText.Source("power.timeout.title"), "OOBE", 6, "PowerTimeoutsPanel", "",
-            Aliases("powercfg timeout AC DC monitor standby hibernate disk battery 关屏 熄屏 電源 超時 超时", "power.timeout.title", "power.timeout.ac", "power.timeout.dc", "power.timeout.display", "power.timeout.sleep", "power.timeout.hibernate", "power.timeout.disk", "text.8190df8a26b0"),
+            Aliases("powercfg timeout AC DC monitor standby hibernate disk battery 关屏 熄屏 電源 超時 超时 合盖 闔蓋 LIDACTION lid close", "v167.lid", "v167.lidHelp", "power.timeout.title", "power.timeout.ac", "power.timeout.dc", "power.timeout.display", "power.timeout.sleep", "power.timeout.hibernate", "power.timeout.disk", "text.8190df8a26b0"),
             UiText.Source("power.timeout.help"), State: Timers),
         new(UiText.Source("v163.startupSound"), "OOBE", 6, "DisableStartupSound", "startupsound",
             Aliases("DisableStartupSound AuthUI boot sound startup sound 开机音 启动声音 開機音 啟動音", "v163.sound.title"), UiText.Source("v163.startupSound.help"),
@@ -219,7 +225,7 @@ public static class SettingsSearchCatalog
         new(UiText.Source("audio.mute"), "OOBE", 6, "InitialMuteToggle", "",
             Aliases("mute silent 静音 靜音", "v163.sound.title"), UiText.Source("audio.muteHelp"), State: p => SearchSetting.Toggle(p.MuteAtFirstLogon)),
         .. StorageSense.Policies.Select(policy => new SettingSearchResult(UiText.Source(policy.Title), "OOBE", 6,
-            policy.Property, "", Aliases(policy.Property + " " + policy.RegistryName, "storage.title"),
+            policy.Property, "", Aliases(policy.Property + " " + policy.RegistryName + " 저장 공간 센스 스토리지 센스", "storage.title"),
             UiText.Source(policy.Property is nameof(InstallPlan.StorageSenseDownloads) or nameof(InstallPlan.StorageSenseRecycleBin) ? "storage.warning" : "storage.help"),
             State: p => SearchSetting.LabeledChoice(policy.Read(p), policy.Read(p) != StorageSense.Default,
                 policy.Labels(), policy.Active(p)))),
@@ -243,7 +249,7 @@ public static class SettingsSearchCatalog
         new("Microsoft Edge", "OOBE", 6, "SettingAnchor131", "", "   "),
         new(global::UnattendLocal.Localization.UiText.Source("text.b056a04e2c72"), "OOBE", 6, "SettingAnchor132", "edgefre", "HideEdgeFre Hide Edge Fre  "),
         new(global::UnattendLocal.Localization.UiText.Source("text.dadba0a9d42d"), "OOBE", 6, "SettingAnchor133", "edgeuninstall", "MakeEdgeUninstallable Make Edge Uninstallable  "),
-        new(global::UnattendLocal.Localization.UiText.Source("text.ba38fe793667"), "OOBE", 6, "SettingAnchor134", "edgebackground", "DisableEdgeStartupBoost Disable Edge Startup Boost  "),
+        new(global::UnattendLocal.Localization.UiText.Source("text.ba38fe793667"), "OOBE", 6, "SettingAnchor134", "edgebackground", "DisableEdgeStartupBoost Disable Edge Startup Boost akselerasi startup peningkatan startup "),
         new(global::UnattendLocal.Localization.UiText.Source("text.59fc2de39b16"), "OOBE", 6, "SettingAnchor135", "", "   "),
         new(global::UnattendLocal.Localization.UiText.Source("text.49bf17eec2e3"), "OOBE", 6, "SettingAnchor136", "narrator", "UseNarrator Use Narrator  "),
         new(global::UnattendLocal.Localization.UiText.Source("text.df7f6dd1adf7"), "OOBE", 6, "SettingAnchor137", "systemrestore", "DisableSystemRestore Disable System Restore  "),
@@ -269,6 +275,9 @@ public static class SettingsSearchCatalog
         new(global::UnattendLocal.Localization.UiText.Source("text.5489c581f9af"), global::UnattendLocal.Localization.UiText.Source("text.c004454831c1"), 9, "SettingAnchor162", "bingsearch", "DisableBingResults Disable Bing Results  "),
         new(global::UnattendLocal.Localization.UiText.Source("text.5d713274fde0"), global::UnattendLocal.Localization.UiText.Source("text.c004454831c1"), 9, "SettingAnchor164", "starttiles", global::UnattendLocal.Localization.UiText.Source("text.019b1fc4c459") + " " + global::UnattendLocal.Localization.UiText.Source("text.5d713274fde0") + " " + global::UnattendLocal.Localization.UiText.Source("text.c004454831c1")),
         new(global::UnattendLocal.Localization.UiText.Source("text.b890b4f2997c"), global::UnattendLocal.Localization.UiText.Source("text.c004454831c1"), 9, "TilesExampleEditor", "starttiles", "StartTilesXml Start Tiles Xml  "),
+        new(UiText.Source("v167.pinsOnce"), UiText.Source("text.c004454831c1"), 9, "ApplyPinsOnceToggle", "startpins",
+            Aliases("applyOnce ConfigureStartPins", "v167.pinsOnce"), UiText.Source("v167.pinsHelp"),
+            State: p => SearchSetting.Toggle(ShellSettings.PinsOnce(p) == true)),
         new(global::UnattendLocal.Localization.UiText.Source("text.8252e535891f"), global::UnattendLocal.Localization.UiText.Source("text.c004454831c1"), 9, "SettingAnchor167", "startpins", global::UnattendLocal.Localization.UiText.Source("text.b1c979fa6e02") + " " + global::UnattendLocal.Localization.UiText.Source("text.8252e535891f") + " " + global::UnattendLocal.Localization.UiText.Source("text.c004454831c1")),
         new(global::UnattendLocal.Localization.UiText.Source("text.7a6d92157f18"), global::UnattendLocal.Localization.UiText.Source("text.c004454831c1"), 9, "PinsExampleEditor", "startpins", "StartPinsJson Start Pins Json  "),
         new(global::UnattendLocal.Localization.UiText.Source("text.d49ecddf530b"), global::UnattendLocal.Localization.UiText.Source("text.94083fa29e36"), 10, "SettingAnchor170", "desktopicons", global::UnattendLocal.Localization.UiText.Source("text.86437667fb39") + " " + global::UnattendLocal.Localization.UiText.Source("text.d49ecddf530b")),

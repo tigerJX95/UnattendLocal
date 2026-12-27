@@ -15,7 +15,7 @@ public static class StickyKeySettings {
  }
  public static IStickyKeysSettings Build(InstallPlan p)=>p.StickyKeysMode switch {
   Default=>new DefaultStickyKeysSettings(),Disabled=>new DisabledStickyKeysSettings(),
-  Custom=>new CustomStickyKeysSettings(Flags(p)),_=>throw new ArgumentException(ValidationError(p)+"。")
+  Custom=>new CustomStickyKeysSettings(Flags(p)),_=>throw new ArgumentException(ValidationError(p))
  };
  public static string ModeSummary(InstallPlan p){
   if(ValidationError(p) is {} error)return global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.acbe63375dc8"), error },new bool[]{false,false});

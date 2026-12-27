@@ -48,10 +48,20 @@ internal static class PowerTimeoutBindings
                 !Custom(display).IsVisible || Custom(display).Text != "17" || Custom(battery).IsVisible)
                 throw new Exception("Loading the timeout editors must preserve existing values and leave omitted settings alone.");
 
-            foreach (string language in new[] { "en-US", "zh-Hant", "zh-CN" })
+            var lidAc = (ComboBox)view.FindName("LidAc");
+            var lidDc = (ComboBox)view.FindName("LidDc");
+            if (!Equals(lidAc.SelectedValue, LidActions.Keep) || !Equals(lidDc.SelectedValue, LidActions.Keep))
+                throw new Exception("Loading the lid action controls must not change either supply.");
+            lidAc.SetCurrentValue(ComboBox.SelectedValueProperty, "0");
+            lidDc.SetCurrentValue(ComboBox.SelectedValueProperty, "1");
+            drain();
+            foreach (string language in new[] { "en-US", "ja-JP", "ko-KR", "id-ID", "zh-Hant", "zh-CN" })
             {
                 UiText.SetLanguage(language);
                 drain();
+                if (plan.LidAc != "0" || plan.LidDc != "1" ||
+                    ((TextBlock)view.FindName("Lid")).Text != UiText.Get("v167.lid"))
+                    throw new Exception($"{language}: lid options changed after switching languages.");
                 foreach (var (name, column) in new[] { ("Ac", 1), ("Dc", 3) })
                 {
                     var heading = (TextBlock)view.FindName(name);

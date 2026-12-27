@@ -88,7 +88,26 @@ internal static class DeploymentPhaseReview
                     ? UiText.Format("review.phases.autoLogonCount", UiText.Arg(logons))
                     : UiText.Source("review.share.autoLogon"));
             }
-            AddCount(Shell + "/u:FirstLogonCommands/u:SynchronousCommand", "review.phases.firstLogon");
+            const string commands = Shell + "/u:FirstLogonCommands/u:SynchronousCommand";
+            AddCount(commands, "review.phases.firstLogon");
+            if (Read(commands).Count != 0)
+            {
+                string? Scalar(string path) => NativeSetupXml.ReadScalar(Read(AutoLogon + "/u:" + path))?.Trim();
+                bool IsLocalAdmin()
+                {
+                    if (Read(AutoLogon).Count != 1 || !IsEnabled(AutoLogon + "/u:Enabled")
+                        || !int.TryParse(Scalar("LogonCount"), NumberStyles.None, CultureInfo.InvariantCulture, out int total) || total < 1
+                        || Read(AutoLogon + "/u:Domain").Count > 0 && Scalar("Domain") is not ("" or ".")) return false;
+                    var name = Scalar("Username");
+                    if (string.IsNullOrEmpty(name)) return false;
+                    var matching = accounts.Cast<XmlElement>().Where(a =>
+                        string.Equals(NativeSetupXml.ReadScalar(a.SelectNodes("u:Name", ns)!)?.Trim(), name, StringComparison.OrdinalIgnoreCase)).ToArray();
+                    if (matching.Length == 0) return name.Equals("Administrator", StringComparison.OrdinalIgnoreCase);
+                    return matching.Length == 1 && string.Equals(
+                        NativeSetupXml.ReadScalar(matching[0].SelectNodes("u:Group", ns)!)?.Trim(), "Administrators", StringComparison.OrdinalIgnoreCase);
+                }
+                Add(!IsLocalAdmin(), "v167.adminHint");
+            }
             AddCount(Shell + "/u:LogonCommands/u:AsynchronousCommand", "review.phases.logonCommands");
 
             var row = UiText.Format("review.phases.row", phase.Id, phase.Label, UiText.Arg(count));

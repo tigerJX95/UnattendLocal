@@ -59,12 +59,13 @@ for code in codes:
         if sorted(placeholder.findall(value)) != sorted(placeholder.findall(source)):
             errors.append(f'{code}: placeholders differ: {key}')
         if entry.get('Opaque') and value != entry['Source']: errors.append(f'{code}: opaque resource modified: {key}')
-        if code == 'en-US' and not entry.get('Opaque') and value != '简体中文' and re.search(r'[\u4e00-\u9fff]', value):
+        if code == 'en-US' and not entry.get('Opaque') and re.search(r'[\u4e00-\u9fff]', value):
             errors.append(f'{code}: untranslated Chinese text: {key}')
         if any(t not in value for t in (entry.get('ProtectedTokens') or [])):
             errors.append(f'{code}: protected token missing: {key}')
         patterns = entry.get('FilterPatterns')
-        if patterns is not None and value.split('|')[1::2] != patterns:
+        if patterns is not None and (len(value.split('|')) != 2 * len(patterns)
+                or any(not s.strip() for s in value.split('|')[::2]) or value.split('|')[1::2] != patterns):
             errors.append(f'{code}: filter pattern modified: {key}')
         if entry.get('StructuredLines'):
             original, translated = entry['Source'].split('\n'), value.split('\n')

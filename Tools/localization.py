@@ -72,7 +72,8 @@ def validate(key, value, entry, source):
     for token in entry.get('ProtectedTokens', []):
         if token not in value:
             raise ValueError('Changed protected token: ' + key + ': ' + token)
-    if 'FilterPatterns' in entry and value.split('|')[1::2] != entry['FilterPatterns']:
+    if 'FilterPatterns' in entry and (len(value.split('|')) != 2 * len(entry['FilterPatterns'])
+            or any(not s.strip() for s in value.split('|')[::2]) or value.split('|')[1::2] != entry['FilterPatterns']):
         raise ValueError('Changed file filter: ' + key)
     # Braces outside numbered placeholders must remain balanced in templates.
     if PLACEHOLDER.search(source):
@@ -150,7 +151,7 @@ def check(root):
             validate(key, value, catalog[key], source[key])
             if code != 'zh-CN' and state.get(code, {}).get(key) != digest(source[key]):
                 raise ValueError('Translation needs review: ' + code + ': ' + key)
-            if code == 'en-US' and not catalog[key].get('Opaque') and re.search('[\u4e00-\u9fff]', value) and value != '简体中文':
+            if code == 'en-US' and not catalog[key].get('Opaque') and re.search('[\u4e00-\u9fff]', value):
                 raise ValueError('Untranslated English entry: ' + key)
     print(f'Localization: {len(catalog)} keys, {len(codes)} languages validated.')
 

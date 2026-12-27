@@ -2,17 +2,13 @@
 
 [简体中文](README.md) | **English** · [Contribute translations](Localization/README.md#english)
 
-## V1.66 Indonesian support and configuration summary fixes
+## V1.67 Read-only WIM inspection and deployment options
 
-Release date　2026-12-27
+- Inspect a local WIM, compare the plan by image index or name, and view each image’s architecture, expanded size, dates and languages.
+- Check for possible administrator privilege issues with first sign-in commands. Apply Start pins only once and choose separate laptop lid actions for AC and battery power.
+- Fixed a white flash during settings search, prevented oversized plans from being saved and made stale log previews easier to identify. Updated messages in all six languages and corrected script file filters.
 
-- Added Indonesian (Bahasa Indonesia). All six built-in languages cover settings, help, tooltips, search, validation errors, warnings, the installation log viewer and export summaries.
-- Search settings by name or alias in Indonesian, Chinese or English when using the Indonesian interface. Switching the interface language preserves the target Windows language, regional format, keyboard, time zone and entered values.
-- The computer name prompt during setup now supports Indonesian and follows the target Windows display language. Importing older answer files still recognizes the previous built-in prompt scripts.
-- Fixed untranslated Wi-Fi configuration and Edge uninstall labels in the configuration summary. Corrected the Indonesian messages for default and read-only PE log directories while preserving custom paths.
-- Clarified when Smart App Control (SAC) can be turned back on directly and when Windows may still require a reset or reinstall.
-
-[Version history](CHANGELOG_EN.md)
+[Feature guide (Chinese)](docs/V167.md) · [Version history](CHANGELOG_EN.md)
 
 ## 💡 Why this project exists
 
@@ -53,6 +49,7 @@ The displayed product key is a public generic installation key for selecting an 
 - Specify target Windows workgroup names and a Windows PE log directory, preserving unknown domain-join configuration.
 - Independently configure Windows registered-owner and organization information, without changing login accounts, computer names or activation.
 - Configure architecture, display language, region, keyboard, time zone, computer name, installation edition, and product keys.
+- [Inspect a local WIM](docs/V167.md) in read-only mode, review image details and compare the selected image with your plan.
 - Configure image selection, existing or automatic partitioning, system-partition sizing and a pre-partition pause, and CompactOS. Destructive disk operations include risk explanations and confirmation. PE script installation requires the image index from your installation media. Regular Windows Setup supports all image selection modes.
 - Configure installation-stage Dynamic Update and UI behavior, plus INF driver directories accessible from target Windows PE.
 - Configure local accounts, passwords, initial sign-in, password expiration and lockout policies, Wi-Fi, offline installation, and OOBE.
@@ -68,7 +65,7 @@ The displayed product key is a public generic installation key for selecting an 
 
 ## 📦 Download and usage
 
-Published Windows x64 builds are available on the [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page. For V1.66, choose `UnattendLocal_V1.66_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.66_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features.
+Published Windows x64 builds are available on the [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page. For V1.67, choose `UnattendLocal_V1.67_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.67_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features.
 
 1. Choose a recommended, custom, or minimal starting point from New configuration, or use Open configuration to continue editing an existing file.
 2. Adjust system, appearance, and application removal options as needed.
@@ -211,7 +208,7 @@ Open configuration accepts Windows answer XML and JSON plans. Open an answer XML
 
 Use Visual Studio 2026 and the .NET 10 SDK with the .NET desktop development workload. Open `UnattendLocal.sln` at the repository root. The solution contains Desktop, Core, vendor/UnattendGenerator, and Tests; Desktop is the default startup project.
 
-On Windows, run `build.cmd` from the source root to build the self-contained and framework-dependent x64 executables. By default, the output goes to `UnattendLocal-release/v1.66` next to the source directory.
+On Windows, run `build.cmd` from the source root to build the self-contained and framework-dependent x64 executables. By default, the output goes to `UnattendLocal-release/v1.67` next to the source directory.
 
 Alternatively, run these commands from the source root:
 

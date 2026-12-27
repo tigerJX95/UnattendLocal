@@ -62,8 +62,41 @@ public static class ShellSettings {
   "使用默认磁贴"=>new DefaultStartTilesSettings(),"移除全部磁贴"=>new EmptyStartTilesSettings(),CustomXml=>new CustomStartTilesSettings(p.StartTilesXml),
   _=>throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.fdf8af4926c0"))
  };
+ public const string EmptyOnceJson = "{\"pinnedList\":[],\"applyOnce\":true}";
+ // A null state disables the toggle without changing an invalid or incomplete draft.
+ public static bool? PinsOnce(InstallPlan p){
+  if(p.StartPinsMode=="移除全部固定应用")return p.StartPinsEmptyOnce;
+  if(p.StartPinsMode!=CustomJson)return null;
+  try {
+   ValidateDocument("pins",p.StartPinsJson);
+   using var doc=JsonDocument.Parse(p.StartPinsJson);
+   return doc.RootElement.TryGetProperty("applyOnce",out var flag)&&flag.GetBoolean();
+  } catch(ArgumentException){return null;}
+ }
+ public static void SetPinsOnce(InstallPlan p,bool enabled){
+  if(PinsOnce(p) is not bool old||old==enabled)return;
+  if(p.StartPinsMode=="移除全部固定应用"){p.StartPinsEmptyOnce=enabled;return;}
+  // Keep user formatting, escapes and unknown fields intact. Only edit the root boolean.
+  var bytes=System.Text.Encoding.UTF8.GetBytes(p.StartPinsJson);
+  var reader=new Utf8JsonReader(bytes);
+  string updated=p.StartPinsJson;
+  while(reader.Read()){
+   if(reader.CurrentDepth==1&&reader.TokenType==JsonTokenType.PropertyName&&reader.ValueTextEquals("applyOnce")){
+    reader.Read();
+    updated=System.Text.Encoding.UTF8.GetString(bytes,0,(int)reader.TokenStartIndex)
+        +(enabled?"true":"false")+System.Text.Encoding.UTF8.GetString(bytes.AsSpan((int)reader.BytesConsumed));
+    break;
+   }
+   if(reader.CurrentDepth==0&&reader.TokenType==JsonTokenType.EndObject){
+    updated=updated.Insert(updated.LastIndexOf('}'),",\"applyOnce\":true");
+    break;
+   }
+  }
+  ValidateDocument("pins",updated);
+  p.StartPinsJson=updated;
+ }
  public static IStartPinsSettings Pins(InstallPlan p)=>p.StartPinsMode switch {
-  "使用默认固定应用"=>new DefaultStartPinsSettings(),"移除全部固定应用"=>new EmptyStartPinsSettings(),CustomJson=>new CustomStartPinsSettings(p.StartPinsJson),
+  "使用默认固定应用"=>new DefaultStartPinsSettings(),"移除全部固定应用" when p.StartPinsEmptyOnce=>new CustomStartPinsSettings(EmptyOnceJson),"移除全部固定应用"=>new EmptyStartPinsSettings(),CustomJson=>new CustomStartPinsSettings(p.StartPinsJson),
   _=>throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.84c334f5145f"))
  };
  // Match the whole historical helper. Extra commands belong to the imported XML.

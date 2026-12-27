@@ -54,6 +54,14 @@ public static class AdditionalXmlSettings
 {
     public const int MaxCount = 15, MaxLength = 131072;
     public static readonly string Example = global::UnattendLocal.Localization.UiText.Source("text.01c258b845e1");
+    public static string LocalizedExample()
+    {
+        var xml = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
+        xml.LoadXml(Example);
+        xml.SelectSingleNode("/OEMInformation/SupportProvider")!.InnerText =
+            global::UnattendLocal.Localization.UiText.Get("v167.provider");
+        return xml.OuterXml;
+    }
     private static readonly Lazy<UnattendGenerator> Catalog = new(() => new());
     public static IReadOnlyList<string> Components => Catalog.Value.Components.Keys.Order(StringComparer.Ordinal).ToArray();
     public record PhaseChoice(string Id, string Label);
