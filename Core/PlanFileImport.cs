@@ -5,6 +5,11 @@ public enum PlanFileKind { AnswerXml, JsonPlan }
 public static class PlanFileImport {
  public const long MaxXmlBytes=32L*1024*1024;
  public const long MaxJsonBytes=128L*1024*1024;
+ internal static string CheckSerializedSize(string json,long maxBytes=MaxJsonBytes){
+  if(System.Text.Encoding.UTF8.GetByteCount(json)>maxBytes)
+   throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("v167.planTooLarge"));
+  return json;
+ }
  public static PlanFileKind Kind(string path)=>Path.GetExtension(path).ToLowerInvariant() switch {
   ".xml"=>PlanFileKind.AnswerXml,".json"=>PlanFileKind.JsonPlan,
   _=>throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.84ec86cb41c2"))};

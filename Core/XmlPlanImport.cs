@@ -318,7 +318,7 @@ public static class XmlPlanImport {
    string ext=Path.GetExtension(path)[1..];p.Scripts.Add(new ScriptEntry{Phase=found[0],Type=char.ToUpperInvariant(ext[0])+ext[1..],Enabled=ext!="js",Content=file.InnerText.Trim()});
   }
   ReadLayout("TaskbarLayoutModification.xml","taskbar");ReadLayout("LayoutModification.xml","tiles");
-  var pins=Match(File("SetStartPins.ps1"),@"^\s*\$json = '((?:''|[^'])*)';");if(pins.Success){p.StartPinsJson=pins.Groups[1].Value.Replace("''","'");p.StartPinsMode=p.StartPinsJson.Replace(" ","").Replace("\n","").Replace("\r","")=="{\"pinnedList\":[]}"?global::UnattendLocal.Localization.UiText.Source("text.3b7c66281c7d"):ShellSettings.CustomJson;}
+  var pins=Match(File("SetStartPins.ps1"),@"^\s*\$json = '((?:''|[^'])*)';");if(pins.Success){p.StartPinsJson=pins.Groups[1].Value.Replace("''","'");p.StartPinsEmptyOnce=p.StartPinsJson==ShellSettings.EmptyOnceJson;p.StartPinsMode=p.StartPinsEmptyOnce||p.StartPinsJson.Replace(" ","").Replace("\n","").Replace("\r","")=="{\"pinnedList\":[]}"?global::UnattendLocal.Localization.UiText.Source("text.3b7c66281c7d"):ShellSettings.CustomJson;}
   void ReadLayout(string name,string kind){string value=File(name);if(value.Length==0)return;try{ShellSettings.ValidateDocument(kind,value);if(kind=="taskbar"){p.TaskbarIconsXml=value;p.TaskbarIconsMode=value.Contains("#leaveempty")?global::UnattendLocal.Localization.UiText.Source("text.2e47eec2d1cb"):ShellSettings.CustomXml;}else{p.StartTilesXml=value;p.StartTilesMode=ShellSettings.CustomXml;}}catch(ArgumentException){if(kind=="tiles"&&!value.Contains("Tile "))p.StartTilesMode=global::UnattendLocal.Localization.UiText.Source("text.b3b00df3cdfb");else notes.Add(global::UnattendLocal.Localization.UiText.Source("text.dadaff30ef57"));}}
  }
  private static bool TryReadNumber(Group group,int minimum,int maximum,out int value)=>
@@ -435,6 +435,7 @@ public static class XmlPlanImport {
   if(copy.TaskbarIconsMode!=ShellSettings.CustomXml)copy.TaskbarIconsXml="";
   if(copy.StartTilesMode!=ShellSettings.CustomXml)copy.StartTilesXml="";
   if(copy.StartPinsMode!=ShellSettings.CustomJson)copy.StartPinsJson="";
+  if(copy.StartPinsMode!=global::UnattendLocal.Localization.UiText.Source("text.3b7c66281c7d"))copy.StartPinsEmptyOnce=false;
   if(copy.DiskMode!=DiskScriptSettings.Mode)copy.DiskPartScript="";
   // Inactive PE drafts belong to JSON plans, not deployment recovery metadata.
   if(!copy.UseGeneratedPe || copy.PeTargetMode!="script")copy.PeTargetScript="";
