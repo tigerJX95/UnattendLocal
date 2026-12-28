@@ -21,10 +21,10 @@ public partial class MainWindow : Window {
   InitializeSidebar();
   InitializeSettingsSearch();
   _ = new WindowScrollPosition(this, Pages);
-  SourceInitialized += (_, _) => UiTheme.UpdateTitleBar(this);
-  RefreshThemeIcon();
+  SourceInitialized += WatchWindowsDisplay;
+  Activated += (_, _) => RefreshSystemDisplay();
   InitializeConfigurationDrop();
-  InitializeLanguageMenu();
+  InitializeDisplayMenus();
   Language = System.Windows.Markup.XmlLanguage.GetLanguage(UiText.Language);
   if (App.LanguageWarning is string warning) vm.Status = UiText.Source(warning);
  }
@@ -54,46 +54,106 @@ public partial class MainWindow : Window {
   paragraph.Opacity = top < viewport && bottom > viewport ? 0 : 1;
  }
 
- private void InitializeLanguageMenu(){
-  LanguagePickerMenu.Items.Clear();
-  foreach(var language in UiText.Languages){
-   var item=new MenuItem{Tag=language.Code,IsCheckable=false,Padding=new Thickness(12,8,16,8)};
-   item.Click+=LanguageMenuItemClick;
-   LanguagePickerMenu.Items.Add(item);
-  }
-  LanguagePickerMenu.Opened+=(_,_)=>RefreshLanguageMenu();
-  RefreshLanguageMenu();
+ private System.Windows.Interop.HwndSource? displaySource;
+ private void WatchWindowsDisplay(object? sender, EventArgs args)
+ {
+  UiTheme.UpdateTitleBar(this);
+  displaySource = System.Windows.Interop.HwndSource.FromHwnd(new System.Windows.Interop.WindowInteropHelper(this).Handle);
+  displaySource?.AddHook(WindowsSettingsChanged);
+  Closed += (_, _) => displaySource?.RemoveHook(WindowsSettingsChanged);
  }
- private void LanguagePickerClick(object sender,RoutedEventArgs e){
-  LanguagePickerMenu.PlacementTarget=LanguagePickerButton;
-  LanguagePickerMenu.Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom;
-  LanguagePickerMenu.IsOpen=true;
+
+ private IntPtr WindowsSettingsChanged(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+ {
+  const int WmSettingChange = 0x001A, WmThemeChanged = 0x031A;
+  if (message is WmSettingChange or WmThemeChanged)
+   Dispatcher.InvokeAsync(RefreshSystemDisplay);
+  return IntPtr.Zero;
  }
- private void LanguageMenuItemClick(object sender,RoutedEventArgs e){
-  if(sender is not MenuItem{Tag:string code}||!UiText.IsSupported(code))return;
-  if(code==UiText.Language){RefreshLanguageMenu();return;}
-  var pack=System.IO.Path.Combine(System.AppContext.BaseDirectory,"Languages",code+".json");bool rejected=System.IO.File.Exists(pack)&&!UiText.LoadExternalPack(code,pack,out _);
-  UiText.SetLanguage(code);
-  RefreshLanguageMenu();
-  Language=System.Windows.Markup.XmlLanguage.GetLanguage(code);RefreshThemeIcon();vm.RefreshPreviewLanguage();
-  if(rejected)vm.Status=UiText.Source("language.packRejected");
-  if(!UiPreferences.SaveLanguage(code))vm.Status=UiText.Source("text.971741bbc9ca");
- }
- // The theme draws the check. Keep the stable language code separate from the
- // translated label and clear the old selection before checking the new row.
- private void RefreshLanguageMenu(){
-  var items=LanguagePickerMenu.Items.OfType<MenuItem>().ToArray();
-  foreach(var item in items)item.IsChecked=false;
-  foreach(var item in items){
-   if(item.Tag is not string code)continue;
-   var language=UiText.Languages.FirstOrDefault(entry=>entry.Code==code);
-   if(language is null)continue;
-   item.Header=language.MenuLabel();
-   item.IsChecked=code==UiText.Language;
+
+ private void RefreshSystemDisplay()
+ {
+  if (!IsLoaded) return;
+  UiTheme.RefreshSystemTheme();
+  if (UiText.LanguagePreference == DisplayLanguage.SystemDefault)
+  {
+   string language = WindowsDisplay.Language;
+   if (UiText.Language != DisplayLanguage.Resolve(DisplayLanguage.SystemDefault, language))
+    ChangeLanguage(DisplayLanguage.SystemDefault, language);
   }
  }
- private void RefreshThemeIcon(){var dark=UiTheme.Current=="Dark";ThemeMoon.Visibility=dark?Visibility.Collapsed:Visibility.Visible;ThemeSun.Visibility=dark?Visibility.Visible:Visibility.Collapsed;var title=dark?global::UnattendLocal.Localization.UiText.Source("text.a52d332cfafb"):global::UnattendLocal.Localization.UiText.Source("text.a3538a688840");ThemeToggleTip.Content=UnattendLocal.Localization.UiText.Translate(title);System.Windows.Automation.AutomationProperties.SetName(ThemeToggleButton,UnattendLocal.Localization.UiText.Translate(title));}
- private void ThemeToggleClick(object s,RoutedEventArgs e){var saved=UiTheme.Apply(UiTheme.Current=="Dark"?"Light":"Dark");RefreshThemeIcon();if(!saved)vm.Status=global::UnattendLocal.Localization.UiText.Source("text.7e775a45f5e6");}
+
+ private void InitializeDisplayMenus()
+ {
+  void Add(ContextMenu menu, string code, RoutedEventHandler click)
+  {
+   var item = new MenuItem { Tag = code, IsCheckable = false };
+   item.Click += click;
+   menu.Items.Add(item);
+  }
+  Add(LanguagePickerMenu, DisplayLanguage.SystemDefault, LanguageMenuItemClick);
+  foreach (var language in UiText.Languages) Add(LanguagePickerMenu, language.Code, LanguageMenuItemClick);
+  foreach (string choice in new[] { UiPreferences.SystemTheme, "Light", "Dark" })
+   Add(ThemePickerMenu, choice, ThemeMenuItemClick);
+  LanguagePickerMenu.Opened += (_, _) => RefreshDisplayMenus();
+  ThemePickerMenu.Opened += (_, _) => RefreshDisplayMenus();
+  RefreshDisplayMenus();
+ }
+
+ private void LanguageMenuItemClick(object sender, RoutedEventArgs e)
+ {
+  if (sender is not MenuItem { Tag: string choice } || !UiPreferences.ValidLanguage(choice)) return;
+  ChangeLanguage(choice, WindowsDisplay.Language);
+  if (!UiPreferences.SaveLanguage(choice)) vm.Status = UiText.Source("text.971741bbc9ca");
+ }
+
+ private void ChangeLanguage(string choice, string windowsLanguage)
+ {
+  var code = DisplayLanguage.Resolve(choice, windowsLanguage);
+  bool changed = code != UiText.Language;
+  var pack = Path.Combine(AppContext.BaseDirectory, "Languages", code + ".json");
+  bool rejected = changed && File.Exists(pack) && !UiText.LoadExternalPack(code, pack, out _);
+  UiText.SetLanguagePreference(choice, windowsLanguage);
+  RefreshDisplayMenus();
+  if (changed)
+  {
+   Language = System.Windows.Markup.XmlLanguage.GetLanguage(code);
+   vm.RefreshPreviewLanguage();
+  }
+  if (rejected) vm.Status = UiText.Source("language.packRejected");
+ }
+
+ private void ThemeMenuItemClick(object sender, RoutedEventArgs e)
+ {
+  if (sender is not MenuItem { Tag: string theme } || !UiPreferences.ValidTheme(theme)) return;
+  if (!UiTheme.Apply(theme)) vm.Status = UiText.Source("text.7e775a45f5e6");
+  RefreshDisplayMenus();
+ }
+
+ private void RefreshDisplayMenus()
+ {
+  string automatic = UiText.Get("appearance.system");
+  foreach (var item in LanguagePickerMenu.Items.OfType<MenuItem>())
+  {
+   if (item.Tag is not string code) continue;
+   item.Header = code == DisplayLanguage.SystemDefault ? automatic :
+    UiText.Languages.First(l => l.Code == code).MenuLabel();
+   item.IsChecked = code == UiText.LanguagePreference;
+  }
+  foreach (var item in ThemePickerMenu.Items.OfType<MenuItem>())
+  {
+   item.Header = item.Tag switch
+   {
+    "Light" => UiText.Get("text.aa0819dfc4d8"),
+    "Dark" => UiText.Get("text.a6b75d068032"),
+    _ => automatic
+   };
+   item.IsChecked = Equals(item.Tag, UiTheme.Preference);
+  }
+  ThemeSystem.Visibility = UiTheme.Preference == UiPreferences.SystemTheme ? Visibility.Visible : Visibility.Collapsed;
+  ThemeSun.Visibility = UiTheme.Preference == "Light" ? Visibility.Visible : Visibility.Collapsed;
+  ThemeMoon.Visibility = UiTheme.Preference == "Dark" ? Visibility.Visible : Visibility.Collapsed;
+ }
  private void OpenToolbarMenu(object sender, RoutedEventArgs e)
  {
   if (sender is not Button { ContextMenu: { } menu } button) return;

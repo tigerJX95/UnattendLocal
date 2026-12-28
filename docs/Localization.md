@@ -2,9 +2,18 @@
 
 [下载最新版本 / Download](https://github.com/tigerJX95/UnattendLocal/releases/latest) · [中文首页](../README.md) · [English README](../README_EN.md)
 
-## 使用界面语言
+## 语言和主题
 
-主窗口右上角的语言菜单使用当前界面语言显示所有选项。在简体中文界面中，六个选项为「简体中文」「繁体中文」「英语」「日语」「韩国语」「印度尼西亚语」。切换后名称和选中标记随即更新，程序会记住选择。未保存的配置和已选选项保留。
+从 V1.68 起，右上角的语言、主题菜单都默认勾选「跟随系统」。可以单独固定其中一项，也可以随时恢复自动。切换显示偏好会保留当前方案以及尚未保存的配置。
+
+| 菜单 | 跟随系统时 | 手动选择 |
+| --- | --- | --- |
+| 语言（地球图标） | 使用当前用户的 Windows 显示语言，独立于键盘和区域格式 | 简体中文、繁体中文、英语、日语、韩国语、印度尼西亚语 |
+| 界面主题（显示器、太阳或月亮图标） | 使用 Windows 的应用颜色模式，系统通知或窗口重新激活时刷新 | 浅色、深色 |
+
+语言先按完整代码匹配。简体中文包括中国大陆和新加坡，繁体中文包括台湾、香港和澳门。明确指定文字时，优先采用 Hans 或 Hant。英语地区共用英语资源。没有匹配的内置语言时使用英语，菜单仍勾选「跟随系统」。第三方语言包可以手动选择。更改 Windows 显示语言后，如果 Windows 要求注销，请先完成注销并重新登录。
+
+偏好保存在 `%LOCALAPPDATA%\UnattendLocal\ui-preferences.json`。升级保留有效的手动选择，缺少或无效的单项恢复自动。即使当前实际语言或颜色与手动选项一致，也可以从自动切到固定。菜单上的勾选表示保存的模式。
 
 界面语言只影响工具的显示，不改变目标 Windows 的显示语言、区域或键盘配置。旧 JSON 方案中的中文选项值继续使用原有格式；不会因英文界面被改成英文。用户名、密码、SSID、路径、标识符、脚本、策略及原始 XML 不作为译文处理。
 
@@ -84,7 +93,9 @@ XAML 静态显示使用 `{loc:Text export.exampleHelp}`；绑定的说明使用 
 
 See the [translation contribution guide](../Localization/README.md#english) for language initialization, partial imports, UI preview and pull requests.
 
-Choose Simplified Chinese, Traditional Chinese, English, Japanese, Korean, or Indonesian at the top right of the main window. The interface updates immediately and remembers the selection. This does not change the installation plan, the target Windows language, scripts, user input, IDs or generated XML.
+From V1.68, the language and app theme menus default to **Use system setting** independently. The language follows the current Windows display language. Simplified and Traditional Chinese are matched by script or region. Unsupported display languages use English while the automatic option stays checked. Numeric formats and keyboards are independent. The app theme follows the Windows app color mode and refreshes on settings changes or when the main window regains focus.
+
+To pin either preference, choose a language or select Light or Dark. Existing explicit choices survive upgrades. Missing or invalid preferences individually return to automatic mode. Neither menu changes the installation plan, target Windows settings, scripts, user input, IDs or generated XML.
 
 UTF-8 language packs are independent JSON dictionaries in the `Languages` directory beside the executable. Replace or edit a pack, then restart or select that language again. All six built-in languages remain available if the external files are absent. Partial packs overlay the bundled language; additional languages fall back to English for missing keys. Invalid packs are rejected as a whole. Third-party licenses and script contents remain in their original language; Windows supplies the native file-dialog button language.
 

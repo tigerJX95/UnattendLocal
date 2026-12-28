@@ -60,7 +60,7 @@ static class FileReliabilityTests
             Check(UiPreferences.Save("Dark", prefs) && UiPreferences.Load(prefs) == "Dark", "theme save round trip");
             Check(!UiPreferences.Save("invalid", prefs) && UiPreferences.Load(prefs) == "Dark", "invalid theme preserves previous file");
             File.WriteAllBytes(prefs, Encoding.UTF8.GetBytes("{\"theme\":\"Dark\",\"other\":\"").Concat(new byte[] { 0xc3 }).Concat(Encoding.UTF8.GetBytes("\"}")).ToArray());
-            Check(UiPreferences.Load(prefs) == "Light", "corrupt preferences use default");
+            Check(UiPreferences.Load(prefs) == UiPreferences.SystemTheme, "corrupt preferences follow Windows");
             var occupied = Path.Combine(folder, "occupied");
             Directory.CreateDirectory(occupied);
             File.WriteAllText(Path.Combine(occupied, "keep.txt"), "keep");

@@ -2,6 +2,22 @@
 
 [Back to the README](README_EN.md) · [简体中文](CHANGELOG.md)
 
+## V1.68 Follow Windows display language and app theme
+
+### Features and improvements
+
+- The [language and theme menus](docs/Localization.md#english) now default to **Use system setting**. Pin one of the six interface languages or select Light or Dark. Each preference is saved independently, even when the selected value matches the current Windows setting.
+- The tool matches the current user's Windows display language. For Chinese, an explicit script takes precedence over the region. If no built-in language matches, the interface uses English and stays in automatic mode.
+- The theme follows the Windows app color mode. The palette and title bars refresh when Windows reports a change or the main window regains focus. Upgrades preserve valid preferences and reset only missing or invalid entries to automatic mode.
+- Language loading and regression checks share the language manifest and menu resources. Expanded checks cover localized menu labels, commands, package identifiers, duplicate choices, UTC offsets and consistent JSON and XML output across interface languages and regional formats.
+
+### Fixes
+
+- Corrected English terms for installation images, answer files, Start tiles and app removal. Help in all six languages now describes read-only local WIM inspection and includes a DISM example with a replaceable path.
+- Fixed spacing and argument errors in DISM and Windows Setup examples. Language pack validation and regression tests now check the command syntax.
+- Restored the exact command `netsh wlan export profile key=clear` in the English Wi-Fi profile message and clarified that the exported key is stored in plain text. Language pack validation now protects the command.
+- Clarified English descriptions of the Sticky Keys shortcut, modifier lock, taskbar icon and system sounds. Explained the machine-wide scope of the AutoRun policy and corrected the AppLocker rule collection count and script merge warnings.
+
 ## V1.67 Read-only WIM inspection and deployment options
 
 ### Features and improvements

@@ -132,7 +132,7 @@ static class LocalizationTests
             UiText.SetLanguage("en-US");
             var preferences = Path.Combine(directory, "preferences.json");
             File.WriteAllText(preferences, "{\"theme\":\"Dark\"}");
-            Check(UiPreferences.LoadLanguage(preferences) == "zh-CN" && UiPreferences.Load(preferences) == "Dark", "legacy preferences");
+            Check(UiPreferences.LoadLanguage(preferences) == DisplayLanguage.SystemDefault && UiPreferences.Load(preferences) == "Dark", "legacy preferences");
             Check(UiPreferences.SaveLanguage("en-US", preferences) && UiPreferences.Load(preferences) == "Dark", "language preserves theme");
             Check(UiPreferences.Save("Light", preferences) && UiPreferences.LoadLanguage(preferences) == "en-US", "theme preserves language");
             var preferenceBytes = File.ReadAllBytes(preferences);
@@ -186,6 +186,7 @@ static class LocalizationTests
             Check(UiText.LoadLanguageManifest(manifest, out _), "new language needs no program change");
             Check(UiText.IsSupported("zh-Hant"), "older manifests retain the bundled Traditional Chinese language");
             Check(UiText.LoadExternalPack("fr-FR", Pack("fr-FR.json", new Dictionary<string, string> { [cancel] = "Annuler" }), out _), "third-language pack loaded");
+            Check(DisplayLanguage.Resolve(DisplayLanguage.SystemDefault, "fr-FR") == "en-US", "partial external packs require an explicit choice");
             UiText.SetLanguage("fr-FR");
             Check(UiText.Get(cancel) == "Annuler" && UiText.Get(Key("用户名")) == UiText.EnglishResources[Key("用户名")], "new language uses English fallback for missing keys");
             Check(!UiText.LoadLanguageManifest(Pack("bad-manifest.json", new[] { new { Code = "../bad", Name = "Bad" } }), out _), "path traversal manifest rejected");

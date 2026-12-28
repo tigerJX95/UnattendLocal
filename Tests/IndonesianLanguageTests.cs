@@ -29,7 +29,7 @@ internal static class IndonesianLanguageTests
         vm.Plan.Users[0].Password=secret;
         byte[] baseline=generator.Generate(vm.Plan);
         vm.ShowXmlPreview(baseline);
-        Check(UiText.Languages.Count==6,"built-in manifest length");
+        Check(UiText.BuiltInCodes.All(UiText.IsSupported),"built-in manifest identity");
         UiText.SetLanguage("id-ID");
         Check(UiText.Language=="id-ID"&&CultureInfo.CurrentUICulture.Name=="id-ID","selection");
         Check(CultureInfo.CurrentCulture.Name==host,"host number format retained");
@@ -120,7 +120,8 @@ internal static class IndonesianLanguageTests
         named.RegisteredOrganization = "默认";
         string owner = UiText.Translate(RegisteredInformationSettings.Summary(named));
         Check(owner.Contains("取消") && owner.Contains("默认"), "user-entered strings preserved");
-        var menu=UiText.Languages.Select(t=>t.MenuLabel()).ToArray();
+        string[] expectedCodes=["zh-CN","zh-Hant","en-US","ja-JP","ko-KR","id-ID"];
+        var menu=UiText.Languages.Where(t=>expectedCodes.Contains(t.Code)).Select(t=>t.MenuLabel()).ToArray();
         Console.WriteLine(string.Join(" / ",menu));
         Check(menu.SequenceEqual(new[]{"Tionghoa Sederhana","Tionghoa Tradisional","Inggris","Jepang","Korea","Bahasa Indonesia"}),"menu");
         Console.WriteLine($"Format {host}, UI {UiText.Language}, {pack.Count} built-in keys.");
@@ -182,7 +183,6 @@ internal static class IndonesianLanguageTests
             }
         }
         string[] localizedNames=["印度尼西亚语","印尼語","Indonesian","インドネシア語","인도네시아어","Bahasa Indonesia"];
-        string[] expectedCodes=["zh-CN","zh-Hant","en-US","ja-JP","ko-KR","id-ID"];
         bool sixthKey=UiText.SourceResources.ContainsKey("language.menu.id-ID");
         Check(sixthKey==pack.ContainsKey("language.menu.id-ID"),"pack matches catalog");
         for(int i=0;i<expectedCodes.Length;i++) {

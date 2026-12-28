@@ -6,6 +6,7 @@ if (args.Length > 0 && args[0] == "--indonesian-only")
     return;
 }
 int count=0;var g=new GeneratorService();
+if(args.Contains("--v168-only")){Console.WriteLine($"Display preferences: {DisplayPreferenceTests.Run(g)} checks passed.");return;}
 if(args.Contains("--v167-only")){Console.WriteLine($"V1.67: {V167Tests.Run(g)} checks passed.");return;}
 if(args.Contains("--v165-guard-only")){Console.WriteLine($"V1.65: {V165GuardTests.Run(g)} guard checks passed.");return;}
 int V165Checks() => V165GuardTests.Run(g) + V165LanguageTests.Run(g);
@@ -594,11 +595,11 @@ var preferencesDirectory=Path.Combine(Path.GetTempPath(),"UnattendLocal-preferen
 Directory.CreateDirectory(preferencesDirectory);
 try{
  var preferencesPath=Path.Combine(preferencesDirectory,"ui-preferences.json");
- Check(UnattendLocal.Desktop.UiPreferences.Load(preferencesPath)=="Light","missing UI preference uses light theme");
+ Check(UnattendLocal.Desktop.UiPreferences.Load(preferencesPath)=="System","missing UI preference follows Windows");
  Check(UnattendLocal.Desktop.UiPreferences.Save("Dark",preferencesPath)&&UnattendLocal.Desktop.UiPreferences.Load(preferencesPath)=="Dark","dark theme persists independently");
  Check(UnattendLocal.Desktop.UiPreferences.Save("Light",preferencesPath)&&UnattendLocal.Desktop.UiPreferences.Load(preferencesPath)=="Light","light theme replaces previous preference");
  Check(!UnattendLocal.Desktop.UiPreferences.Save("Unsupported",preferencesPath)&&UnattendLocal.Desktop.UiPreferences.Load(preferencesPath)=="Light","invalid UI theme rejected without changing preference");
- foreach(var invalid in new[]{"{broken", "null", "[]", "{\"theme\":22}", "{\"theme\":\"Unknown\"}", new string('x',4097)}){File.WriteAllText(preferencesPath,invalid);Check(UnattendLocal.Desktop.UiPreferences.Load(preferencesPath)=="Light","invalid UI preferences safely fall back "+invalid.Length);}
+ foreach(var invalid in new[]{"{broken", "null", "[]", "{\"theme\":22}", "{\"theme\":\"Unknown\"}", new string('x',4097)}){File.WriteAllText(preferencesPath,invalid);Check(UnattendLocal.Desktop.UiPreferences.Load(preferencesPath)=="System","invalid UI preferences safely fall back "+invalid.Length);}
  File.WriteAllText(preferencesPath,"block directory creation");
  Check(!UnattendLocal.Desktop.UiPreferences.Save("Dark",Path.Combine(preferencesPath,"settings.json")),"unwritable preference reports failure without throwing");
  Check(Directory.GetFiles(preferencesDirectory,"*.tmp").Length==0,"UI preference writes leave no temporary files");
@@ -2201,6 +2202,7 @@ count+=V163Checks();
 count+=V164Checks();
 count+=V165Checks();
 count+=V167Tests.Run(g);
+count+=DisplayPreferenceTests.Run(g);
 Console.WriteLine($"V1.15 final total: {count} tests passed.");
 count+=FileReliabilityTests.Run();
 Console.WriteLine($"V1.16 final total: {count} tests passed.");

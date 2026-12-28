@@ -38,12 +38,16 @@ public static class UiText
     // below preserve escaped-brace behavior without unsupported lookarounds.
     private static readonly Regex PlaceholderPattern = new(@"\{\d+(?:,[^{}]+)?(?::[^{}]+)?\}", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking, TimeSpan.FromMilliseconds(250));
     private static readonly Dictionary<string, Entry> Catalog = Read<Dictionary<string, Entry>>("catalog");
-    private static readonly Dictionary<string, string> Chinese = Read<Dictionary<string, string>>("zh-CN");
-    private static readonly Dictionary<string, string> English = Read<Dictionary<string, string>>("en-US");
-    private static readonly Dictionary<string, string> TraditionalChinese = Read<Dictionary<string, string>>("zh-Hant");
-    private static readonly Dictionary<string, string> Japanese = Read<Dictionary<string, string>>("ja-JP");
-    private static readonly Dictionary<string, string> Indonesian = Read<Dictionary<string, string>>("id-ID");
-    private static readonly Dictionary<string, string> Korean = Read<Dictionary<string, string>>("ko-KR");
+    private static readonly IReadOnlyList<UiLanguage> RegisteredLanguages = Array.AsReadOnly(Read<UiLanguage[]>("languages"));
+    // Drafts created by the contributor tool have a manifest entry but no localized menu key.
+    public static IReadOnlyList<UiLanguage> BuiltInLanguages { get; } = Array.AsReadOnly(
+        RegisteredLanguages.Where(item => Catalog.ContainsKey("language.menu." + item.Code)).ToArray());
+    public static IEnumerable<string> BuiltInCodes => BuiltInLanguages.Select(item => item.Code);
+    private static readonly Dictionary<string, Dictionary<string, string>> BuiltInPacks =
+        BuiltInCodes.ToDictionary(code => code, code => Read<Dictionary<string, string>>(code), StringComparer.Ordinal);
+    private static Dictionary<string, string> Chinese => BuiltInPacks["zh-CN"];
+    private static Dictionary<string, string> English => BuiltInPacks["en-US"];
+    public static IReadOnlyDictionary<string, string> ResourcesFor(string code) => BuiltInPacks[code];
     private static readonly Dictionary<string, string> SourceKeys = Catalog.GroupBy(p => p.Value.Source).ToDictionary(g => g.Key, g => g.First().Key, StringComparer.Ordinal);
     private static readonly Dictionary<string, string> NormalizedKeys = Catalog.Where(p => p.Value.Source.Any(c => c is >= '\u4e00' and <= '\u9fff')).GroupBy(p => Normalize(p.Value.Source)).ToDictionary(g => g.Key, g => g.First().Key, StringComparer.Ordinal);
     private static readonly ConcurrentDictionary<string, Projection> Projections = new(StringComparer.Ordinal);
@@ -53,10 +57,10 @@ public static class UiText
     private static readonly Dictionary<string, Dictionary<string, string>> Overrides = new();
     public static IReadOnlyDictionary<string, string> SourceResources => Chinese;
     public static IReadOnlyDictionary<string, string> EnglishResources => English;
-    public static IReadOnlyDictionary<string, string> TraditionalChineseResources => TraditionalChinese;
-    public static IReadOnlyDictionary<string,string> JapaneseResources => Japanese;
-    public static IReadOnlyDictionary<string,string> IndonesianResources => Indonesian;
-    public static IReadOnlyDictionary<string,string> KoreanResources => Korean;
+    public static IReadOnlyDictionary<string, string> TraditionalChineseResources => ResourcesFor("zh-Hant");
+    public static IReadOnlyDictionary<string,string> JapaneseResources => ResourcesFor("ja-JP");
+    public static IReadOnlyDictionary<string,string> IndonesianResources => ResourcesFor("id-ID");
+    public static IReadOnlyDictionary<string,string> KoreanResources => ResourcesFor("ko-KR");
     public static IEnumerable<string> BuiltInTexts(string source)
     {
         foreach (var language in BuiltInLanguages)
@@ -65,7 +69,7 @@ public static class UiText
 
     // Redaction markers must remain invalid credentials after changing languages.
     public static bool MatchesLabel(string key, string value) =>
-        BuiltInLanguages.Any(lang => BuiltInPack(lang.Code)[key] == value) ||
+        BuiltInPacks.Values.Any(pack => pack.TryGetValue(key, out var label) && label == value) ||
         Overrides.Values.Any(pack => pack.TryGetValue(key, out var label) && label.Trim() == value);
 
     public sealed record UiLanguage(string Code,string Name)
@@ -78,8 +82,7 @@ public static class UiText
             return Catalog.ContainsKey(key) ? Get(key) : Name;
         }
     }
-    private static readonly IReadOnlyList<UiLanguage> BuiltInLanguages = Array.AsReadOnly(Read<UiLanguage[]>("languages"));
-    public static IReadOnlyList<UiLanguage> Languages {get;private set;} = BuiltInLanguages;
+    public static IReadOnlyList<UiLanguage> Languages {get;private set;} = RegisteredLanguages;
     public static bool IsSupported(string? code) => Languages.Any(l=>l.Code==code);
     // File names are case insensitive on Windows. Also exclude DOS device
     // names and control characters that can hide part of a translated label.
@@ -90,7 +93,7 @@ public static class UiText
         !string.IsNullOrEmpty(item.Code) && item.Code.Length <= 64 &&
         Regex.IsMatch(item.Code, @"\A[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*\z", RegexOptions.CultureInvariant) &&
         item.Code is not ("con" or "aux" or "nul" or "prn") &&
-        !BuiltInLanguages.Any(lang => lang.Code != item.Code && string.Equals(lang.Code,item.Code,StringComparison.OrdinalIgnoreCase)) &&
+        !RegisteredLanguages.Any(lang => lang.Code != item.Code && string.Equals(lang.Code,item.Code,StringComparison.OrdinalIgnoreCase)) &&
         !string.IsNullOrWhiteSpace(item.Name) && item.Name.Length <= 80 &&
         !UnsafeText(item.Name) && !item.Name.Any(char.IsControl);
 
@@ -102,7 +105,7 @@ public static class UiText
             foreach(var item in items){if(!ValidLanguage(item))throw new ArgumentException("Invalid language identity.");_ = CultureInfo.GetCultureInfo(item.Code);}
             // An older external manifest can still register its custom packs.
             var codes = items.Select(item => item.Code).ToHashSet(StringComparer.Ordinal);
-            Languages = Array.AsReadOnly(items.Concat(BuiltInLanguages.Where(item => !codes.Contains(item.Code))).ToArray());
+            Languages = Array.AsReadOnly(items.Concat(RegisteredLanguages.Where(item => !codes.Contains(item.Code))).ToArray());
             return true;
         }catch(Exception ex)when(ex is IOException or UnauthorizedAccessException or ArgumentException or JsonException or NotSupportedException){error=ex.Message;return false;}
     }
@@ -156,17 +159,13 @@ public static class UiText
     }
 
     public static string Get(string key) => GetFor(Language,key);
-    private static Dictionary<string,string> BuiltInPack(string code) => code switch
-    {
-        "zh-CN" => Chinese, "zh-Hant" => TraditionalChinese,
-        "ja-JP" => Japanese, "ko-KR" => Korean, "id-ID" => Indonesian, _ => English
-    };
     private static string GetFor(string code,string key, bool paragraphs = true)
     {
         if(Catalog.TryGetValue(key,out var entry)&&entry.Opaque)return entry.Source;
         if (Overrides.TryGetValue(code, out var pack) && pack.TryGetValue(key, out var text)) return paragraphs ? DisplayParagraphs(text,code) : text;
-        var builtIn = BuiltInPack(code);
-        string value = builtIn.TryGetValue(key, out var translated) ? translated : Chinese.GetValueOrDefault(key, Source(key));
+        // Partial contributor packs fall through to English before the canonical source.
+        string value = BuiltInPacks.TryGetValue(code, out var packForCode) && packForCode.TryGetValue(key, out var translated)
+            ? translated : English.GetValueOrDefault(key, Chinese.GetValueOrDefault(key, Source(key)));
         return paragraphs ? DisplayParagraphs(value,code) : value;
     }
     private static string DisplayParagraphs(string text, string code)
@@ -198,13 +197,21 @@ public static class UiText
     }
     public static string EnglishText(string source) => Render(source,new HashSet<string>(StringComparer.Ordinal),0,"en-US");
     public static string TraditionalChineseText(string source) => Render(source, new HashSet<string>(StringComparer.Ordinal), 0, "zh-Hant");
+    public static string LanguagePreference { get; private set; } = "zh-CN";
     public static void SetLanguage(string code)
     {
         if (!IsSupported(code)) throw new ArgumentOutOfRangeException(nameof(code));
+        SetLanguagePreference(code, null);
+    }
+
+    public static void SetLanguagePreference(string preference, string? windowsLanguage)
+    {
+        string code = DisplayLanguage.Resolve(preference, windowsLanguage);
+        var culture = CultureInfo.GetCultureInfo(code);
+        LanguagePreference = preference;
+        CultureInfo.CurrentUICulture = CultureInfo.DefaultThreadCurrentUICulture = culture;
         if (Language == code) return;
         Language = code;
-        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(code);
-        CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo(code);
         // Numeric parsing/formatting and installation language are deliberately independent.
         State.Changed(); LanguageChanged?.Invoke(null, EventArgs.Empty);
     }
@@ -402,7 +409,7 @@ public static class UiText
                     catch (FormatException) { return source; }
                 }
                 if (p.Separator == null) return string.Concat(parts);
-                var separator = p.Separator == "、" && code is "en-US" or "ko-KR" or "id-ID"
+                var separator = p.Separator == "、" && code is not ("zh-CN" or "zh-Hant" or "ja-JP")
                     ? ", " : Render(p.Separator, stack, depth + 1,code);
                 return string.Join(separator, parts);
             }

@@ -26,6 +26,15 @@ Windows 且有 .NET 10 SDK 时，可再运行 `dotnet build Tests/Tests.csproj -
 对 `main` / `master` 的直接 push 和手动运行仍会执行完整检查，但这不会替代 PR 分支保护。
 
 
+## 内置语言回归与显示偏好
+
+`languages.json` 定义语言顺序和原生名称。将语言升级为内置语言时，在资源目录的 `catalog.json` 和全部内置译文中补齐 `language.menu.<代码>`，同时更新翻译审核记录。运行时与门禁据此确定内置语言集合。已有六种语言受最低覆盖清单保护。只有注册信息的贡献草稿仍可分批翻译，跟随系统不会自动选用未完成的语言包。
+
+- `Tools/pack_contracts.py` 校验语言和主题菜单可区分、同类选项无重名、时区偏移完整、命令和包标识未遭破坏。已知错误样例由单元测试反向验证。
+- `dotnet Tests/bin/Release/net10.0/Tests.dll --v168-only` 比对所有内置资源与实际显示内容，验证首次启动、旧偏好迁移、手动固定、恢复自动和未支持语言回退。对每个界面语言与区域格式组合验证方案 JSON 及 XML 输出不变。
+- Windows WPF 回归检查语言和主题两个菜单的本地化标签、当前图标和唯一勾选。测试不修改 Windows 的显示语言、区域格式或颜色设置。
+- Windows 实机检查应覆盖浅色和深色切换、系统和应用颜色模式相反、重新激活窗口、重新启动，以及固定某一项后另一项仍跟随系统。升级检查应保留已有用户偏好。
+
 ## 印度尼西亚语回归检查
 
 `id-ID` 为内置语言。程序界面、区域格式和目标系统的安装语言分别测试。运行检查无需更改用户的 Windows 区域设置。
@@ -46,6 +55,8 @@ dotnet build Tests/WpfBindings/WpfBindings.csproj -c Release -warnaserror
 
 ## 术语和界面语境
 
+- 部署语境中的 Windows 镜像用 image，开始菜单磁贴用 tile，应答文件用 answer file，卸载应用用 uninstall。术语检查按源文和资源用途限定范围。六语镜像选择及帮助分别检查“镜像”“映像”“image”“イメージ”“이미지”“citra”。
+- 命令示例的说明可以翻译，命令行应完整保留。目录的 ProtectedTokens 同时用于静态检查、翻译导入与运行时校验。回归样例覆盖 DISM 镜像查询、/Compact、/CheckIntegrity /Verify、setup.exe /Unattend: 以及示例路径的空格与引号。
 - [远程桌面](https://support.microsoft.com/id-id/windows/experience/connectivity-networking/how-to-use-remote-desktop)使用 Desktop Jauh。安装时的通用产品密钥用于选择 SKU，和激活授权分开表述。
 - [智能应用控制](https://support.microsoft.com/id-id/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions)在部分更新后的设备上可直接重新启用。涉及重置或重装的限制仍按条件提示。
 - [Windows 默认输入法表](https://learn.microsoft.com/id-id/windows-hardware/manufacture/desktop/windows-language-pack-default-values?view=windows-11)中，尼泊尔语配置下的输入法是 Hindi Phonetic。核对输入法应匹配语言标识和完整 GUID。

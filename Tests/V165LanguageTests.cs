@@ -38,7 +38,7 @@ internal static class V165LanguageTests
         try
         {
             File.WriteAllText(path, JsonSerializer.Serialize(manifest.Where(x => x.Code is "zh-CN" or "zh-Hant" or "en-US")));
-            Check(UiText.LoadLanguageManifest(path, out _) && UiText.Languages.Count >= 6 && UiText.IsSupported("id-ID"), "older external manifest retains built-in languages");
+            Check(UiText.LoadLanguageManifest(path, out _) && UiText.BuiltInCodes.All(UiText.IsSupported) && UiText.IsSupported("id-ID"), "older external manifest retains built-in languages");
             UiText.SetLanguage("zh-CN");
             var model = new MainViewModel();
             const string secret = "OnlyForRegression!123";
@@ -163,7 +163,7 @@ internal static class V165LanguageTests
             check(key == generator.GenericInstallationKey(row.Id) && key == vm.SelectedEditionKey, "SKU key export " + row.Id);
             vm.Plan.EditionId = row.Id.ToUpperInvariant();
             check(ReferenceEquals(row, vm.SelectedEdition) && vm.SelectedEditionKey == key, "case-insensitive SKU " + row.Id);
-            foreach (string lang in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR", "id-ID" })
+            foreach (string lang in UiText.BuiltInCodes)
             {
                 UiText.SetLanguage(lang);
                 check(!string.IsNullOrWhiteSpace(UiText.Translate(vm.SelectedEdition?.Label)) &&

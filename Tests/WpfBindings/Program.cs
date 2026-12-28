@@ -32,7 +32,7 @@ internal static class Program
             var host = new CultureInfo("id-ID", false);
             CultureInfo.CurrentCulture = CultureInfo.DefaultThreadCurrentCulture = host;
             UiText.SetLanguage("id-ID");
-            if (UiText.Get("navigation.title") != "Navigasi" || UiText.Languages.Count != 6)
+            if (UiText.Get("navigation.title") != "Navigasi" || !UiText.BuiltInCodes.All(UiText.IsSupported))
                 throw new InvalidOperationException("Built-in Indonesian not active.");
         }
         var xaml = XDocument.Load(args[0]);
@@ -301,7 +301,7 @@ internal static class Program
         string previousLanguage = UiText.Language;
         try
         {
-            foreach (string language in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR", "id-ID" })
+            foreach (string language in UiText.BuiltInCodes)
             {
                 UiText.SetLanguage(language);
                 var dialog = new SettingsSearchWindow();
@@ -451,11 +451,13 @@ internal static class Program
         var exportPage = (TabItem)window.FindName("ExportPage");
         var editor = (TextBox)window.FindName("PinsExampleEditor");
         var editGroup = (StackPanel)editor.Parent;
-        var card = (Border)((StackPanel)editGroup.Parent).Parent;
+        var cardBody = (StackPanel)editGroup.Parent;
+        var card = (Border)cardBody.Parent;
         var layoutPage = pages.Items.OfType<TabItem>().Single(tab => tab.Content is ScrollViewer page && page.Content == card.Parent);
         var scroll = (ScrollViewer)layoutPage.Content;
         var originalPage = pages.SelectedItem;
         var originalPlan = vm.Plan;
+        var originalLanguage = (UiText.LanguagePreference, UiText.Language, WindowLanguage: window.Language);
         double originalHeight = window.Height;
         double originalMaxHeight = scroll.MaxHeight;
         try
@@ -466,13 +468,27 @@ internal static class Program
             plan.StartPinsJson = """{"pinnedList":[],"pinnedList":[]}""";
             vm.Plan = plan;
             window.Height = 960;
-            pages.SelectedItem = layoutPage;
-            DrainDispatcher();
-            window.UpdateLayout();
-
-            foreach (FrameworkElement expected in new FrameworkElement[] { card, editGroup, editor })
+            // Exercise both the previous default and the English Windows runner, independent
+            // of saved preferences. Wrapping and the available work area affect what fits.
+            foreach (string language in new[] { "zh-CN", "en-US" })
             {
-                scroll.MaxHeight = expected.ActualHeight + 16;
+                UiText.SetLanguage(language);
+                window.Language = XmlLanguage.GetLanguage(language);
+                pages.SelectedItem = layoutPage;
+                scroll.MaxHeight = originalMaxHeight;
+                DrainDispatcher();
+                window.UpdateLayout();
+
+                CheckPinsAtHeight(card.ActualHeight + 16);
+                CheckPinsAtHeight(card.ActualHeight - 12); // Body fits, outer border can be clipped.
+                CheckPinsAtHeight(editGroup.ActualHeight + 16);
+                CheckPinsAtHeight(editor.ActualHeight + 16);
+            }
+
+            void CheckPinsAtHeight(double limit)
+            {
+                editor.Select(0, 0);
+                scroll.MaxHeight = limit;
                 scroll.ScrollToTop();
                 DrainDispatcher();
                 pages.SelectedItem = exportPage;
@@ -501,10 +517,20 @@ internal static class Program
                 window.UpdateLayout();
 
                 var viewport = (ScrollContentPresenter)scroll.Template.FindName("PART_ScrollContentPresenter", scroll);
-                double top = expected.TranslatePoint(new Point(), viewport).Y;
-                if (pages.SelectedItem != layoutPage || top < -1 || top + expected.ActualHeight > viewport.ActualHeight + 1 ||
+                if (pages.SelectedItem != layoutPage || !editor.IsVisible ||
                     editor.SelectedText != plan.StartPinsJson || plan.StartPinsJson != """{"pinnedList":[],"pinnedList":[]}""")
-                    throw new Exception($"Export navigation clipped {expected.GetType().Name} or changed the JSON selection: top={top}, height={expected.ActualHeight}, viewport={viewport.ActualHeight}.");
+                    throw new Exception($"{UiText.Language}: export navigation changed the page, JSON or selection.");
+
+                // MaxHeight is only a ceiling. Verify the largest complete context that
+                // fits the measured viewport, including the panel inside the card padding.
+                FrameworkElement[] contexts = [card, cardBody, editGroup, editor];
+                if (contexts.Any(element => !element.IsVisible || element.ActualHeight <= 0))
+                    throw new Exception($"{UiText.Language}: Start pins layout was not measured.");
+                var expected = contexts.FirstOrDefault(element => element.ActualHeight <= viewport.ActualHeight)
+                    ?? throw new Exception($"{UiText.Language}: viewport {viewport.ActualHeight} cannot fit editor {editor.ActualHeight}.");
+                double top = expected.TranslatePoint(new Point(), viewport).Y;
+                if (top < -1 || top + expected.ActualHeight > viewport.ActualHeight + 1)
+                    throw new Exception($"{UiText.Language}: export navigation clipped {expected.GetType().Name}: top={top}, height={expected.ActualHeight}, viewport={viewport.ActualHeight}, limit={limit}.");
             }
 
             plan.StartPinsMode = InstallPlan.New().StartPinsMode;
@@ -540,6 +566,8 @@ internal static class Program
         }
         finally
         {
+            UiText.SetLanguagePreference(originalLanguage.LanguagePreference, originalLanguage.Language);
+            window.Language = originalLanguage.WindowLanguage;
             scroll.MaxHeight = originalMaxHeight;
             window.Height = originalHeight;
             vm.Plan = originalPlan;
@@ -576,7 +604,7 @@ internal static class Program
             foreach (string theme in new[] { "Light", "Dark" })
             {
                 UiTheme.Apply(theme, save: false);
-                foreach (string language in new[] { "en-US", "ja-JP", "ko-KR", "id-ID", "zh-Hant", "zh-CN" })
+                foreach (string language in UiText.BuiltInCodes.Where(code => code != "zh-CN").Append("zh-CN"))
                 {
                     UiText.SetLanguage(language);
                     DrainDispatcher();
@@ -627,7 +655,7 @@ internal static class Program
             if (ShellSettings.PinsOnce(plan) != true) throw new Exception("Start pins checkbox did not update JSON.");
             tabs.SelectedIndex = 3;
             var inspect = (Button)window.FindName("InspectWimButton");
-            foreach (var language in new[] { "en-US", "ja-JP", "ko-KR", "id-ID", "zh-Hant", "zh-CN" })
+            foreach (var language in UiText.BuiltInCodes.Where(code => code != "zh-CN").Append("zh-CN"))
             {
                 UiText.SetLanguage(language);
                 DrainDispatcher();
@@ -684,43 +712,77 @@ internal static class Program
     {
         var button = (Button)window.FindName("LanguagePickerButton");
         var menu = button.ContextMenu ?? throw new Exception("Missing language menu.");
+        var themeButton = (Button)window.FindName("ThemeToggleButton");
+        var themes = themeButton.ContextMenu ?? throw new Exception("Missing theme menu.");
         var vm = (MainViewModel)window.DataContext;
-        string previous = UiText.Language;
+        string previous = UiText.Language, preference = UiText.LanguagePreference, originalTheme = UiTheme.Preference;
         string plan = PlanStore.Serialize(vm.Plan, includeSecrets: true);
+        void VerifyMenu(ContextMenu current, string selected, Dictionary<string, string> labels)
+        {
+            current.IsOpen = true;
+            DrainDispatcher();
+            current.UpdateLayout();
+            var items = current.Items.OfType<MenuItem>().ToArray();
+            if (items.Length != labels.Count || items.Count(item => item.IsChecked) != 1)
+                throw new Exception(UiText.Language + ": expected one selected preference.");
+            foreach (var (code, text) in labels)
+            {
+                var item = items.Single(i => Equals(i.Tag, code));
+                item.ApplyTemplate();
+                var label = (TextBlock)item.Template.FindName("LanguageLabel", item);
+                var mark = (FrameworkElement)item.Template.FindName("SelectedMark", item);
+                bool active = selected == code;
+                if (item.IsChecked != active || (mark.Visibility == Visibility.Visible) != active ||
+                    !Equals(item.Header, text) || label.Text != text)
+                    throw new Exception($"{UiText.Language}/{code}: wrong label or check mark in {current.Name}.");
+            }
+            current.IsOpen = false;
+            DrainDispatcher();
+        }
         try
         {
             menu.PlacementTarget = button;
+            themes.PlacementTarget = themeButton;
             foreach (string ui in UiText.Languages.Select(item => item.Code).Append("zh-CN"))
             {
                 UiText.SetLanguage(ui);
-                menu.IsOpen = true;
-                DrainDispatcher();
-                menu.UpdateLayout();
-                var items = menu.Items.OfType<MenuItem>().ToArray();
-                if (items.Length != UiText.Languages.Count || items.Count(item => item.IsChecked) != 1)
-                    throw new Exception(ui + ": expected one selected language.");
-                foreach (var language in UiText.Languages)
+                string automatic = UiText.Get("appearance.system");
+                var languageLabels = UiText.Languages.ToDictionary(x => x.Code, x => x.MenuLabel());
+                languageLabels.Add(DisplayLanguage.SystemDefault, automatic);
+                VerifyMenu(menu, ui, languageLabels);
+                if (UiText.BuiltInCodes.Contains(ui))
                 {
-                    var item = items.Single(i => Equals(i.Tag, language.Code));
-                    item.ApplyTemplate();
-                    var label = (TextBlock)item.Template.FindName("LanguageLabel", item);
-                    var mark = (FrameworkElement)item.Template.FindName("SelectedMark", item);
-                    bool selected = language.Code == ui;
-                    if (item.IsChecked != selected || (mark.Visibility == Visibility.Visible) != selected ||
-                        !Equals(item.Header, language.MenuLabel()) || label.Text != language.MenuLabel())
-                        throw new Exception($"{ui}/{language.Code}: wrong label or selection in language menu.");
+                    UiText.SetLanguagePreference(DisplayLanguage.SystemDefault, ui);
+                    VerifyMenu(menu, DisplayLanguage.SystemDefault, languageLabels);
+                    UiText.SetLanguage(ui);
                 }
-                menu.IsOpen = false;
-                DrainDispatcher();
+                var themeLabels = new Dictionary<string, string>
+                {
+                    [UiPreferences.SystemTheme] = automatic,
+                    ["Light"] = UiText.Get("text.aa0819dfc4d8"), ["Dark"] = UiText.Get("text.a6b75d068032")
+                };
+                foreach (string theme in themeLabels.Keys)
+                {
+                    UiTheme.Apply(theme, save: false);
+                    UiTheme.RefreshSystemTheme();
+                    VerifyMenu(themes, theme, themeLabels);
+                    if (UiTheme.Preference != theme || (theme != UiPreferences.SystemTheme && UiTheme.Current != theme))
+                        throw new Exception("Automatic refresh changed a pinned theme.");
+                    var icon = theme switch { "Dark" => "ThemeMoon", "Light" => "ThemeSun", _ => "ThemeSystem" };
+                    foreach (var name in new[] { "ThemeSystem", "ThemeMoon", "ThemeSun" })
+                        if ((((FrameworkElement)window.FindName(name)).Visibility == Visibility.Visible) != (name == icon))
+                            throw new Exception("Wrong theme icon: " + theme);
+                }
             }
             if (plan != PlanStore.Serialize(vm.Plan, includeSecrets: true))
-                throw new Exception("Language menu changed the installation plan.");
-            Console.WriteLine("PASS localized language menu headers, visible labels and check marks.");
+                throw new Exception("Display preferences changed the installation plan.");
+            Console.WriteLine("PASS language and theme menus, system mode, labels, icons and single selection.");
         }
         finally
         {
-            menu.IsOpen = false;
-            UiText.SetLanguage(previous);
+            menu.IsOpen = themes.IsOpen = false;
+            UiTheme.Apply(originalTheme, save: false);
+            UiText.SetLanguagePreference(preference, previous);
             DrainDispatcher();
         }
     }
@@ -1082,7 +1144,7 @@ internal static class Program
             var status = (TextBlock)log.FindName("LogStatus");
             var intro = (TextBlock)owner.FindName("ExportIntro");
             var warning = (TextBlock)owner.FindName("ExportImportWarning");
-            foreach (string culture in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR", "id-ID" })
+            foreach (string culture in UiText.BuiltInCodes)
             {
                 UiText.SetLanguage(culture);
                 foreach (string theme in new[] { "Dark", "Light", "Dark" })
