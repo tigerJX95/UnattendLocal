@@ -9,18 +9,36 @@ function Expect-ReleaseFailure([scriptblock]$Action, [string]$Message) {
     $failed=$false; try { & $Action | Out-Null } catch { $failed=$true }
     Assert-Release $failed $Message
 }
+function Start-Sleep { param($Seconds) } # No delay in simulated API calls.
 function Reset-ReleaseTest {
+    $testState.Mode=''; $testState.Renames=0; $testState.LastId=1000
     $testState.Assets=@(); $testState.Calls=@(); $testState.AssetReads=0; $testState.AddOnRead=0
     $testState.Fail=$false; $testState.BadJson=$false; $testState.FailPost=0; $testState.Posts=0
     $release.id=101; $release.tag_name='v1.22'; $release.draft=$false; $release.immutable=$false
 }
 function New-TestAsset([string]$Name, [long]$Size=10, [string]$State='uploaded') {
-    [pscustomobject]@{ name=$Name; size=$Size; state=$State }
+    $testState.LastId++
+    [pscustomobject]@{ id=$testState.LastId; name=$Name; size=$Size; state=$State; digest=$null }
 }
 function gh {
     $cli=@($args); $testState.Calls+=, $cli; $global:LASTEXITCODE=0
     if ($testState.Fail) { $global:LASTEXITCODE=1; return '' }
     if ($testState.BadJson) { return '{broken' }
+    if ($cli -contains 'DELETE' -or $cli -contains '--clobber') { throw 'Unexpected destructive request' }
+    if ($cli -contains 'PATCH') {
+        $testState.Renames++
+        Assert-Release ($cli[3] -match '^repos/test/project/releases/assets/\d+$') 'Only rename an asset by ID'
+        $id=[long]($cli[3].Split('/')[-1])
+        $asset=@($testState.Assets | Where-Object { $_.id -eq $id })[0]
+        $finalName=$cli[5].Substring(5)
+        Assert-Release ($asset.name.StartsWith("$finalName.upload-") -and $asset.state -eq 'uploaded') 'Rename only staged uploads'
+        if ($testState.Mode -eq 'RenameRetry' -and $testState.Renames -eq 1) { $global:LASTEXITCODE=1; return 'gh: HTTP 503' }
+        if ($testState.Mode -eq 'NameConflict') { $global:LASTEXITCODE=1; return 'gh: HTTP 422' }
+        $asset.name=$finalName
+        if ($testState.Mode -eq 'RenameLost' -and $testState.Renames -eq 1) { $global:LASTEXITCODE=1; return 'gh: HTTP 504' }
+        if ($testState.Mode -eq 'WrongFinal') { $asset.size++ }
+        return ($asset | ConvertTo-Json -Compress)
+    }
     if ($cli -contains 'POST') {
         $testState.Posts++
         if ($testState.FailPost -eq $testState.Posts) { $global:LASTEXITCODE=1; return '' }
@@ -28,12 +46,24 @@ function gh {
         $url=$cli | Where-Object { $_ -like 'https://uploads.github.com/*' }
         Assert-Release ($url -like 'https://uploads.github.com/repos/test/project/releases/101/assets?name=*') 'Upload must use the fixed release ID'
         $file=Get-Item -LiteralPath $cli[[array]::IndexOf($cli,'--input')+1]
-        $asset=New-TestAsset $file.Name $file.Length
+        $stage=[uri]::UnescapeDataString(($url -split '\?name=')[-1])
+        Assert-Release ($stage.StartsWith("$($file.Name).upload-") -and $stage -match '\.upload-[0-9a-f]{32}$') 'Stage away from the final EXE name'
+        Assert-Release ($stage -notin @($testState.Assets | ForEach-Object { $_.name })) 'Never reuse a reserved name'
+        if ($testState.Mode -eq 'Denied') { $global:LASTEXITCODE=1; return 'gh: HTTP 403' }
+        $asset=New-TestAsset $stage $file.Length
+        $asset.digest='sha256:'+(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
         $testState.Assets+=,$asset
+        if ($testState.Mode -eq 'WrongHash') { $asset.digest='sha256:bad' }
+        if ($testState.Mode -eq 'WrongId') { return (@{name=$stage;id=42} | ConvertTo-Json -Compress) }
+        if ($testState.Mode -eq 'Exhausted' -or ($testState.Mode -eq 'Starter' -and $testState.Posts -eq 1)) {
+            $asset.state='starter'; $asset.digest=$null; $global:LASTEXITCODE=1; return 'gh: HTTP 504'
+        }
+        if ($testState.Mode -eq 'PostLost' -and $testState.Posts -eq 1) { $global:LASTEXITCODE=1; return 'gh: HTTP 504' }
         return ($asset | ConvertTo-Json -Compress)
     }
     if ($cli[1] -like '*/assets?*') {
         Assert-Release ($cli -contains '--paginate' -and $cli -contains '--slurp') 'Read all asset pages'
+        if ($testState.Mode -eq 'MalformedPage') { return '[{}]' }
         $testState.AssetReads++
         if ($testState.AddOnRead -eq $testState.AssetReads) { $testState.Assets+=,(New-TestAsset 'manual.exe') }
         $all=@($testState.Assets)
@@ -63,6 +93,11 @@ try {
         Reset-ReleaseTest; $testState.Assets=@($asset)
         Expect-ReleaseFailure { Get-ReleaseBuildDecision 'test/project' 101 'v1.22' } 'Incomplete EXE must stop rather than compile'
     }
+    Reset-ReleaseTest
+    $duplicate=New-TestAsset 'file.txt'
+    $testState.Assets=@($duplicate,$duplicate)
+    Expect-ReleaseFailure { Get-ReleaseBuildDecision 'test/project' 101 'v1.22' } 'Ambiguous asset IDs must fail closed'
+    Assert-Release ($testState.Posts -eq 0) 'Ambiguous assets must not cause uploads'
     foreach($kind in 'Fail','BadJson','draft','immutable','tag','id') {
         Reset-ReleaseTest
         switch($kind) { 'Fail' {$testState.Fail=$true}; 'BadJson' {$testState.BadJson=$true}; 'draft' {$release.draft=$true}; 'immutable' {$release.immutable=$true}; 'tag' {$release.tag_name='v9.9'}; 'id' {$release.id=102} }
@@ -90,6 +125,28 @@ try {
     Reset-ReleaseTest; $testState.AddOnRead=3
     Publish-ReleaseExecutables 'test/project' 101 'v1.22' $root
     Assert-Release ($testState.Posts -eq 1) 'Manual EXE racing the second upload must stop further writes'
+    Assert-Release ($testState.Renames -eq 0) 'Do not publish over a manual EXE after staging'
+    foreach ($mode in 'Starter','PostLost','RenameLost','RenameRetry') {
+        Reset-ReleaseTest; $testState.Mode=$mode
+        Publish-ReleaseExecutables 'test/project' 101 'v1.22' $root
+        $expectedPosts=2; $expectedRenames=2
+        if ($mode -eq 'Starter') {
+            $expectedPosts++
+            Assert-Release ($testState.Assets[0].state -eq 'starter') 'Leave incomplete temporary assets untouched'
+        }
+        if ($mode -eq 'RenameRetry') { $expectedRenames++ }
+        Assert-Release ($testState.Posts -eq $expectedPosts -and $testState.Renames -eq $expectedRenames) "Bounded reconciliation: $mode"
+        Assert-Release (@($testState.Assets | Where-Object { $_.name -match '\.exe$' -and $_.state -eq 'uploaded' }).Count -eq 2) "Confirm both EXEs: $mode"
+    }
+    foreach ($mode in 'Exhausted','Denied','NameConflict','WrongHash','WrongId','WrongFinal','MalformedPage') {
+        Reset-ReleaseTest; $testState.Mode=$mode
+        Expect-ReleaseFailure { Publish-ReleaseExecutables 'test/project' 101 'v1.22' $root } "Must fail safely: $mode"
+        $expectedPosts=1; $expectedRenames=0
+        if ($mode -eq 'Exhausted') { $expectedPosts=3 }
+        if ($mode -eq 'MalformedPage') { $expectedPosts=0 }
+        if ($mode -in 'NameConflict','WrongFinal') { $expectedRenames=1 }
+        Assert-Release ($testState.Posts -eq $expectedPosts -and $testState.Renames -eq $expectedRenames) "Stop on error: $mode"
+    }
     Reset-ReleaseTest; $testState.FailPost=2
     Expect-ReleaseFailure { Publish-ReleaseExecutables 'test/project' 101 'v1.22' $root } 'Upload failure must be surfaced'
     Assert-Release ($testState.Assets.Count -eq 1) 'Successful first upload must not be deleted after a later failure'
