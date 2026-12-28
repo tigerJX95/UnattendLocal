@@ -9807,7 +9807,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "8f8a242f6c205733345b568bc51606a06d56209eb974679bb356819993d373e9",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "netsh wlan export profile key=clear"
+    ]
   },
   "text.29e848124771": {
     "Source": "自动连接的无线配置名称需与 SSID 一致。请调整配置名称，或将 XML 的 connectionMode 设为 manual 后在目标系统手动连接。",
@@ -12785,7 +12787,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "bed01b8350d078d8eed1c2093c72fdec14829b76c879f3e1b437d22fbbcd9751",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "netsh wlan export profile key=clear"
+    ]
   },
   "text.7585399b0923": {
     "Source": "无线网络配置方式",
@@ -41516,5 +41520,21 @@
     ],
     "RawArgs": [],
     "SourceHash": "d8e001d3fe9cf709b15c7b43e2ccfb5a760719fd19e95e6b93b8cecd927ba517"
+  },
+  "appearance.system": {
+    "Source": "跟随系统",
+    "Contexts": [
+      "Desktop/MainWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "SourceHash": "217cfe7db1e3d10a734f5a0342df7977e5c1eb3c8906b28716732f72330cf181"
+  },
+  "appearance.theme": {
+    "Source": "界面主题",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "SourceHash": "8f29293906e72525a6ceb8dce2930e9c9dc11a6e714915f9c01ace13d8f21288"
   }
 }

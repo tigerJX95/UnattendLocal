@@ -2,13 +2,13 @@
 
 **简体中文** | [English](README_EN.md) · [参与翻译](Localization/README.md)
 
-## V1.67 本地 WIM 只读检查与部署选项增强
+## V1.68 界面语言和主题默认跟随系统
 
-- 在「镜像与分区」中只读检查本地 WIM，按索引或映像名称核对方案，查看各版本的架构、展开空间、日期和语言。
-- 配置了首次登录命令且无法确认账户具有管理员权限时，「检查与导出」会提示核对权限。开始菜单支持仅在首次应用布局时设置固定项。笔记本可分别设置接电和使用电池时的合盖动作。
-- 修复设置搜索时列表闪白、超限方案保存后无法重新打开、安装日志读取失败后旧内容容易被误认等问题。完善六语提示和脚本另存筛选器。
+- 首次启动时，工具使用当前用户的 Windows 显示语言和应用颜色模式。升级时保留已有的语言和主题选择。
+- 右上角的语言和主题菜单可以分别选择「跟随系统」或固定选项。例如，可以固定简体中文，让主题自动切换深浅色。
+- 调整工具界面不会改变安装方案、目标 Windows 的语言和配色，也不会改写生成的 XML。
 
-[功能说明](docs/V167.md) · [版本记录](CHANGELOG.md)
+[语言和主题设置](docs/Localization.md) · [版本记录](CHANGELOG.md)
 
 ## 💡 开发初衷
 
@@ -37,7 +37,7 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 ## ✨ 主要功能
 
-- 即时切换简体中文、繁体中文、英语、日语、韩语和印度尼西亚语界面。语言资源独立存放，支持增量翻译维护。
+- 支持简体中文、繁体中文、英语、日语、韩语和印度尼西亚语。切换语言时保留尚未保存的配置。
 
 - 按目标网卡 MAC 分别配置静态 IPv4 / IPv6，可同时启用双栈；指定地址、前缀、网关和 DNS，IPv4 在同一框填写子网掩码或 /前缀长度。
 
@@ -63,12 +63,12 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 ## 📦 下载与使用
 
-已发布版本可从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载。V1.67 的程序文件及运行要求如下。
+已发布版本可从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载。V1.68 的程序文件及运行要求如下。
 
 | 程序文件 | 运行要求 |
 | --- | --- |
-| `UnattendLocal_V1.67_x64_SelfContained.exe` | 内含 .NET 运行时，无需单独安装。 |
-| `UnattendLocal_V1.67_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
+| `UnattendLocal_V1.68_x64_SelfContained.exe` | 内含 .NET 运行时，无需单独安装。 |
+| `UnattendLocal_V1.68_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
 
 两个版本提供相同的功能。
 
@@ -197,7 +197,7 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 使用 Visual Studio 2026 与 .NET 10 SDK，安装“.NET 桌面开发”，打开仓库根目录的 `UnattendLocal.sln`。四个项目为 Desktop、Core、vendor/UnattendGenerator、Tests，默认将 Desktop 设为启动项目。
 
-在 Windows 上运行源码根目录的 `build.cmd`，可生成 x64 自包含版和依赖框架版 EXE。默认输出到源码目录旁的 `UnattendLocal-release/v1.67`。
+在 Windows 上运行源码根目录的 `build.cmd`，可生成 x64 自包含版和依赖框架版 EXE。默认输出到源码目录旁的 `UnattendLocal-release/v1.68`。
 
 也可在源码根目录手动执行：
 

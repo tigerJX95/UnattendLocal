@@ -1454,7 +1454,7 @@
   "text.8efdfa24f05f": "Latar belakang desktop warna solid",
   "text.cc5ab3f3f442": "Pilih warna umum atau masukkan enam digit heksadesimal dalam format #RRGGBB, misalnya #003366. Huruf besar dan kecil serta spasi di awal dan akhir diterima. Saat membuat file, aplikasi menyeragamkan huruf menjadi huruf besar. Hanya warna RGB tanpa transparansi yang diterima. Nama warna, bentuk singkat, transparansi, dan skrip tidak diterima. Kotak warna hanya menampilkan pratinjau warna pilihan tanpa mengubah latar belakang komputer saat ini atau menampilkan desktop Windows target yang sebenarnya.",
   "text.2a2fc47e77a2": "Mode skema warna Windows",
-  "text.a40d808f5727": "Secara default, skema warna Windows target tetap digunakan tanpa menimpa pengaturan dalam kelompok ini. Dalam mode kustom, atur mode terang atau gelap untuk sistem dan aplikasi, warna aksen, serta tiga sakelar. Status nonaktif tiap sakelar juga ditulis secara eksplisit. Saat beralih kembali ke mode bawaan atau memulihkan rekomendasi, nilai yang diisi disimpan tetapi tidak digunakan saat membuat file. Halaman ini mengatur tampilan awal Windows target secara terpisah dari tema alat yang diubah melalui ikon bulan atau matahari di bagian atas.",
+  "text.a40d808f5727": "Secara default, skema warna Windows target tetap digunakan tanpa menimpa pengaturan dalam kelompok ini. Dalam mode kustom, atur mode terang atau gelap untuk sistem dan aplikasi, warna aksen, serta tiga sakelar. Status nonaktif tiap sakelar juga ditulis secara eksplisit. Saat beralih kembali ke mode bawaan atau memulihkan rekomendasi, nilai yang diisi disimpan tetapi tidak digunakan saat membuat file. Halaman ini mengatur tampilan awal Windows target secara terpisah dari tema aplikasi ini.",
   "text.fa52d383c4ae": "Mode warna sistem",
   "text.3a33ce5010a3": "Pilih mode terang atau gelap untuk antarmuka sistem seperti menu Mulai dan taskbar. Dalam mode sistem terang, warna aksen tidak diterapkan pada menu Mulai dan taskbar. Pilihan terkait disimpan dan dipulihkan saat beralih kembali ke mode gelap. Mode warna aplikasi dipilih secara terpisah dan boleh berbeda dari mode sistem.",
   "text.753c05f80981": "Mode warna aplikasi",
@@ -2391,7 +2391,7 @@
   "text.830c2c848d23": "Tampilan terbaik mengaktifkan ke-17 efek. Performa terbaik menonaktifkan ke-17 efek, termasuk penghalusan font dan gambar mini file. Pengaturan diterapkan pada sistem yang akan diinstal.",
   "text.43db74e948e0": "Efek yang dicentang akan aktif dan yang tidak dicentang akan nonaktif. Awalnya, tidak ada efek yang dicentang. Pilih sendiri atau centang semua, lalu hapus centang efek yang tidak diperlukan. Pilihan dipertahankan saat beralih mode.",
   "text.4cb39deee4bb": "Atur warna awal Windows setelah penginstalan. Secara default, skema warna sistem tetap digunakan. Dalam mode kustom, Anda dapat memilih mode terang atau gelap secara terpisah untuk sistem dan aplikasi.",
-  "text.d817a5bb7c6f": "Halaman ini mengatur Windows tujuan. Ikon bulan atau matahari di bagian atas mengatur tema tampilan alat ini.",
+  "text.d817a5bb7c6f": "Halaman ini mengatur tampilan Windows tujuan. Untuk mengubah tema aplikasi ini, gunakan menu tema di bagian atas.",
   "text.fce296716684": "Warna aksen umum",
   "text.ee4f22989f26": "Atau masukkan warna kustom (#RRGGBB)",
   "text.a337b93d02d0": "Pilih warna aksen Windows",
@@ -4400,5 +4400,7 @@
   "wimInfo.copied": "Disalin ke clipboard",
   "wimInfo.copyFailed": "Tidak dapat mengakses clipboard. Coba lagi.",
   "wimInfo.previous": "File gagal dibaca. Citra sebelumnya masih ditampilkan.",
-  "wimInfo.hint": "Waktu ditampilkan dalam zona waktu lokal. Tanda — berarti tidak tersedia. Klik kanan untuk menyalin."
+  "wimInfo.hint": "Waktu ditampilkan dalam zona waktu lokal. Tanda — berarti tidak tersedia. Klik kanan untuk menyalin.",
+  "appearance.system": "Ikuti pengaturan sistem",
+  "appearance.theme": "Tema aplikasi"
 }

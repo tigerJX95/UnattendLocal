@@ -61,7 +61,7 @@ internal static class WimInspectionTests
         string prior = UiText.Language;
         try
         {
-            foreach (var language in new[]{"zh-CN","zh-Hant","en-US","ja-JP","ko-KR","id-ID"})
+            foreach (var language in UiText.BuiltInCodes)
             {
                 UiText.SetLanguage(language);
                 Check(row.Cells.Length == 6 && row.RowText.Split('\t').SequenceEqual(row.Cells), "ordered clipboard row");

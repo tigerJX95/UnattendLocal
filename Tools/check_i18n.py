@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from localization import safe_text, valid_name, valid_code
 from check_indonesian import check as check_indonesian
+from pack_contracts import BASELINE, builtin_codes, contract_errors
 
 base = Path(__file__).resolve().parents[1] / 'Localization' / 'Resources'
 errors = []
@@ -31,7 +32,9 @@ catalog, manifest, state, zh = (load(n) for n in ('catalog.json', 'languages.jso
 if not isinstance(catalog, dict) or not isinstance(manifest, list) or not isinstance(state, dict) or not isinstance(zh, dict):
     sys.exit('Required i18n files invalid; ' + '; '.join(errors))
 keys = set(catalog)
-required_languages = {'zh-CN', 'zh-Hant', 'en-US', 'ja-JP', 'ko-KR', 'id-ID'}
+required_languages = builtin_codes(catalog)
+if not BASELINE <= required_languages:
+    errors.append('Missing built-in language menu labels: ' + str(sorted(BASELINE - required_languages)))
 codes = []
 for item in manifest:
     if not isinstance(item, dict): errors.append('Invalid language item'); continue
@@ -59,8 +62,6 @@ for code in codes:
         if sorted(placeholder.findall(value)) != sorted(placeholder.findall(source)):
             errors.append(f'{code}: placeholders differ: {key}')
         if entry.get('Opaque') and value != entry['Source']: errors.append(f'{code}: opaque resource modified: {key}')
-        if code == 'en-US' and not entry.get('Opaque') and re.search(r'[\u4e00-\u9fff]', value):
-            errors.append(f'{code}: untranslated Chinese text: {key}')
         if any(t not in value for t in (entry.get('ProtectedTokens') or [])):
             errors.append(f'{code}: protected token missing: {key}')
         patterns = entry.get('FilterPatterns')
@@ -74,6 +75,8 @@ for code in codes:
                 for i,(left,right) in enumerate(zip(original,translated),1):
                     if sorted(placeholder.findall(left))!=sorted(placeholder.findall(right)) or ('：' in left and ':' not in right and '：' not in right):
                         errors.append(f'{code}: structured line {i}: {key}')
+    if code in required_languages and not missing and set(zh) == keys and all(isinstance(v, str) for v in zh.values()) and all(isinstance(v, dict) for v in catalog.values()):
+        errors.extend(contract_errors(code, data, zh, catalog))
     print(f'{code}: {len(keys & data.keys())}/{len(keys)} translated keys ({len(keys & data.keys())/max(len(keys),1):.1%})')
     if code in required_languages - {'zh-CN'}:
         review=state.get(code)

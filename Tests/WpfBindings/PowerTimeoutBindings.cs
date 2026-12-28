@@ -55,7 +55,7 @@ internal static class PowerTimeoutBindings
             lidAc.SetCurrentValue(ComboBox.SelectedValueProperty, "0");
             lidDc.SetCurrentValue(ComboBox.SelectedValueProperty, "1");
             drain();
-            foreach (string language in new[] { "en-US", "ja-JP", "ko-KR", "id-ID", "zh-Hant", "zh-CN" })
+            foreach (string language in UiText.BuiltInCodes.Where(code => code != "zh-CN").Append("zh-CN"))
             {
                 UiText.SetLanguage(language);
                 drain();

@@ -6,15 +6,32 @@ namespace UnattendLocal.Desktop;
 
 public static class UiTheme
 {
+    public static string Preference { get; private set; } = UiPreferences.SystemTheme;
     public static string Current { get; private set; } = "Light";
+
     public static bool Apply(string theme, bool save = true)
     {
-        Current = theme == "Dark" ? "Dark" : "Light";
+        if (!UiPreferences.ValidTheme(theme)) return false;
+        Preference = theme;
+        SetPalette(UiPreferences.ResolveTheme(theme, theme != UiPreferences.SystemTheme || WindowsDisplay.AppsUseLightTheme));
+        return !save || UiPreferences.Save(theme);
+    }
+
+    public static void RefreshSystemTheme()
+    {
+        if (Preference == UiPreferences.SystemTheme)
+            SetPalette(UiPreferences.ResolveTheme(Preference, WindowsDisplay.AppsUseLightTheme));
+    }
+
+    private static void SetPalette(string theme)
+    {
+        if (Current == theme) return;
+        Current = theme;
         Application.Current.Resources.MergedDictionaries[0] = new ResourceDictionary
         { Source = new Uri($"/UnattendLocal;component/Themes/{Current}.xaml", UriKind.Relative) };
         foreach (Window window in Application.Current.Windows) UpdateTitleBar(window);
-        return !save || UiPreferences.Save(Current);
     }
+
     public static void UpdateTitleBar(Window window)
     {
         var handle = new WindowInteropHelper(window).Handle;

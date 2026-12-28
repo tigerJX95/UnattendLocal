@@ -48,7 +48,7 @@ jobs:
           from pathlib import Path
           names = Path(os.environ['RUNNER_TEMP'], 'changed-paths.bin').read_bytes().split(b'\0')
           relevant = any(
-              n.startswith((b'Localization/', b'Desktop/', b'Tests/', b'Core/', b'Tools/'))
+              n.startswith((b'Localization/', b'Desktop/', b'Tests/', b'Core/', b'Tools/', b'vendor/UnattendGenerator/resource/'))
               or n in (
                   b'verify.ps1',
                   b'.github/workflows/i18n-check.yml',
@@ -100,7 +100,10 @@ jobs:
       - name: Verify built-in languages, cross-language redaction and pack validation
         shell: pwsh
         run: dotnet Tests/bin/Release/net10.0/Tests.dll --v165-only
-      - name: Verify six-language diagnostics and deployment options
+      - name: Verify default and explicit display preferences across every UI and regional format
+        shell: pwsh
+        run: dotnet Tests/bin/Release/net10.0/Tests.dll --v168-only
+      - name: Verify localized diagnostics and deployment options
         shell: pwsh
         run: dotnet Tests/bin/Release/net10.0/Tests.dll --v167-only
       - name: Build WPF regression runner

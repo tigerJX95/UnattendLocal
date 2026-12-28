@@ -28,7 +28,7 @@ internal static class V167Tests
         var original = UiText.Language;
         try
         {
-            foreach (string code in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP", "ko-KR", "id-ID" })
+            foreach (string code in UiText.BuiltInCodes)
             {
                 UiText.SetLanguage(code);
                 string example = Regex.Match(UiText.Get("text.1d216a991195"), @"[0-9A-Fa-f]{2}(?:-[0-9A-Fa-f]{2})+").Value;
@@ -60,7 +60,7 @@ internal static class V167Tests
                     xml.SelectSingleNode("//SupportURL")!.InnerText == "https://example.com/support", "OEM example");
                 Check(UiText.Translate(UiText.Format("v167.presetTitle", QuickPresets.Minimal)) ==
                     string.Format(UiText.Get("v167.presetTitle"), UiText.Translate(QuickPresets.Minimal)), "preset title");
-                var sep = code is "id-ID" or "en-US" or "ko-KR" ? ", " : "、";
+                var sep = code is "zh-CN" or "zh-Hant" or "ja-JP" ? "、" : ", ";
                 Check(UiText.Translate(UiText.Join("、", new[] { "x1", "x2" })) == "x1" + sep + "x2", code + " list");
             }
         }
