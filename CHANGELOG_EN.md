@@ -13,6 +13,8 @@
 
 ### Fixes
 
+- Corrected English terms for installation images, answer files, Start tiles and app removal. Help in all six languages now describes read-only local WIM inspection and includes a DISM example with a replaceable path.
+- Fixed spacing and argument errors in DISM and Windows Setup examples. Language pack validation and regression tests now check the command syntax.
 - Restored the exact command `netsh wlan export profile key=clear` in the English Wi-Fi profile message and clarified that the exported key is stored in plain text. Language pack validation now protects the command.
 - Clarified English descriptions of the Sticky Keys shortcut, modifier lock, taskbar icon and system sounds. Explained the machine-wide scope of the AutoRun policy and corrected the AppLocker rule collection count and script merge warnings.
 

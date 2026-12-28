@@ -55,6 +55,8 @@ dotnet build Tests/WpfBindings/WpfBindings.csproj -c Release -warnaserror
 
 ## 术语和界面语境
 
+- 部署语境中的 Windows 镜像用 image，开始菜单磁贴用 tile，应答文件用 answer file，卸载应用用 uninstall。术语检查按源文和资源用途限定范围。六语镜像选择及帮助分别检查“镜像”“映像”“image”“イメージ”“이미지”“citra”。
+- 命令示例的说明可以翻译，命令行应完整保留。目录的 ProtectedTokens 同时用于静态检查、翻译导入与运行时校验。回归样例覆盖 DISM 镜像查询、/Compact、/CheckIntegrity /Verify、setup.exe /Unattend: 以及示例路径的空格与引号。
 - [远程桌面](https://support.microsoft.com/id-id/windows/experience/connectivity-networking/how-to-use-remote-desktop)使用 Desktop Jauh。安装时的通用产品密钥用于选择 SKU，和激活授权分开表述。
 - [智能应用控制](https://support.microsoft.com/id-id/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions)在部分更新后的设备上可直接重新启用。涉及重置或重装的限制仍按条件提示。
 - [Windows 默认输入法表](https://learn.microsoft.com/id-id/windows-hardware/manufacture/desktop/windows-language-pack-default-values?view=windows-11)中，尼泊尔语配置下的输入法是 Hindi Phonetic。核对输入法应匹配语言标识和完整 GUID。

@@ -65,7 +65,10 @@
       "Desktop/MainWindow.xaml"
     ],
     "RawArgs": [],
-    "SourceHash": "25a723391dd5b330acf73294150f9035f565ffdfdf6db17b3f82234cf818b1df"
+    "SourceHash": "25a723391dd5b330acf73294150f9035f565ffdfdf6db17b3f82234cf818b1df",
+    "ProtectedTokens": [
+      "/bootex"
+    ]
   },
   "v160.pe.bootexLayout": {
     "Source": "请求写入 Windows UEFI CA 2023 引导文件时，请选择固定 UEFI / GPT 布局，或关闭该选项。",
@@ -3214,7 +3217,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "917fb84d9bab9c5ea6023d50ae3355be4a5753c35cd30ba964c87236eddeb13d",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "WinRE"
+    ]
   },
   "text.a30b550e7619": {
     "Source": "ARM64 自动分区必须使用 UEFI / GPT。",
@@ -5870,7 +5875,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "600f223d467de4a108703072bd745a8df725c431639093498d3016165bb1ba05",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "pinnedList"
+    ]
   },
   "text.125c1476143d": {
     "Source": "pinnedList 中的每项必须是应用对象。",
@@ -5879,7 +5886,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "125c1476143d38de9be1bae6a39c2161f2b10541302107607d98100e7e603319",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "pinnedList"
+    ]
   },
   "message.45812d9f6ec8": {
     "Source": "{0} 必须是非空字符串。",
@@ -7353,7 +7362,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "09d2bd1db477f57eee0545a160326676920003db64002d84fbe56834c5a5f64d",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "boot.wim"
+    ]
   },
   "text.3879e9cf40c4": {
     "Source": "驱动目录列表为空或过长；最多 8 行，每个目录最长 259 字符。",
@@ -8461,7 +8472,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "66cbc073449683b81f211f418760d7ba3531c489ac73f87565b7962e7f058fa7",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "setup.exe /Unattend:D:\\notautounattend.xml"
+    ]
   },
   "text.db75fd2bcffb": {
     "Source": "autounattend.xml 位于介质根目录时，Windows 安装程序可能自动读取。使用前须核对全部配置及磁盘操作。",
@@ -10439,7 +10452,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "8072410d481be5db6a6acd149ac1e1125bef159018b7ecb068fc10f4db3de12d",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "/Compact"
+    ]
   },
   "text.aeed9b0d0e0e": {
     "Source": "原 XML 的镜像应用脚本未指定 /Compact；保留原参数，暂不可在界面修改",
@@ -10448,7 +10463,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "aeed9b0d0e0e32fe5fe984e96fbe2c1ff76cc4d5d7da22e5c555802390271a68",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "/Compact"
+    ]
   },
   "text.b37c0d8efaf5": {
     "Source": "原 XML 使用自定义安装/压缩脚本，状态未完全识别；保留原参数，暂不可在界面修改",
@@ -10538,7 +10555,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "83a108bf06cea58f2eedd02e9d08663284892956a4e0b1f1b19b4447d19bff52",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "/Compact"
+    ]
   },
   "text.f2017b8b6b55": {
     "Source": "CompactOS 由导入 XML 的安装/压缩脚本控制。仅完整匹配本程序生成流程的 PE XML 支持编辑；其他脚本保留原参数。",
@@ -13163,7 +13182,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "e8e06ae006977b28c6a17f2f0594c6daea8c512cacb103ea87a9776e38e96f2e",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "powercfg /list"
+    ]
   },
   "text.e29e6d26542e": {
     "Source": "在 specialize 阶段设置 Microsoft-Windows-ErrorReportingCore/DisableWER，0 表示启用，1 表示禁用。启用不代表未经同意强制上传所有报告，具体收集和发送仍受 Windows、组织策略及用户设置影响。禁用可能减少故障报告及解决方案信息，不等于关闭事件日志、所有诊断数据或第三方应用报告。不停用或卸载服务，不修改当前电脑；选择不指定只影响本次输出。",
@@ -13337,7 +13358,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "4f318d67142c603a6b89bbbc0c5478424375f393af6ee15b89adad7a18369bc5",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "setup.exe /Unattend:D:\\notautounattend.xml"
+    ]
   },
   "text.6e37987f9baa": {
     "Source": "导出与安装",
@@ -13355,7 +13378,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "1c582b61e6ae18e9a008ca248fb1ddd5e16a407527dbfde55f76af99b385ecb7",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "notautounattend.xml"
+    ]
   },
   "text.f7a618418a03": {
     "Source": "方案保存与载入",
@@ -13465,7 +13490,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "d6eaeb3d5c9e7192c2b6e1013c762a58a05bf54b56ed955cd838d58db98c4098",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "/Compact"
+    ]
   },
   "text.e0458a35f06e": {
     "Source": "镜像选择",
@@ -13483,7 +13510,10 @@
     ],
     "RawArgs": [],
     "SourceHash": "85dea54e4351e35b65c044a2cf1c17dd105e753cce8e7709c188efbd638782ab",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "WIM",
+      "DISM /Get-ImageInfo"
+    ]
   },
   "text.998f70399011": {
     "Source": "额外 XML 组件",
@@ -13809,7 +13839,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "188833532294ab474e7549ccf96d662e1a64aa2bb6571b88e2ab0e2e292d2f33",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "Export-StartLayout"
+    ]
   },
   "text.ad65473f6c93": {
     "Source": "配置初始固定应用，可使用默认、全部移除或从 Windows 11 的 Export-StartLayout 导出的 JSON。JSON 根对象须包含 pinnedList 数组。Windows 10 忽略此设置。此选项不卸载应用，安装后可增删固定项。将来使用应用移除设置时，默认固定项可能仍留下已移除应用的入口。",
@@ -13818,7 +13850,10 @@
     ],
     "RawArgs": [],
     "SourceHash": "ad65473f6c93e3469df77bb750b38a8b596c998fa9f129b0a88bd28ac4a7c9f3",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "Export-StartLayout",
+      "pinnedList"
+    ]
   },
   "text.6013f1987fd7": {
     "Source": "隐藏 Windows 11 的新闻和天气小组件入口，通过安装阶段的策略设置完成。取消时沿用 Windows 默认，不生成反向启用策略。",
@@ -17339,7 +17374,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "942ce0a533b0584cd4aef08504b5eee10e9d19fa4ef5ce99908f7725234a7bea",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "notautounattend.xml"
+    ]
   },
   "text.fe2c43d1ceaf": {
     "Source": "检查并导出 autounattend.xml；自动磁盘操作会要求再次核对目标。",
@@ -18484,7 +18521,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "ef1ac524438a12da166191316272be6547783effadbfaba183dc258721dfc9cc",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "WinRE"
+    ]
   },
   "text.75d931e24a70": {
     "Source": "危险：安装时可能删除数据",
@@ -19717,7 +19756,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "18646a49a1056ebef066b89606c04dcc15227fb436bdbd42770bed3d51283833",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "notautounattend.xml"
+    ]
   },
   "text.7e8b1403f3e1": {
     "Source": "iso 光盘 虚拟机 挂载 应答文件",
@@ -21404,7 +21445,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "5f4ea9695ee46a6b5b8ecfe9f90ec5704e1d8af114f211ae118e773b5fc67a58",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "boot.wim"
+    ]
   },
   "text.9fabc9a3e5b1": {
     "Source": "原 XML 的驱动或 PE 流程未完整映射，目录设置只读；请核对配置方案页的导入说明。",
@@ -21431,7 +21474,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "8593e887af1469ad31cc3aa0fa7728ede2dc1715dcb7b34ad581a0db327b5ad8",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "DISM /Get-ImageInfo /ImageFile:\"D:\\sources\\install.wim\""
+    ]
   },
   "text.14f015b65dc9": {
     "Source": "CompactOS 压缩 Windows 系统文件以减少磁盘占用，不压缩整个磁盘，也不改变分区配置。常规安装使用 Windows Setup 设置；PE 安装在释放镜像时应用。此项不依赖首次自动登录。",
@@ -21503,7 +21548,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "56c3c5884a6bc11c625ad68d179c5fa13c6c560769ff6dde6d630974be7f8a8e",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "WinRE"
+    ]
   },
   "text.9f82cc82249d": {
     "Source": "仅支持 ASCII 的 DiskPart 命令，每行最多 160 字符、最多 512 行。不支持 CMD / PowerShell、变量、特殊运算符或 noerr。S/W/R 盘符只影响 Windows PE；安装后的系统盘符由 Windows 决定。此项不检测实际磁盘与启动环境。",
@@ -22955,7 +23002,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "66cc5b448b88a416dd7b3af3dabd83da6361a26c833d473d8879609e30f441c9",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "Export-StartLayout"
+    ]
   },
   "text.361115b31800": {
     "Source": "　　配置首次显示的固定应用；Windows 10 忽略此项。移除固定项不会卸载应用，之后可自行增删。",
@@ -22973,7 +23022,10 @@
     ],
     "RawArgs": [],
     "SourceHash": "eb03d17557077c2e7b64e7b3384fa8f6da185c71a37ae39798312c307477a818",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "Export-StartLayout",
+      "pinnedList"
+    ]
   },
   "text.647496815020": {
     "Source": "导入 JSON…",
@@ -23576,7 +23628,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "9900590a21cbad0e052ce4692ca738aae5135588fd12da07e2a8f6445682d681",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "notautounattend.xml"
+    ]
   },
   "text.c5457734c640": {
     "Source": "导出前检查",
@@ -37035,7 +37089,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "c1adfb48de869dcd1bdab9627f1e75caf17ed6deda5468c02346d63f1012027e",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "/Compact"
+    ]
   },
   "v131.compact.disabled": {
     "Source": "PE 释放镜像时不请求 CompactOS 压缩；不会解压镜像中已有的压缩文件",
@@ -37055,7 +37111,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "62a97649c9896707e7d96d48430789e2ba3117f1b87d7bbcd14c92c2b084f6be",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "/Compact"
+    ]
   },
   "v131.compact.shared": {
     "Source": "此处为常规安装与 PE 脚本安装共用的压缩设置，无需另写脚本。",
@@ -37117,7 +37175,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "ac4d793c5e8deee7e561c1a1fad2f2b6aa39d9b1523aee2a1cf5e9129dd569d1",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "/CheckIntegrity /Verify"
+    ]
   },
   "v132.integrity.warning": {
     "Source": "已关闭释放阶段的完整性校验。仅用于来源可信且已自行核验的镜像；成功释放不代表镜像内容完整。修改后须重新确认清盘。",
@@ -37137,7 +37197,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "bad7da336426740275371c60f7c32764b4f43bf39c73b215aac2cbeccc539421",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "/CheckIntegrity /Verify"
+    ]
   },
   "v132.integrity.off": {
     "Source": "镜像完整性校验：关闭（仍核对索引、架构与磁盘）",
@@ -37241,7 +37303,9 @@
     ],
     "RawArgs": [],
     "SourceHash": "bec5d41ed1be60e3df154a01d5ed2a43401935392fb200caadd8b33549f97f11",
-    "ProtectedTokens": []
+    "ProtectedTokens": [
+      "WinRE"
+    ]
   },
   "v133.search.enablePe": {
     "Source": "；已定位到 PE 脚本安装开关，请先启用后再定位此项。",

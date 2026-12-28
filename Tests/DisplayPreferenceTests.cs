@@ -87,6 +87,22 @@ internal static class DisplayPreferenceTests
                     Check(UiText.IsValidEntry(entry.Key, entry.Value), code + " " + entry.Key);
                     Check(IgnoreLayout(UiText.Get(entry.Key)) == IgnoreLayout(entry.Value), code + " rendered " + entry.Key);
                 }
+                // Exercise both rendered help and the validator used for imported language packs.
+                foreach (var (key, token, broken) in new[]
+                {
+                    ("text.85dea54e4351", "DISM /Get-ImageInfo", "DISM / Get-ImageInfo"),
+                    ("text.85dea54e4351", "WIM", ""),
+                    ("text.75629fb37adc", @"DISM /Get-ImageInfo /ImageFile:""D:\sources\install.wim""", "DISM /Get-ImageInfo / ImageFile:"),
+                    ("text.4f318d67142c", @"setup.exe /Unattend:D:\notautounattend.xml", "setup.exe/Unattend:"),
+                    ("text.66cbc0734496", "setup.exe /Unattend:", "setup.exe/Unattend:"),
+                    ("text.8072410d481b", "/Compact", "/ Compact"),
+                    ("v132.integrity.help", "/CheckIntegrity /Verify", "/CheckIntegrity / Verify")
+                })
+                {
+                    Check(UiText.Get(key).Contains(token, StringComparison.Ordinal) &&
+                        !UiText.IsValidEntry(key, pack[key].Replace(token, broken, StringComparison.Ordinal)),
+                        code + " protected deployment help " + key + " " + token);
+                }
                 var names = UiText.BuiltInLanguages.Select(x => x.MenuLabel()).Append(UiText.Get("appearance.system")).ToArray();
                 Check(names.Distinct(StringComparer.OrdinalIgnoreCase).Count() == names.Length, "distinct menu entries " + code);
                 Check(UiText.BuiltInLanguages.All(x => pack["language.menu." + x.Code] == x.MenuLabel()), "localized menu " + code);
