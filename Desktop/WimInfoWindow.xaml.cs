@@ -29,16 +29,27 @@ public partial class WimInfoWindow : Window
         Loaded += (_, _) =>
         {
             UiText.LanguageChanged += RefreshLanguage;
+            plan.PropertyChanged += PlanChanged;
             Images.Focus();
             if (Current != null) Images.ScrollIntoView(Current);
         };
         Closed += (_, _) =>
         {
             UiText.LanguageChanged -= RefreshLanguage;
+            plan.PropertyChanged -= PlanChanged;
             feedbackTimer.Stop();
         };
         ShowImages(path, images);
     }
+
+    private void PlanChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(InstallPlan.ImageIndex) or nameof(InstallPlan.ImageName) or nameof(InstallPlan.ImageSelection))
+            ShowImages(FilePath.Text, images);
+        else RefreshLanguage(this, EventArgs.Empty);
+    }
+
+    private void EditSkuClick(object sender, RoutedEventArgs e) => DialogResult = true;
 
     private void ShowImages(string path, IReadOnlyList<WimEntry> entries)
     {
@@ -62,8 +73,12 @@ public partial class WimInfoWindow : Window
     private void RefreshLanguage(object? sender, EventArgs e)
     {
         string summary = WimCatalog.Review(plan, images);
-        Review.Text = UiText.Translate(summary);
-        bool warning = summary == UiText.Source("v167.wimMissing") || summary.Contains('\n');
+        var match = WimCatalog.Match(plan, images);
+        string edition = WimCatalog.EditionReview(plan, match);
+        Review.Text = UiText.Translate(summary) + (edition.Length == 0 ? "" : "\n" + UiText.Translate(edition));
+        bool conflict = WimCatalog.CompareEdition(plan, match) == WimCatalog.EditionResult.Conflict;
+        EditSku.Visibility = conflict ? Visibility.Visible : Visibility.Collapsed;
+        bool warning = conflict || summary == UiText.Source("v167.wimMissing") || summary.Contains('\n');
         Review.SetResourceReference(ForegroundProperty, warning ? "WarningBrush" : "AccentTextBrush");
         if (ReadStatus.Visibility == Visibility.Visible)
             ReadStatus.Text = UiText.Get(BrowseButton.IsEnabled ? "wimInfo.previous" : "v167.wimBusy");

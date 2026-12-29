@@ -158,6 +158,7 @@ internal static class Program
             }
             CheckPinsAndWim(window);
             CheckInlineImageActions(window);
+            CheckPackageAndScriptActions(window);
             Console.WriteLine("PASS id-ID window, search, SKU, time zone, themes, menu and layout.");
         }
         finally { window.Close(); }
@@ -207,6 +208,7 @@ internal static class Program
             CheckPinsAndWim(window);
             CheckInitialVolume(window);
             CheckInlineImageActions(window);
+            CheckPackageAndScriptActions(window);
             StorageRegionalBindings.Run(window, DrainDispatcher);
             ExampleEditorBindings.Run(window, DrainDispatcher, CheckScriptExampleCopy);
             CheckAdvancedXmlFormThemes(window);
@@ -599,6 +601,17 @@ internal static class Program
                 grid.Items.Count != 2 || grid.SelectedItem is not WimPresentation { Index: 7, Matches: true } ||
                 !file.IsReadOnly || file.Text != path || details.Items.Count != 8)
                 throw new Exception("WIM inspection must open on the unique match with a read-only list and path.");
+            var editSku = (Button)dialog.FindName("EditSku");
+            var review = (TextBlock)dialog.FindName("Review");
+            plan.EditionMode = UiText.Source("text.cc706914a2ad");
+            plan.EditionId = "home";
+            DrainDispatcher();
+            if (!editSku.IsVisible || !review.Text.Contains("Professional") || plan.ImageIndex != 7)
+                throw new Exception("Conflicting WIM metadata must expose the SKU action without changing the index.");
+            plan.EditionId = "pro";
+            DrainDispatcher();
+            if (editSku.Visibility != Visibility.Collapsed || plan.ImageIndex != 7)
+                throw new Exception("Changing the SKU must clear the old conflict.");
             grid.SelectedIndex = 0;
             string[] headers = ["index", "displayName", "name", "arch", "size", "created"];
             foreach (string theme in new[] { "Light", "Dark" })
@@ -638,6 +651,30 @@ internal static class Program
         {
             var plan = QuickPresets.Create(QuickPresets.Minimal);
             vm.Plan = plan;
+            tabs.SelectedIndex = 9;
+            var calendar = (ComboBox)window.FindName("TaskbarCalendar");
+            var center = (ComboBox)window.FindName("NotificationCenter");
+            var warning = (TextBlock)window.FindName("ExportCalendarWarning");
+            tabs.SelectedIndex = 1;
+            DrainDispatcher();
+            if (!calendar.IsVisible || !Equals(calendar.SelectedValue, "keep") || calendar.Items.Count != 4)
+                throw new Exception("The calendar must retain system settings by default.");
+            calendar.SetCurrentValue(ComboBox.SelectedValueProperty, "lunarTraditional");
+            tabs.SelectedIndex = 9;
+            DrainDispatcher();
+            if (!center.IsVisible || !Equals(center.SelectedValue, "keep") || center.Items.Count != 3)
+                throw new Exception("The notification center must retain system settings by default.");
+            center.SetCurrentValue(ComboBox.SelectedValueProperty, "off");
+            tabs.SelectedIndex = 14;
+            DrainDispatcher();
+            if (!warning.IsVisible || warning.Text != UiText.Get("v169.center.conflict") ||
+                plan.NotificationCenter != "off" || plan.TaskbarCalendar != "lunarTraditional")
+                throw new Exception("Show the calendar conflict without changing the selection.");
+            plan.NotificationCenter = "on";
+            DrainDispatcher();
+            if (warning.Visibility != Visibility.Collapsed || plan.TaskbarCalendar != "lunarTraditional")
+                throw new Exception("The old calendar warning must disappear.");
+            plan.TaskbarCalendar = plan.NotificationCenter = "keep";
             tabs.SelectedIndex = 9;
             var once = (CheckBox)window.FindName("ApplyPinsOnceToggle");
             DrainDispatcher();
@@ -894,6 +931,146 @@ internal static class Program
         }
     }
 
+    private static void CheckPackageAndScriptActions(MainWindow window)
+    {
+        var vm = (MainViewModel)window.DataContext;
+        var pages = (TabControl)window.FindName("Pages");
+        var original = (vm.Plan, pages.SelectedItem, window.Width, UiText.Language);
+        void ShowPage(string key)
+        {
+            pages.SelectedItem = pages.Items.OfType<TabItem>().Single(t => Equals(t.Header, UiText.Source(key)));
+            DrainDispatcher();
+            window.UpdateLayout();
+        }
+        string CheckAction(string name, string titleKey, string captionKey)
+        {
+            var button = (Button)window.FindName(name);
+            string context = $"{name}/{UiText.Language}/{window.Width}";
+            if (!button.IsVisible || button.ContentTemplate == null || Math.Abs(button.ActualWidth - 36) > 1 ||
+                button.ToolTip is not HelpTopic topic || UiText.Translate(topic.Title) != UiText.Get(titleKey) ||
+                AutomationProperties.GetName(button) != UiText.Get(titleKey) ||
+                button.Parent is not DockPanel row || row.Children[1] is not TextBlock caption ||
+                caption.Text != UiText.Get(captionKey) || caption.TextWrapping != TextWrapping.Wrap)
+                throw new Exception($"{context}: missing icon, localized action name, tooltip or caption.");
+            Point edge = caption.TranslatePoint(new Point(caption.ActualWidth, caption.ActualHeight / 2), row);
+            Point icon = button.TranslatePoint(new Point(0, button.ActualHeight / 2), row);
+            if (caption.ActualWidth <= 0 || Math.Abs(icon.X - edge.X - 10) > 1.5 || Math.Abs(icon.Y - edge.Y) > 1.5 ||
+                icon.X + button.ActualWidth > row.ActualWidth + 1.5)
+                throw new Exception($"{context}: inline icon is not centered or does not fit.");
+            return VisualDescendants<System.Windows.Shapes.Path>(button).FirstOrDefault()?.Data?.ToString()
+                ?? throw new Exception($"{context}: a text button replaced the icon.");
+        }
+        try
+        {
+            vm.Plan = InstallPlan.New();
+            vm.Plan.UseGeneratedPe = true;
+            vm.Plan.PeApplyOfflinePackages = true;
+            var selector = (ComboBox)window.FindName("ScriptTemplateSelector");
+            var scriptPreview = (TextBox)window.FindName("ScriptTemplatePreview");
+            var scriptList = (ListBox)window.FindName("ScriptList");
+            var editor = (TextBox)window.FindName("ScriptExampleEditor");
+            var templateButton = (Button)window.FindName("AddTemplateButton");
+            var blankButton = (Button)window.FindName("AddBlankScriptButton");
+            foreach (double width in new[] { window.MinWidth, original.Width })
+            foreach (string code in UiText.BuiltInCodes)
+            {
+                window.Width = width;
+                UiText.SetLanguage(code);
+                ShowPage("text.32a2f4068ea1");
+                foreach (bool enabled in new[] { false, true })
+                {
+                    vm.Plan.UseConfigurationSet = enabled;
+                    DrainDispatcher();
+                    CheckAction("OemReviewButton", "oemReview.open", enabled ? "oemReview.on" : "oemReview.off");
+                    if (!((Button)window.FindName("OemReviewButton")).IsEnabled)
+                        throw new Exception($"{code}: configuration set manager must be accessible in both states.");
+                }
+                string review = CheckAction("ReviewOfflinePackagesButton", "v158.packageReview.open", "v156.pePackages.files");
+                ShowPage("text.2f8dd7280e0a");
+                if (!scriptPreview.IsVisible || !scriptPreview.IsReadOnly || scriptPreview.IsUndoEnabled ||
+                    AutomationProperties.GetName(scriptPreview) != UiText.Get("v169.script.preview") ||
+                    scriptPreview.TranslatePoint(new Point(), selector).Y < selector.ActualHeight ||
+                    editor.TranslatePoint(new Point(), scriptList).Y - scriptList.ActualHeight is < 0 or > 110 ||
+                    editor.TranslatePoint(new Point(0, editor.ActualHeight), (TextBox)window.FindName("ScriptNameEditor")).Y > 0)
+                    throw new Exception($"{code}/{width}: template preview and list editor must follow their respective selectors.");
+                string pencil = CheckAction("AddBlankScriptButton", "text.19b1169c38e9", "text.19b1169c38e9");
+                if (selector.Parent is not Grid grid || grid != templateButton.Parent ||
+                    !((Border)window.FindName("ScriptTemplateCard")).IsAncestorOf(grid) ||
+                    !((Border)window.FindName("BlankScriptCard")).IsAncestorOf(blankButton) ||
+                    ((Border)window.FindName("ScriptListCard")).IsAncestorOf(blankButton) ||
+                    !templateButton.IsVisible || Math.Abs(templateButton.ActualWidth - 36) > 1 ||
+                    templateButton.ToolTip is not HelpTopic help || UiText.Translate(help.Title) != UiText.Get("text.ad426ab3cd79") ||
+                    AutomationProperties.GetName(templateButton) != UiText.Get("text.ad426ab3cd79") ||
+                    VisualDescendants<System.Windows.Shapes.Path>(templateButton).FirstOrDefault()?.Data is not { } icon ||
+                    icon.ToString() == pencil)
+                    throw new Exception($"{code}/{width}: separate the template and blank script actions and their icons.");
+                Point edge = selector.TranslatePoint(new Point(selector.ActualWidth, selector.ActualHeight / 2), grid);
+                Point start = templateButton.TranslatePoint(new Point(0, templateButton.ActualHeight / 2), grid);
+                if (selector.ActualWidth <= 0 || Math.Abs(start.X - edge.X - 10) > 1.5 ||
+                    Math.Abs(start.Y - edge.Y) > 1.5 || Math.Abs(start.X + templateButton.ActualWidth - grid.ActualWidth) > 1.5)
+                    throw new Exception($"{code}/{width}: template picker and add icon must share one row with a 10 DIP gap.");
+                string directory = CheckAction("DirectoryExampleButton", "text.ea75a2df9f71", "v169.script.directory");
+                string network = CheckAction("NetworkExampleButton", "text.fafc01bcbd67", "v169.script.network");
+                var warning = (TextBlock)window.FindName("ScriptCredentialsWarning");
+                if (new[] { review, directory, network }.Distinct().Count() != 3 || warning.Margin.Left != 0 ||
+                    warning.Text != UiText.Get("text.3cb88008e742") || warning.Text.TrimStart() != warning.Text)
+                    throw new Exception($"{code}: actions need separate icons and a flush-left script warning.");
+            }
+            foreach (var (name, phase, type, content) in new[] {
+                ("DirectoryExampleButton", "System", "Cmd", CustomScripts.DirectoryExample),
+                ("NetworkExampleButton", "FirstLogon", "Ps1", CustomScripts.NetworkExample) })
+            {
+                int before = vm.Plan.Scripts.Count;
+                ((Button)window.FindName(name)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                DrainDispatcher();
+                if (vm.Plan.Scripts.Count != before + 1 || vm.SelectedScript is not { Enabled: false } sample ||
+                    sample.Phase != phase || sample.Type != type || sample.Content != content)
+                    throw new Exception($"{name}: expected one new disabled script of the correct type.");
+            }
+            var choice = vm.ScriptTemplateChoices.Single(t => t.Id == "autorun");
+            int count = vm.Plan.Scripts.Count;
+            string existing = editor.Text;
+            static string Normalize(string text) => text.Replace("\r\n", "\n");
+            foreach (var template in vm.ScriptTemplateChoices)
+            {
+                selector.SetCurrentValue(Selector.SelectedItemProperty, template);
+                DrainDispatcher();
+                if (Normalize(scriptPreview.Text) != Normalize(template.Content) || editor.Text != existing ||
+                    vm.Plan.Scripts.Count != count || scriptPreview.VerticalOffset > 1)
+                    throw new Exception($"Preview must show the original script from the top without editing the list: {template.Id}");
+            }
+            selector.SetCurrentValue(Selector.SelectedItemProperty, choice);
+            DrainDispatcher();
+            if (vm.SelectedScriptTemplate != choice || vm.Plan.Scripts.Count != count)
+                throw new Exception("Selecting a template must only update the preview.");
+            templateButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            DrainDispatcher();
+            if (vm.Plan.Scripts.Count != count + 1 || vm.SelectedScript is not { Enabled: false } added ||
+                added.Content != choice.Content || editor.Text.Replace("\r\n", "\n") != choice.Content.Replace("\r\n", "\n"))
+                throw new Exception("The template icon must select and display the pre-filled disabled entry.");
+            added.Content = "Write-Output 'edited copy'";
+            DrainDispatcher();
+            if (Normalize(scriptPreview.Text) != Normalize(choice.Content) || editor.Text != added.Content)
+                throw new Exception("Edits to a template copy must not appear in the source preview.");
+            added.Content = choice.Content;
+            DrainDispatcher();
+            blankButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            DrainDispatcher();
+            if (vm.Plan.Scripts.Count != count + 2 || vm.SelectedScript is not { Enabled: true, Content: "" } ||
+                editor.Text.Length != 0 || added.Content != choice.Content || added.Enabled)
+                throw new Exception("The pencil must open an empty editor and preserve the template entry.");
+            Console.WriteLine("PASS package review and script entry layouts at both widths in all six languages, plus script actions.");
+        }
+        finally
+        {
+            window.Width = original.Width;
+            vm.Plan = original.Plan;
+            pages.SelectedItem = original.SelectedItem;
+            UiText.SetLanguage(original.Language);
+            DrainDispatcher();
+        }
+    }
+
     private static void CheckInlineImageActions(MainWindow window)
     {
         var vm = (MainViewModel)window.DataContext;
@@ -1135,6 +1312,9 @@ internal static class Program
             var command = (TextBox)log.FindName("SetupLogCommand");
             var commandStatus = (TextBlock)log.FindName("SetupLogCommandStatus");
             var filterLabel = (Label)log.FindName("LogFilterLabel");
+            var errorsOnly = (CheckBox)log.FindName("ErrorsOnly");
+            if (errorsOnly.IsEnabled || errorsOnly.IsChecked == true)
+                throw new Exception("Log filtering requires an open file.");
             var logFilter = (TextBox)log.FindName("LogFilter");
             var openButton = (Button)log.FindName("OpenButton");
             var reloadButton = (Button)log.FindName("ReloadButton");
@@ -1292,6 +1472,11 @@ internal static class Program
                         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unexpected deployment review kind.")
                     };
                     CheckDialogTextButton(open, UiText.Get(prefix + ".choose"), context);
+                    var change = (Button)review.FindName("ChangeConfigurationSet");
+                    if (change.IsVisible != (kind == DeploymentReviewKind.ConfigurationSet) || review.RequestedConfigurationSet != null)
+                        throw new Exception($"{context}: only a configuration-set review may offer an explicit change.");
+                    if (kind == DeploymentReviewKind.ConfigurationSet)
+                        CheckDialogTextButton(change, UiText.Get(plan.UseConfigurationSet ? "oemReview.disable" : "oemReview.enable"), context);
                     if (review.Title != UiText.Get(prefix + ".title") || !Equals(open.Content, UiText.Get(prefix + ".choose")) ||
                         !text.IsReadOnly || text.FontSize != 16 || text.Background is not SolidColorBrush brush ||
                         brush.Color != ((SolidColorBrush)Application.Current.FindResource("InputBrush")).Color)
@@ -1313,7 +1498,22 @@ internal static class Program
                 if (vm.Preview != preview)
                     throw new Exception($"{culture}/{theme}/{kind}: Opening and closing a review window must preserve the preview.");
             }
-            Console.WriteLine("PASS deployment review window localization, themes, and unchanged configuration.");
+            foreach (bool enabled in new[] { false, true })
+            foreach (bool confirm in new[] { false, true })
+            {
+                var fixture = new InstallPlan { UseConfigurationSet = enabled };
+                var dialog = new DeploymentReviewWindow(DeploymentReviewKind.ConfigurationSet, fixture) { Owner = owner };
+                dialog.ContentRendered += (_, _) =>
+                {
+                    if (confirm) ((Button)dialog.FindName("ChangeConfigurationSet")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    if (dialog.IsVisible) dialog.Close();
+                };
+                bool accepted = dialog.ShowDialog() == true;
+                if (accepted != confirm || dialog.RequestedConfigurationSet != (confirm ? !enabled : (bool?)null) ||
+                    fixture.UseConfigurationSet != enabled)
+                    throw new Exception("The dialog must only return an explicit configuration change without mutating the plan.");
+            }
+            Console.WriteLine("PASS deployment review localization, themes, read-only preview and explicit configuration changes.");
         }
         finally { UiText.SetLanguage(language); }
     }

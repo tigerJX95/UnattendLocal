@@ -62,7 +62,7 @@ public partial class SetupLogWindow : Window
         var dialog = new OpenFileDialog
         {
             Title = UiText.Get("setupLogs.choose"),
-            Filter = UiText.Get("setupLogs.title") + "|" + SetupLogPreview.FilePatterns,
+            Filter = SetupLogPreview.DialogFilter,
             CheckFileExists = true
         };
         if (dialog.ShowLocalized(this) == true)
@@ -83,14 +83,15 @@ public partial class SetupLogWindow : Window
             var loaded = await Task.Run(() => SetupLogPreview.Read(path));
             if (!IsVisible) return;
 
-            if (clearFilter) LogFilter.Clear();
+            if (clearFilter) { LogFilter.Clear(); ErrorsOnly.IsChecked = false; }
             preview = loaded;
             logPath = path;
-            LogName.Text = DateTime.Now.ToString("G") + " · " + Path.GetFileName(path);
+            string stage = SetupLogPreview.Stage(path);
+            LogName.Text = DateTime.Now.ToString("G") + " · " + Path.GetFileName(path) + (stage.Length == 0 ? "" : " · " + stage);
             LogName.ToolTip = path;
             StaleNotice.Visibility = Visibility.Collapsed;
             LogName.Visibility = Visibility.Visible;
-            LogFilter.IsEnabled = true;
+            ErrorsOnly.IsEnabled = LogFilter.IsEnabled = true;
             TruncatedNotice.Visibility = loaded.Truncated ? Visibility.Visible : Visibility.Collapsed;
             RefreshPreview();
         }
@@ -107,12 +108,14 @@ public partial class SetupLogWindow : Window
         }
     }
 
+    private void ErrorsOnlyClick(object sender, RoutedEventArgs e) => RefreshPreview();
+
     private void FilterChanged(object sender, TextChangedEventArgs e) => RefreshPreview();
 
     private void RefreshPreview()
     {
         if (preview is null) return;
-        LogText.Text = preview.Filter(LogFilter.Text, out int? matchingLines);
+        LogText.Text = preview.Filter(LogFilter.Text, ErrorsOnly.IsChecked == true, out int? matchingLines);
         LogStatus.Text = matchingLines switch
         {
             0 => UiText.Get("setupLogs.noMatches"),

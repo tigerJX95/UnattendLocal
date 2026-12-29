@@ -17,6 +17,7 @@
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="*"/>
       <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
     <DockPanel Margin="0,0,0,10">
       <Button x:Name="OpenButton" DockPanel.Dock="Left" Click="OpenClick" Margin="0,0,12,0" ContentTemplate="{x:Null}"
@@ -30,5 +31,10 @@
              TextWrapping="NoWrap" AutomationProperties.Name="{loc:Text deploymentReview.contents}"/>
     <TextBlock Grid.Row="3" x:Name="StatusText" Margin="0,12,0,0" TextWrapping="Wrap"
                Foreground="{DynamicResource SecondaryBrush}"/>
+    <DockPanel x:Name="OemActions" Grid.Row="4" Visibility="Collapsed" Margin="0,12,0,0">
+      <Button x:Name="ChangeConfigurationSet" DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center"
+              ContentTemplate="{x:Null}" Width="Auto" MinWidth="94" Padding="12,6" Click="ChangeConfigurationSetClick"/>
+      <TextBlock x:Name="OemEffect" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource WarningBrush}"/>
+    </DockPanel>
   </Grid>
 </Window>

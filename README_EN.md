@@ -2,13 +2,13 @@
 
 [简体中文](README.md) | **English** · [Contribute translations](Localization/README.md#english)
 
-## V1.68 Follow Windows display language and app theme
+## V1.69 Deployment checks, taskbar calendar and script previews
 
-- On first launch, the tool follows the current user's Windows display language and app color mode. Upgrades keep existing preferences.
-- Set the two options independently in the top-right menus. For example, keep the interface in English and let the theme switch between light and dark with Windows.
-- Changing the interface leaves the installation plan, target Windows settings and generated XML unchanged.
+- Check the installation SKU against the Edition ID in a local WIM. Review configuration set copy scope before export and filter script logs by stage and possible errors.
+- Keep the Gregorian calendar alone or add a Simplified or Traditional Chinese lunar calendar. If disabling notification center may block access to the Windows 11 calendar, the tool keeps your selection and displays a warning.
+- Preview scripts directly below the template picker. Once you add a copy, its editor appears immediately below the script list.
 
-[Language and theme settings](docs/Localization.md#english) · [Version history](CHANGELOG_EN.md)
+[Deployment checks and preferences](docs/V169.md#english) · [Script templates](docs/ScriptTemplates.md) · [Version history](CHANGELOG_EN.md)
 
 ## 💡 Why this project exists
 
@@ -50,6 +50,7 @@ The displayed product key is a public generic installation key for selecting an 
 - Independently configure Windows registered-owner and organization information, without changing login accounts, computer names or activation.
 - Configure architecture, display language, region, keyboard, time zone, computer name, installation edition, and product keys.
 - [Inspect a local WIM](docs/V167.md) in read-only mode, review image details and compare the selected image with your plan.
+- [Review the SKU and copy scope, filter apps and deployment logs, and configure hibernation and Explorer](docs/V169.md#english).
 - Configure image selection, existing or automatic partitioning, system-partition sizing and a pre-partition pause, and CompactOS. Destructive disk operations include risk explanations and confirmation. PE script installation requires the image index from your installation media. Regular Windows Setup supports all image selection modes.
 - Configure installation-stage Dynamic Update and UI behavior, plus INF driver directories accessible from target Windows PE.
 - Configure local accounts, passwords, initial sign-in, password expiration and lockout policies, Wi-Fi, offline installation, and OOBE.
@@ -59,13 +60,13 @@ The displayed product key is a public generic installation key for selecting an 
 - Configure Narrator-assisted setup, the Edge uninstall option, and system protection on drive C:. All three are unchecked by default.
 - Configure guest tool installation for VMware, VirtualBox, KVM / QEMU (VirtIO), and Parallels, with media requirements and scope descriptions.
 - Configure common system behavior, including Fast Startup, long paths, system sounds, automatic device encryption, device-associated apps, Windows Update restart behavior, NTFS last-access timestamps, process creation auditing, UAC/WPBT, Remote Desktop, and Windows PowerShell execution policy.
-- Manage System, DefaultUser, FirstLogon, and UserOnce custom scripts using the original execution-stage design. Duplicate scripts with copies disabled by default for review.
+- Manage custom scripts for System, DefaultUser, FirstLogon and UserOnce. Preview a template, start a blank script or duplicate an entry. Template copies and duplicates start disabled.
 - Save and restore JSON plans; review summaries, recommended-setting differences, checks, redacted previews, and XML exports.
 - Import existing XML and edit supported settings while preserving unknown content. Export stops with an explanation when changes cannot be merged reliably.
 
 ## 📦 Download and usage
 
-Published Windows x64 builds are available on the [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page. For V1.68, choose `UnattendLocal_V1.68_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.68_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features.
+Published Windows x64 builds are available on the [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page. For V1.69, choose `UnattendLocal_V1.69_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.69_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features.
 
 1. Choose a recommended, custom, or minimal starting point from New configuration, or use Open configuration to continue editing an existing file.
 2. Adjust system, appearance, and application removal options as needed.
@@ -122,11 +123,11 @@ Open configuration accepts Windows answer XML and JSON plans. Open an answer XML
 
 ### `$OEM$` configuration sets
 
-- The `$OEM$` option generates installation settings only.
+- Use the folder icon beside the `$OEM$` status to preview a folder or enable or disable the configuration set. Previewing leaves the setting unchanged and saves no local path in the plan or answer file.
 - Prepare the media folders alongside `autounattend.xml`: `$$` maps to the Windows directory and `$1` to the system-drive root.
 - Copying can replace matching files and does not automatically install applications.
 - Do not pre-create future users’ personal profile folders.
-- Custom PE copying scripts are preserved and cannot be reliably controlled by this switch.
+- Imported custom PE scripts may copy files independently of this setting.
 
 ### AppLocker policy
 
@@ -208,7 +209,7 @@ Open configuration accepts Windows answer XML and JSON plans. Open an answer XML
 
 Use Visual Studio 2026 and the .NET 10 SDK with the .NET desktop development workload. Open `UnattendLocal.sln` at the repository root. The solution contains Desktop, Core, vendor/UnattendGenerator, and Tests; Desktop is the default startup project.
 
-On Windows, run `build.cmd` from the source root to build the self-contained and framework-dependent x64 executables. By default, the output goes to `UnattendLocal-release/v1.68` next to the source directory.
+On Windows, run `build.cmd` from the source root to build the self-contained and framework-dependent x64 executables. By default, the output goes to `UnattendLocal-release/v1.69` next to the source directory.
 
 Alternatively, run these commands from the source root:
 

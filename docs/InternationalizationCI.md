@@ -32,6 +32,7 @@ Windows 且有 .NET 10 SDK 时，可再运行 `dotnet build Tests/Tests.csproj -
 
 - `Tools/pack_contracts.py` 校验语言和主题菜单可区分、同类选项无重名、时区偏移完整、命令和包标识未遭破坏。已知错误样例由单元测试反向验证。
 - `dotnet Tests/bin/Release/net10.0/Tests.dll --v168-only` 比对所有内置资源与实际显示内容，验证首次启动、旧偏好迁移、手动固定、恢复自动和未支持语言回退。对每个界面语言与区域格式组合验证方案 JSON 及 XML 输出不变。
+- 任务栏日历与通知中心分别检查同一菜单内的选项重名。`dotnet Tests/bin/Release/net10.0/Tests.dll --taskbar-calendar-only` 覆盖各项组合、搜索、六语冲突提示、旧方案默认行为、原生 XML 与可逆方案回导。Windows WPF 回归另外验证实际选项绑定及导出警告的出现和清除。
 - Windows WPF 回归检查语言和主题两个菜单的本地化标签、当前图标和唯一勾选。测试不修改 Windows 的显示语言、区域格式或颜色设置。
 - Windows 实机检查应覆盖浅色和深色切换、系统和应用颜色模式相反、重新激活窗口、重新启动，以及固定某一项后另一项仍跟随系统。升级检查应保留已有用户偏好。
 

@@ -40,6 +40,8 @@
       </Button>
     </Grid>
     <StackPanel Grid.Row="1">
+      <CheckBox x:Name="ErrorsOnly" Content="{loc:Source v169.log.errors}" Margin="0,0,0,6"
+                IsEnabled="False" Click="ErrorsOnlyClick" ToolTip="{loc:Text v169.log.reset}"/>
       <TextBlock x:Name="LogName" TextTrimming="CharacterEllipsis" Visibility="Collapsed" Margin="0,0,0,8"/>
       <TextBlock x:Name="StaleNotice" Text="{loc:Text v167.staleLog}" Visibility="Collapsed"
                  Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>

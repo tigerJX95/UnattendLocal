@@ -11,6 +11,30 @@ public sealed record ConfigurationSetReview(IReadOnlyList<ConfigurationSetFile> 
     public const int MaxRows = 500;
     private const int MaxDepth = 32;
 
+    public static string CopyWarning(InstallPlan plan)
+    {
+        if (plan.ImportedXml is { GeneratedPeEditable: false, OriginalOmitted: false } imported &&
+            !plan.UseGeneratedPe && (imported.SourceXml.Contains("PEScriptCopy", StringComparison.OrdinalIgnoreCase)
+            || imported.SourceXml.Contains("OEM_FOLDER", StringComparison.OrdinalIgnoreCase)))
+            return UiText.Source("v169.copy.external");
+        return !plan.UseConfigurationSet ? "" :
+            UiText.Source(plan.UseGeneratedPe ? "v169.copy.pe" : "v169.copy.setup");
+    }
+
+    internal static string ExportScope(System.Xml.XmlDocument doc, string script, InstallPlan? plan)
+    {
+        var state = ConfigurationSetSettings.Inspect(doc);
+        if (script.Length != 0)
+        {
+            if (plan?.UseGeneratedPe != true || (plan.ImportedXml is { GeneratedPeEditable: false, CanConvertToGeneratedPe: false }))
+                return UiText.Source("v169.copy.external");
+            return UiText.Source(script.Contains("Copying contents of %OEM_FOLDER%", StringComparison.OrdinalIgnoreCase)
+                ? "v169.copy.pe" : "v169.copy.peOff");
+        }
+        if (state.Ambiguous) return UiText.Source("v169.copy.external");
+        return UiText.Source(state.Enabled ? "v169.copy.setup" : "v169.copy.off");
+    }
+
     public static string PlanScope(InstallPlan plan)
     {
         if (plan.ImportedXml is not null)
@@ -111,6 +135,7 @@ public sealed record ConfigurationSetReview(IReadOnlyList<ConfigurationSetFile> 
         var lines = new List<string>
         {
             UiText.Source("oemReview.scope"),
+            UiText.Source("v169.copy.preview"),
             UiText.Source("oemReview.mapping"),
             UiText.Format("oemReview.count", UiText.Arg(FileCount), UiText.Arg(Files.Count), UiText.Arg(Skipped))
         };

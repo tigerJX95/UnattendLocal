@@ -2,6 +2,7 @@ using System.Text;
 using System.Xml;
 using UnattendLocal.Core;
 using UnattendLocal.Localization;
+using UnattendLocal.Desktop;
 
 static class DeploymentReviewTests
 {
@@ -58,6 +59,26 @@ static class DeploymentReviewTests
             File.WriteAllText(Path.Combine(root, "$1", "Tools", "a.cmd"), "PRIVATE_CONTENT_NOT_READ");
             File.WriteAllText(Path.Combine(root, "$$", "Setup", "b.cmd"), "PRIVATE_CONTENT_NOT_READ");
             File.WriteAllText(Path.Combine(root, "readme.txt"), "PRIVATE_CONTENT_NOT_READ");
+            var vm = new MainViewModel { Plan = QuickPresets.Create(QuickPresets.LocalAccount) };
+            vm.Plan.Users[0].Password = "FixturePassword!";
+            vm.Plan.Users[0].AllowEmptyPassword = false;
+            int statusUpdates = 0;
+            vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(vm.ConfigurationSetStatus)) statusUpdates++; };
+            foreach (bool enabled in new[] { false, true, false })
+            {
+                vm.Plan.UseConfigurationSet = enabled;
+                Check(vm.ConfigurationSetStatus == UiText.Source(enabled ? "oemReview.on" : "oemReview.off"),
+                      "configuration-set label follows explicit changes");
+                var before = PlanStore.Serialize(vm.Plan, true);
+                string xmlBefore = Encoding.UTF8.GetString(generator.Generate(vm.Plan));
+                _ = ConfigurationSetReview.Read(root).Describe();
+                string xmlAfter = Encoding.UTF8.GetString(generator.Generate(vm.Plan));
+                Check(PlanStore.Serialize(vm.Plan, true) == before && !before.Contains(temporary) &&
+                      xmlBefore == xmlAfter && !xmlAfter.Contains(temporary), "preview saves no local paths and does not change export");
+                Check(ConfigurationSetSettings.Inspect(XmlMerge.Read(xmlAfter)).Enabled == enabled,
+                      "explicit enabled state controls exported XML");
+            }
+            Check(statusUpdates >= 2, "the visible status refreshes on enable and disable");
             var review = ConfigurationSetReview.Read(root);
             Check(review.FileCount == 3 && review.Files.Count == 3 && review.Skipped == 0 && !review.Limited, "complete folder scan");
             Check(review.Files.Count(f => f.Destination is null) == 1, "unknown root file stays unmapped");

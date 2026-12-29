@@ -54,6 +54,10 @@ def contract_errors(code, target, source, catalog):
             unique('language menu', key, value)
         if key in ('appearance.system', 'text.aa0819dfc4d8', 'text.a6b75d068032'):
             unique('theme menu', key, value)
+        if key in ('power.timeout.keep', 'v169.calendar.solar', 'v169.calendar.simplified', 'v169.calendar.traditional'):
+            unique('taskbar calendar', key, value)
+        if key in ('power.timeout.keep', 'v169.center.on', 'v169.center.off'):
+            unique('notification center', key, value)
         if code in FOREIGN and FOREIGN[code].search(value):
             errors.append(f'{code}: unexpected untranslated script: {key}')
         if '�' in value or '⁇' in value or value.count('|') != original.count('|'):

@@ -411,6 +411,18 @@
                     </ComboBox>
                   </StackPanel>
                 </Grid>
+                <TextBlock Text="{loc:Text v169.calendar.title}" FontWeight="SemiBold" Margin="0,16,0,4" TextWrapping="Wrap"/>
+                <ComboBox x:Name="TaskbarCalendar" SelectedValuePath="Tag" SelectedValue="{Binding Plan.TaskbarCalendar,Mode=TwoWay}"
+                          AutomationProperties.Name="{loc:Text v169.calendar.title}" AutomationProperties.HelpText="{loc:Text v169.calendar.help}">
+                  <ComboBoxItem Tag="keep" Content="{loc:Source power.timeout.keep}"/>
+                  <ComboBoxItem Tag="gregorian" Content="{loc:Source v169.calendar.solar}"/>
+                  <ComboBoxItem Tag="lunarSimplified" Content="{loc:Source v169.calendar.simplified}"/>
+                  <ComboBoxItem Tag="lunarTraditional" Content="{loc:Source v169.calendar.traditional}"/>
+                </ComboBox>
+                <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v169.calendar.help}" TextWrapping="Wrap"/>
+                <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v169.calendar.holiday}" TextWrapping="Wrap"/>
+                <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v169.calendar.scope}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
+                <TextBlock x:Name="TaskbarCalendarWarning" Style="{StaticResource ExplanationText}" Text="{loc:Display Value={Binding CalendarWarning}}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Visibility="{Binding HasCalendarWarning,Converter={StaticResource VisibleWhen}}"/>
               </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}"><StackPanel>
@@ -605,13 +617,17 @@
       <TabItem Header="{loc:Source text.32a2f4068ea1}" Style="{StaticResource SidebarNavigationItem}" Tag="{StaticResource SidebarIconDisk}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
         <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="24">
           <Border Style="{StaticResource Card}"><StackPanel>
-            <DockPanel Style="{StaticResource InlineActionRow}" Margin="0,0,0,8">
-              <Button Style="{StaticResource InlineActionButton}" x:Name="OemReviewButton" Content="{loc:Source oemReview.open}" Click="ConfigurationSetReviewClick"/>
-              <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Margin="0" x:Name="SettingAnchor052" Text="{loc:Text text.55dac37975a5}" FontSize="20" FontWeight="SemiBold"/>
+            <TextBlock x:Name="SettingAnchor052" Text="{loc:Text text.55dac37975a5}" TextWrapping="Wrap"
+                       FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8"/>
+            <DockPanel x:Name="SettingAnchor053" Style="{StaticResource InlineActionRow}">
+              <Button x:Name="OemReviewButton" Style="{StaticResource InlineActionButton}"
+                      Content="{loc:Source oemReview.open}" Click="ConfigurationSetReviewClick"/>
+              <TextBlock x:Name="OemStatusText" TextWrapping="Wrap" VerticalAlignment="Center"
+                         Text="{loc:Display Value={Binding ConfigurationSetStatus}}"
+                         ToolTip="{Binding DataContext.HelpTips[configset],RelativeSource={RelativeSource AncestorType=Window}}"/>
             </DockPanel>
-            <CheckBox x:Name="SettingAnchor053" Content="{loc:Source text.53b7c79911a6}" IsChecked="{Binding Plan.UseConfigurationSet}" ToolTip="{Binding DataContext.HelpTips[configset],RelativeSource={RelativeSource AncestorType=Window}}"/>
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.b33134545705}" Foreground="{DynamicResource SecondaryBrush}"/>
-            <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.459470c134f9}" Foreground="{DynamicResource WarningBrush}" Visibility="{Binding Plan.UseConfigurationSet,Converter={StaticResource VisibleWhen}}"/>
+            <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Display Value={Binding ConfigurationCopyWarning}}" Foreground="{DynamicResource WarningBrush}" Visibility="{Binding ShowConfigurationCopyWarning,Converter={StaticResource VisibleWhen}}"/>
           </StackPanel></Border>
 
           <Border Style="{StaticResource Card}"><StackPanel>
@@ -714,8 +730,8 @@
               <StackPanel Visibility="{Binding Plan.PeApplyOfflinePackages,Converter={StaticResource VisibleWhen}}">
                 <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v156.pePackages.help}"/>
                 <DockPanel Style="{StaticResource InlineActionRow}" Margin="0,2,0,0">
-                  <Button Style="{StaticResource InlineActionButton}" Click="OfflinePackagesReviewClick" Content="{loc:Text v158.packageReview.open}"
-                          ContentTemplate="{x:Null}" Width="Auto" Padding="12,6"/>
+                  <Button x:Name="ReviewOfflinePackagesButton" Style="{StaticResource InlineActionButton}"
+                          Click="OfflinePackagesReviewClick" Content="{loc:Source v158.packageReview.open}"/>
                   <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Margin="0" x:Name="PeOfflinePackagesLabel" Text="{loc:Text v156.pePackages.files}"/>
                 </DockPanel>
                 <TextBox Text="{Binding Plan.PeOfflinePackageNames,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.LabeledBy="{Binding ElementName=PeOfflinePackagesLabel}" AcceptsReturn="True" Height="96" FontFamily="Consolas" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
@@ -1231,6 +1247,9 @@
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.fb7184ff25b8}" Foreground="{DynamicResource SecondaryBrush}" />
               <TextBlock Style="{StaticResource DiagnosticSummary}" Text="{loc:Display Value={Binding PowerPlanSummary}}" />
               <local:PowerTimeoutsView x:Name="PowerTimeoutsPanel" />
+              <CheckBox x:Name="DisableHibernate" Content="{loc:Source v169.sleep.title}" IsChecked="{Binding Plan.DisableHibernation}" Margin="0,14,0,4"/>
+              <TextBlock Text="{loc:Text v169.sleep.help}" Style="{StaticResource ExplanationText}" Foreground="{DynamicResource SecondaryBrush}"/>
+              <TextBlock Text="{loc:Text v169.sleep.timer}" Style="{StaticResource ExplanationText}" Foreground="{DynamicResource WarningBrush}" Visibility="{Binding HasHibernateTimerConflict,Converter={StaticResource VisibleWhen}}"/>
             </StackPanel></Border>
             <Border Style="{StaticResource Card}"><StackPanel>
               <TextBlock Text="{loc:Text v163.sound.title}" FontSize="20" FontWeight="SemiBold"/>
@@ -1496,15 +1515,38 @@
             <TextBlock Text="{loc:Display Value={Binding AppRemovalSummary}}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,16"/>
             <TextBlock Text="{loc:Text text.064b878f1fa6}" Margin="0,0,0,4"/>
             <TextBox Text="{Binding AppRemovalFilter,UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,6"><TextBox.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text text.1eb0773b18bc}" TextWrapping="Wrap"/></ToolTip></TextBox.ToolTip></TextBox>
+            <WrapPanel Margin="0,0,0,6">
+              <ComboBox x:Name="RemovalImpact" SelectedValue="{Binding ImpactFilter,Mode=TwoWay}" SelectedValuePath="Tag"
+                        AutomationProperties.Name="{loc:Text v169.apps.impact}" MinWidth="158" Margin="0,0,10,4">
+                <ComboBoxItem Tag="all" Content="{loc:Source v169.apps.impact}"/>
+                <ComboBoxItem Tag="app" Content="{loc:Source v169.apps.app}"/>
+                <ComboBoxItem Tag="linked" Content="{loc:Source v169.apps.linked}"/>
+                <ComboBoxItem Tag="system" Content="{loc:Source v169.apps.system}"/>
+              </ComboBox>
+              <ComboBox x:Name="RemovalRecovery" SelectedValue="{Binding RecoveryFilter,Mode=TwoWay}" SelectedValuePath="Tag"
+                        AutomationProperties.Name="{loc:Text v169.apps.recovery}" MinWidth="158" Margin="0,0,10,4">
+                <ComboBoxItem Tag="all" Content="{loc:Source v169.apps.recovery}"/>
+                <ComboBoxItem Tag="storeRoute" Content="{loc:Source v169.apps.storeRoute}"/>
+                <ComboBoxItem Tag="optional" Content="{loc:Source v169.apps.optional}"/>
+                <ComboBoxItem Tag="extra" Content="{loc:Source v169.apps.extra}"/>
+                <ComboBoxItem Tag="unknown" Content="{loc:Source v169.apps.unknown}"/>
+              </ComboBox>
+              <CheckBox Content="{loc:Source v169.apps.selected}" IsChecked="{Binding OnlySelected}" VerticalAlignment="Center" Margin="0,0,0,4"/>
+            </WrapPanel>
+            <TextBlock Text="{loc:Text v169.apps.help}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" Margin="0,0,0,6"/>
             <TextBlock Text="{loc:Display Value={Binding AppRemovalFilterSummary}}" Foreground="{DynamicResource SecondaryBrush}" Margin="0,0,0,10"/>
             <WrapPanel IsEnabled="{Binding CanEditAppRemoval}" Margin="0,0,0,10"><Button Content="{loc:Source text.b0b7c4970d14}" Tag="select" Click="SelectFilteredAppsClick"/><Button Content="{loc:Source text.e91956fbbdc4}" Tag="clear" Click="SelectFilteredAppsClick"/></WrapPanel>
             <ItemsControl x:Name="AppRemovalItems" IsEnabled="{Binding CanEditAppRemoval}" ItemsSource="{Binding FilteredAppRemovalChoices}">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate><DataTemplate>
                 <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="4,10" Margin="0,0,12,0">
-                  <CheckBox IsChecked="{Binding IsSelected,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" ToolTipService.ShowOnDisabled="True">
+                  <CheckBox IsChecked="{Binding IsSelected,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" ToolTipService.ShowOnDisabled="True"
+                            AutomationProperties.Name="{loc:Display Value={Binding Label}}" AutomationProperties.HelpText="{loc:Display Value={Binding ImpactHelp}}">
                     <CheckBox.ToolTip><ToolTip Content="{Binding PlacementTarget.DataContext.TooltipDescription,RelativeSource={RelativeSource Self}}"><ToolTip.ContentTemplate><DataTemplate><TextBlock Text="{loc:Display Value={Binding}}" TextWrapping="Wrap"/></DataTemplate></ToolTip.ContentTemplate></ToolTip></CheckBox.ToolTip>
-                    <TextBlock Text="{loc:Display Value={Binding Label}}" TextWrapping="Wrap"/>
+                    <StackPanel>
+                      <TextBlock Text="{loc:Display Value={Binding Label}}" TextWrapping="Wrap"/>
+                      <TextBlock Text="{loc:Display Value={Binding ImpactLabels}}" ToolTip="{loc:Display Value={Binding ImpactHelp}}" ToolTipService.ShowOnDisabled="True" FontSize="13" Foreground="{DynamicResource SecondaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
                   </CheckBox>
                 </Border>
               </DataTemplate></ItemsControl.ItemTemplate>
@@ -1536,6 +1578,48 @@
           <Border Style="{StaticResource Card}"><StackPanel>
             <TextBlock x:Name="SettingAnchor148" Text="{loc:Text text.0c141496de9b}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
             <CheckBox x:Name="SettingAnchor149" Content="{loc:Source text.18db546cfd0d}" IsChecked="{Binding Plan.LaunchToThisPC}" ToolTip="{Binding DataContext.HelpTips[explorerlaunch],RelativeSource={RelativeSource AncestorType=Window}}" />
+            <TextBlock Text="{loc:Text v169.ex.title}" FontWeight="SemiBold" FontSize="16" Margin="0,18,0,6" TextWrapping="Wrap"/>
+            <TextBlock Text="{loc:Text v169.ex.help}" Foreground="{DynamicResource SecondaryBrush}" Style="{StaticResource ExplanationText}"/>
+            <Grid Margin="0,8,0,0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+              <TextBlock Text="{loc:Text v169.ex.compact}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,10,0"/>
+              <ComboBox x:Name="ExplorerCompact" Grid.Column="1" AutomationProperties.Name="{loc:Text v169.ex.compact}"
+                        SelectedValue="{Binding Plan.ExplorerCompact,Mode=TwoWay}" SelectedValuePath="Tag">
+                <ComboBoxItem Tag="keep" Content="{loc:Source power.timeout.keep}"/>
+                <ComboBoxItem Tag="on" Content="{loc:Source v169.ex.on}"/>
+                <ComboBoxItem Tag="off" Content="{loc:Source v169.ex.off}"/>
+              </ComboBox>
+            </Grid>
+            <Grid Margin="0,8,0,0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+              <TextBlock Text="{loc:Text v169.ex.recent}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,10,0"/>
+              <ComboBox x:Name="ExplorerRecent" Grid.Column="1" AutomationProperties.Name="{loc:Text v169.ex.recent}"
+                        SelectedValue="{Binding Plan.ExplorerRecent,Mode=TwoWay}" SelectedValuePath="Tag">
+                <ComboBoxItem Tag="keep" Content="{loc:Source power.timeout.keep}"/>
+                <ComboBoxItem Tag="on" Content="{loc:Source v169.ex.on}"/>
+                <ComboBoxItem Tag="off" Content="{loc:Source v169.ex.off}"/>
+              </ComboBox>
+            </Grid>
+            <Grid Margin="0,8,0,0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+              <TextBlock Text="{loc:Text v169.ex.frequent}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,10,0"/>
+              <ComboBox x:Name="ExplorerFrequent" Grid.Column="1" AutomationProperties.Name="{loc:Text v169.ex.frequent}"
+                        SelectedValue="{Binding Plan.ExplorerFrequent,Mode=TwoWay}" SelectedValuePath="Tag">
+                <ComboBoxItem Tag="keep" Content="{loc:Source power.timeout.keep}"/>
+                <ComboBoxItem Tag="on" Content="{loc:Source v169.ex.on}"/>
+                <ComboBoxItem Tag="off" Content="{loc:Source v169.ex.off}"/>
+              </ComboBox>
+            </Grid>
+            <Grid Margin="0,8,0,0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+              <TextBlock Text="{loc:Text v169.ex.cloud}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,10,0"/>
+              <ComboBox x:Name="ExplorerCloud" Grid.Column="1" AutomationProperties.Name="{loc:Text v169.ex.cloud}"
+                        SelectedValue="{Binding Plan.ExplorerCloud,Mode=TwoWay}" SelectedValuePath="Tag">
+                <ComboBoxItem Tag="keep" Content="{loc:Source power.timeout.keep}"/>
+                <ComboBoxItem Tag="on" Content="{loc:Source v169.ex.on}"/>
+                <ComboBoxItem Tag="off" Content="{loc:Source v169.ex.off}"/>
+              </ComboBox>
+            </Grid>
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.49adf53cb64f}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" />
           </StackPanel></Border>
         </StackPanel></ScrollViewer>
@@ -1580,6 +1664,16 @@
             <CheckBox x:Name="SettingAnchor161" Content="{loc:Source text.2ecd90e217b7}" IsChecked="{Binding Plan.ShowAllTrayIcons}" ToolTip="{Binding DataContext.HelpTips[trayicons],RelativeSource={RelativeSource AncestorType=Window}}" />
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.a236a24e9469}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" FontSize="12" />
             <CheckBox x:Name="SettingAnchor162" Content="{loc:Source text.5489c581f9af}" IsChecked="{Binding Plan.DisableBingResults}" ToolTip="{Binding DataContext.HelpTips[bingsearch],RelativeSource={RelativeSource AncestorType=Window}}" />
+            <TextBlock Text="{loc:Text v169.center.title}" FontWeight="SemiBold" Margin="0,16,0,4" TextWrapping="Wrap"/>
+            <ComboBox x:Name="NotificationCenter" SelectedValuePath="Tag" SelectedValue="{Binding Plan.NotificationCenter,Mode=TwoWay}"
+                      AutomationProperties.Name="{loc:Text v169.center.title}" AutomationProperties.HelpText="{loc:Text v169.center.help}">
+              <ComboBoxItem Tag="keep" Content="{loc:Source power.timeout.keep}"/>
+              <ComboBoxItem Tag="on" Content="{loc:Source v169.center.on}"/>
+              <ComboBoxItem Tag="off" Content="{loc:Source v169.center.off}"/>
+            </ComboBox>
+            <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v169.center.help}" TextWrapping="Wrap"/>
+            <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v169.calendar.scope}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
+            <TextBlock x:Name="NotificationCalendarWarning" Style="{StaticResource ExplanationText}" Text="{loc:Display Value={Binding CalendarWarning}}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Visibility="{Binding HasCalendarWarning,Converter={StaticResource VisibleWhen}}"/>
           </StackPanel></Border>
           <Border Style="{StaticResource Card}"><StackPanel>
             <TextBlock x:Name="SettingAnchor163" Text="{loc:Text text.5d713274fde0}" FontSize="18" FontWeight="SemiBold" />
@@ -1819,29 +1913,57 @@
             <TextBlock Text="{loc:Text text.79f6bbb2a4b8}" FontSize="20" FontWeight="SemiBold"/>
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.1ba85c10e797}" TextWrapping="Wrap"/>
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.237b782d9b21}" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}"/>
-            <Border BorderBrush="{DynamicResource SecondaryBrush}" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,12,0,12"><StackPanel>
-              <DockPanel Style="{StaticResource InlineActionRow}" Margin="0,0,0,0">
-                <Button Style="{StaticResource InlineActionButton}" Content="{loc:Source text.ad426ab3cd79}" Click="AddScriptTemplateClick"/>
-                <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Margin="0" Text="{loc:Text text.3a6ae7b73867}" FontSize="16" FontWeight="SemiBold"/>
-              </DockPanel>
-              <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.233303412459}"/>
-              <ComboBox x:Name="ScriptTemplateSelector" ItemsSource="{Binding ScriptTemplateChoices}" SelectedItem="{Binding SelectedScriptTemplate}"  MinWidth="220" HorizontalAlignment="Stretch" loc:LocalizedItems.DisplayPath="Name"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{loc:Display Value={Binding Name}}" TextWrapping="Wrap"/></DataTemplate></ComboBox.ItemTemplate>
+          </StackPanel></Border>
+          <Border x:Name="ScriptTemplateCard" Style="{StaticResource Card}"><StackPanel>
+            <TextBlock Text="{loc:Text text.3a6ae7b73867}" TextWrapping="Wrap" FontSize="20" FontWeight="SemiBold"/>
+            <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.233303412459}"/>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <ComboBox x:Name="ScriptTemplateSelector" ItemsSource="{Binding ScriptTemplateChoices}" SelectedItem="{Binding SelectedScriptTemplate}"
+                          Margin="0" VerticalAlignment="Center" MinHeight="36" AutomationProperties.Name="{loc:Text text.3a6ae7b73867}"
+                          loc:LocalizedItems.DisplayPath="Name"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{loc:Display Value={Binding Name}}" TextWrapping="Wrap"/></DataTemplate></ComboBox.ItemTemplate>
                 <ComboBox.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text text.9ed4ec5d85b4}" TextWrapping="Wrap" MaxWidth="360"/></ToolTip></ComboBox.ToolTip>
               </ComboBox>
-              <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Display Value={Binding SelectedScriptTemplate.Purpose}}"/>
-              <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Display Value={Binding SelectedScriptTemplate.Stage}}"/>
-              <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Display Value={Binding SelectedScriptTemplate.Requirements}}" Foreground="{DynamicResource SecondaryBrush}"/>
-            </StackPanel></Border>
-
-            <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.83c2d948857c}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
-            <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.c3bf250e2238}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
-            <WrapPanel Margin="0,4,0,4"><Button Content="{loc:Source text.19b1169c38e9}" Click="AddScriptClick"/><Button Content="{loc:Source text.204f0d0a35b5}" Click="DuplicateScriptClick"/><Button Content="{loc:Source text.0417f10f6716}" Click="RemoveScriptClick"/><Button Content="{loc:Source text.5dc52de1e037}" Tag="up" Click="MoveScriptClick"/><Button Content="{loc:Source text.90edd91dd0ca}" Tag="down" Click="MoveScriptClick"/><Button x:Name="ImportScriptFileButton" Content="{loc:Source text.cf81a0a44e7e}" Click="ImportScriptFileClick"><Button.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text script.import.help}" TextWrapping="Wrap"/></ToolTip></Button.ToolTip></Button><Button x:Name="SaveScriptFileButton" Content="{loc:Source text.7ff4f5a5151f}" Click="SaveScriptFileClick" IsEnabled="{Binding HasSelectedScript}"><Button.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text text.ee06ef3cbc8d}" TextWrapping="Wrap"/></ToolTip></Button.ToolTip></Button>
+              <Button x:Name="AddTemplateButton" Grid.Column="1" Style="{StaticResource InlineActionButton}"
+                      Content="{loc:Source text.ad426ab3cd79}" Click="AddScriptTemplateClick"/>
+            </Grid>
+            <TextBlock Text="{loc:Text v169.script.preview}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+            <TextBox x:Name="ScriptTemplatePreview" Text="{Binding SelectedScriptTemplate.Content,Mode=OneWay}"
+                     AutomationProperties.Name="{loc:Text v169.script.preview}" IsReadOnly="True" IsUndoEnabled="False"
+                     FontFamily="Consolas" FontSize="15" TextWrapping="NoWrap" SpellCheck.IsEnabled="False"
+                     HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" TextChanged="TemplatePreviewChanged"
+                     MinLines="3" MaxLines="10" Margin="0,4,0,4"/>
+            <TextBlock Style="{StaticResource ExplanationText}" Margin="0,6,0,0" Text="{loc:Display Value={Binding SelectedScriptTemplate.Purpose}}"/>
+            <TextBlock Style="{StaticResource ExplanationText}" Margin="0,6,0,0" Text="{loc:Display Value={Binding SelectedScriptTemplate.Stage}}"/>
+            <TextBlock Style="{StaticResource ExplanationText}" Margin="0,6,0,0" Text="{loc:Display Value={Binding SelectedScriptTemplate.Requirements}}" Foreground="{DynamicResource SecondaryBrush}"/>
+          </StackPanel></Border>
+          <Border x:Name="BlankScriptCard" Style="{StaticResource Card}"><StackPanel>
+            <DockPanel Style="{StaticResource InlineActionRow}">
+              <Button x:Name="AddBlankScriptButton" Style="{StaticResource InlineActionButton}"
+                      Content="{loc:Source text.19b1169c38e9}" Click="AddScriptClick"/>
+              <TextBlock Text="{loc:Text text.19b1169c38e9}" TextWrapping="Wrap" VerticalAlignment="Center"
+                         FontSize="20" FontWeight="SemiBold"/>
+            </DockPanel>
+            <TextBlock Style="{StaticResource ExplanationText}" Margin="0,6,0,0" Text="{loc:Text text.d080b7a3396a}"/>
+          </StackPanel></Border>
+          <Border x:Name="ScriptListCard" Style="{StaticResource Card}"><StackPanel>
+            <TextBlock Text="{loc:Text v169.script.list}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <WrapPanel Margin="-4,4,0,4">
+              <Button Content="{loc:Source text.204f0d0a35b5}" Click="DuplicateScriptClick"/>
+              <Button Content="{loc:Source text.0417f10f6716}" Click="RemoveScriptClick"/>
+              <Button Content="{loc:Source text.5dc52de1e037}" Tag="up" Click="MoveScriptClick"/>
+              <Button Content="{loc:Source text.90edd91dd0ca}" Tag="down" Click="MoveScriptClick"/>
+              <Button x:Name="ImportScriptFileButton" Content="{loc:Source text.cf81a0a44e7e}" Click="ImportScriptFileClick"><Button.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text script.import.help}" TextWrapping="Wrap"/></ToolTip></Button.ToolTip></Button>
+              <Button x:Name="SaveScriptFileButton" Content="{loc:Source text.7ff4f5a5151f}" Click="SaveScriptFileClick" IsEnabled="{Binding HasSelectedScript}"><Button.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text text.ee06ef3cbc8d}" TextWrapping="Wrap"/></ToolTip></Button.ToolTip></Button>
               <Button x:Name="ImportDefaultAppAssociationsButton" Content="{loc:Source appAssociations.import}"
                       Click="ImportDefaultAppAssociationsClick" Margin="12,4,4,4">
                 <Button.ToolTip><ToolTip ContentTemplate="{x:Null}" Content="{loc:Text appAssociations.help}" /></Button.ToolTip>
               </Button>
             </WrapPanel>
-            <ListBox ItemsSource="{Binding Plan.Scripts}" SelectedItem="{Binding SelectedScript}"  MaxHeight="170" MinHeight="65" loc:LocalizedItems.DisplayPath="Label"><ListBox.ItemTemplate><DataTemplate><TextBlock Text="{loc:Display Value={Binding Label}}" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate></ListBox>
+            <ListBox x:Name="ScriptList" AutomationProperties.Name="{loc:Text v169.script.list}" ItemsSource="{Binding Plan.Scripts}" SelectedItem="{Binding SelectedScript}" MaxHeight="170" MinHeight="65" loc:LocalizedItems.DisplayPath="Label"><ListBox.ItemTemplate><DataTemplate><TextBlock Text="{loc:Display Value={Binding Label}}" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate></ListBox>
             <StackPanel DataContext="{Binding SelectedScript}" Margin="0,12,0,0">
               <StackPanel.Style>
                 <Style TargetType="StackPanel">
@@ -1850,28 +1972,47 @@
                   </Style.Triggers>
                 </Style>
               </StackPanel.Style>
+              <DockPanel LastChildFill="True" Margin="0,4,0,4">
+                <TextBlock DockPanel.Dock="Right" Text="{loc:Display Value={Binding ElementName=ScriptExampleEditor,Path=(local:ExampleText.CopyStatus)}}" VerticalAlignment="Center" Margin="8,0" MaxWidth="220" TextWrapping="Wrap" Style="{StaticResource CopyFeedback}" local:ExampleText.HasCopyError="{Binding ElementName=ScriptExampleEditor,Path=(local:ExampleText.HasCopyError)}"/>
+                <TextBlock Text="{loc:Text text.35b4fca366d1}" VerticalAlignment="Center"/>
+              </DockPanel>
+              <TextBox x:Name="ScriptExampleEditor" local:ExampleText.AllowCopyContent="True" local:ExampleText.AllowCopyExample="{Binding HasCopyableExample,FallbackValue=False}" ToolTip="{Binding DataContext.HelpTips[scriptcontent],RelativeSource={RelativeSource AncestorType=Window}}" Text="{Binding Content,UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ExampleEditor}" local:ExampleText.Value="{Binding Example}" AcceptsReturn="True" AcceptsTab="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Height="260" FontFamily="Consolas" FontSize="16" SpellCheck.IsEnabled="False"/>
+              <CheckBox Content="{loc:Source text.bc38b9c2dc3d}" IsChecked="{Binding Enabled}"/>
               <TextBlock Text="{loc:Text text.a83cddaf5f6f}"/>
               <TextBox x:Name="ScriptNameEditor" Text="{Binding Name,UpdateSourceTrigger=PropertyChanged}" MaxLength="80">
                 <TextBox.ToolTip><ToolTip ContentTemplate="{x:Null}"><TextBlock Text="{loc:Text text.9e931dc84c7e}" TextWrapping="Wrap" MaxWidth="360"/></ToolTip></TextBox.ToolTip>
               </TextBox>
 
-              <CheckBox Content="{loc:Source text.bc38b9c2dc3d}" IsChecked="{Binding Enabled}"/>
               <TextBlock Text="{loc:Text text.54e84ab88372}"/>
               <ComboBox ToolTip="{Binding DataContext.HelpTips[customscripts],RelativeSource={RelativeSource AncestorType=Window}}" SelectedValue="{Binding Phase}" SelectedValuePath="Tag"><ComboBoxItem Content="{loc:Source text.f10b8db295e9}" Tag="System"/><ComboBoxItem Content="{loc:Source text.2171fca568ad}" Tag="DefaultUser"/><ComboBoxItem Content="{loc:Source text.b34635ce7d41}" Tag="FirstLogon"/><ComboBoxItem Content="{loc:Source text.1158adb0b209}" Tag="UserOnce"/></ComboBox>
               <TextBlock Text="{loc:Display Value={Binding Hint}}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
               <TextBlock Text="{loc:Text text.d308759ac55e}" Margin="0,8,0,0"/>
               <ComboBox ToolTip="{Binding DataContext.HelpTips[customscripts],RelativeSource={RelativeSource AncestorType=Window}}" SelectedValue="{Binding Type}" SelectedValuePath="Tag"><ComboBoxItem Content="PowerShell（.ps1）" Tag="Ps1"/><ComboBoxItem Content="{loc:Source text.2950b9bd0861}" Tag="Cmd"/><ComboBoxItem Content="{loc:Source text.26fda2e65cd6}" Tag="Reg"/><ComboBoxItem Content="VBScript（.vbs）" Tag="Vbs"/></ComboBox>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.f5dd8a3395e4}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
-              <DockPanel LastChildFill="True" Margin="0,4,0,4">
-                <TextBlock DockPanel.Dock="Right" Text="{loc:Display Value={Binding ElementName=ScriptExampleEditor,Path=(local:ExampleText.CopyStatus)}}" VerticalAlignment="Center" Margin="8,0" MaxWidth="220" TextWrapping="Wrap" Style="{StaticResource CopyFeedback}" local:ExampleText.HasCopyError="{Binding ElementName=ScriptExampleEditor,Path=(local:ExampleText.HasCopyError)}"/>
-                <TextBlock Text="{loc:Text text.35b4fca366d1}" VerticalAlignment="Center"/>
-              </DockPanel>
-              <TextBox x:Name="ScriptExampleEditor" local:ExampleText.AllowCopyContent="True" local:ExampleText.AllowCopyExample="{Binding HasCopyableExample,FallbackValue=False}" ToolTip="{Binding DataContext.HelpTips[scriptcontent],RelativeSource={RelativeSource AncestorType=Window}}" Text="{Binding Content,UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ExampleEditor}" local:ExampleText.Value="{Binding Example}" AcceptsReturn="True" AcceptsTab="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Height="260" FontFamily="Consolas" FontSize="16" SpellCheck.IsEnabled="False"/>
             </StackPanel>
             <CheckBox x:Name="SettingAnchor232" Content="{loc:Source text.e581099b978e}" IsChecked="{Binding Plan.RestartExplorerAfterScripts}"/>
-            <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.6700fe71d3e2}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}"/>
-            <WrapPanel><Button Content="{loc:Source text.ea75a2df9f71}" Tag="directory" Click="CustomScriptExampleClick"/><Button Content="{loc:Source text.fafc01bcbd67}" Tag="network" Click="CustomScriptExampleClick"/></WrapPanel>
-            <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.3cb88008e742}" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}"/>
+            <TextBlock Style="{StaticResource ExplanationText}" Margin="0,8,0,4" Text="{loc:Text text.6700fe71d3e2}" Foreground="{DynamicResource SecondaryBrush}"/>
+            <DockPanel Style="{StaticResource InlineActionRow}" Margin="0,0,0,4">
+              <Button x:Name="DirectoryExampleButton" Style="{StaticResource InlineActionButton}"
+                      Content="{loc:Source text.ea75a2df9f71}" Tag="directory" Click="CustomScriptExampleClick"/>
+              <TextBlock Style="{StaticResource ExplanationText}" VerticalAlignment="Center" Margin="0"
+                         Text="{loc:Text v169.script.directory}"/>
+            </DockPanel>
+            <DockPanel Style="{StaticResource InlineActionRow}">
+              <Button x:Name="NetworkExampleButton" Style="{StaticResource InlineActionButton}"
+                      Content="{loc:Source text.fafc01bcbd67}" Tag="network" Click="CustomScriptExampleClick"/>
+              <TextBlock Style="{StaticResource ExplanationText}" VerticalAlignment="Center" Margin="0"
+                         Text="{loc:Text v169.script.network}"/>
+            </DockPanel>
+            <TextBlock x:Name="ScriptCredentialsWarning" Style="{StaticResource ExplanationText}" Margin="0,4,0,0"
+                       Text="{loc:Text text.3cb88008e742}" Foreground="{DynamicResource WarningBrush}"/>
+            <Expander x:Name="ScriptFileHelp" Style="{StaticResource XmlFormExpander}" Margin="0,12,0,0"
+                      Header="{loc:Text text.e3cb1a0f6bfc}">
+              <StackPanel>
+                <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.83c2d948857c}" Foreground="{DynamicResource SecondaryBrush}"/>
+                <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.c3bf250e2238}" Foreground="{DynamicResource SecondaryBrush}"/>
+              </StackPanel>
+            </Expander>
           </StackPanel></Border>
           <Border Style="{StaticResource Card}"><StackPanel x:Name="AdditionalXmlSection">
             <TextBlock Text="{loc:Text text.840a1dcb9822}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12" />
@@ -1949,6 +2090,7 @@
                 <TextBlock Text="{loc:Text text.3228ab6ef3f1}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" />
                 <TextBlock x:Name="ExportIntro" Style="{StaticResource ExplanationText}" Text="{loc:Text text.6bce12e6bad2}" TextWrapping="Wrap" />
                 <TextBlock Text="{loc:Display Value={Binding XmlImportSummary}}" Visibility="{Binding HasImportedXml,Converter={StaticResource VisibleWhen}}"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource ExplanationText}"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/><Style.Triggers><DataTrigger Binding="{Binding HasXmlImportErrors}" Value="True"><Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+                <TextBlock x:Name="ExportCalendarWarning" Style="{StaticResource ExplanationText}" Text="{loc:Display Value={Binding CalendarWarning}}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Visibility="{Binding HasCalendarWarning,Converter={StaticResource VisibleWhen}}"/>
                 <TextBlock x:Name="ExportImportWarning" Style="{StaticResource ExplanationText}" Text="{loc:Text text.bc764c87e85b}" Visibility="{Binding HasImportedXmlRisk,Converter={StaticResource VisibleWhen}}" Foreground="{DynamicResource WarningBrush}"/>
 
                 <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,7" Margin="0,4,0,10">

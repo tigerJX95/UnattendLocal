@@ -387,8 +387,29 @@ public partial class MainWindow : Window {
  }
  private void DuplicateScriptClick(object s,RoutedEventArgs e)=>Run(()=>{if(vm.DuplicateSelectedScript()!=null)vm.Status=global::UnattendLocal.Localization.UiText.Source("text.49d7d75f75cb");});
  private void SelectFilteredAppsClick(object s,RoutedEventArgs e)=>Run(()=>{if(s is not Button {Tag:string mode})return;var count=vm.FilteredAppRemovalChoices.Count;if(count==0){vm.Status=global::UnattendLocal.Localization.UiText.Source("text.af62195e1dff");return;}bool selected=mode=="select";if(selected&&LocalizedMessageBox.Show(this,global::UnattendLocal.Localization.UiText.Format("message.6713a8dff22c", new string[] { global::UnattendLocal.Localization.UiText.Arg((count), 0, null) }),global::UnattendLocal.Localization.UiText.Source("text.a5db3d650007"),MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;vm.SelectFilteredApps(selected);vm.Status=global::UnattendLocal.Localization.UiText.Format("message.fdb4c317e78a", new string[] { global::UnattendLocal.Localization.UiText.Arg(((selected?global::UnattendLocal.Localization.UiText.Source("text.c6cdcd00b6a5"):global::UnattendLocal.Localization.UiText.Source("text.2cd0f3be8738"))), 0, null), global::UnattendLocal.Localization.UiText.Arg((count), 0, null) });});
- private void AddScriptTemplateClick(object s,RoutedEventArgs e)=>Run(()=>vm.AddSelectedScriptTemplate());
- private void AddScriptClick(object s,RoutedEventArgs e)=>Run(()=>{if(vm.Plan.Scripts.Count>=60)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.bca97a516f08"));var row=new ScriptEntry();vm.Plan.Scripts.Add(row);vm.SelectedScript=row;});
+ private void TemplatePreviewChanged(object sender, TextChangedEventArgs e)
+ {
+  if(sender is TextBox preview)preview.ScrollToHome();
+ }
+ private void RevealAddedScript()
+ {
+  if(vm.SelectedScript is not {} row)return;
+  ScriptList.ScrollIntoView(row);
+  Dispatcher.InvokeAsync(() =>
+  {
+   if(!ReferenceEquals(vm.SelectedScript,row)||!ScriptExampleEditor.IsVisible)return;
+   ScriptExampleEditor.ScrollToHome();
+   ScriptExampleEditor.BringIntoView();
+  }, System.Windows.Threading.DispatcherPriority.Loaded);
+ }
+ private void AddScriptTemplateClick(object s,RoutedEventArgs e)=>Run(()=>{
+  vm.AddSelectedScriptTemplate();
+  RevealAddedScript();
+ });
+ private void AddScriptClick(object s,RoutedEventArgs e)=>Run(()=>{
+  vm.AddBlankScript();
+  RevealAddedScript();
+ });
  private void RemoveScriptClick(object s,RoutedEventArgs e){if(vm.SelectedScript is {} row)vm.Plan.Scripts.Remove(row);}
  private void MoveScriptClick(object s,RoutedEventArgs e){if(vm.SelectedScript is {} row&&s is Button {Tag:string direction}){var index=vm.Plan.Scripts.IndexOf(row);var target=index+(direction=="up"?-1:1);if(target>=0&&target<vm.Plan.Scripts.Count)vm.Plan.Scripts.Move(index,target);vm.SelectedScript=row;}}
  private void CustomScriptExampleClick(object s,RoutedEventArgs e)=>Run(()=>{if(vm.Plan.Scripts.Count>=60)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.bca97a516f08"));var network=s is Button {Tag:"network"};var row=new ScriptEntry{Enabled=false,Phase=network?"FirstLogon":"System",Type=network?"Ps1":"Cmd",Content=network?CustomScripts.NetworkExample:CustomScripts.DirectoryExample};vm.Plan.Scripts.Add(row);vm.SelectedScript=row;vm.Status=global::UnattendLocal.Localization.UiText.Source("text.011496a027e6");});
@@ -484,7 +505,7 @@ public partial class MainWindow : Window {
  private void ExportAnswerFile(bool iso) => Run(() =>
  {
   var bytes = Generate();
-  var review = InstallationReview.ForExport(bytes);
+  var review = InstallationReview.ForExport(bytes, vm.Plan);
   bool diskRisk = InstallationSettings.Destructive(vm.Plan) || vm.HasImportedXmlRisk;
   bool policyRisk = review.AppLocker?.HasWarnings == true;
   var sections = new List<string>();
@@ -498,6 +519,8 @@ public partial class MainWindow : Window {
   }
   else sections.Add(review.Target);
   if (review.AppLocker is {} policy) sections.Add(policy.Message);
+  if (review.Preferences.Length != 0) sections.Add(review.Preferences);
+  sections.Add(review.CopyScope);
   sections.Add(review.Phases);
   if (review.OfflinePackages.Length > 0) sections.Add(review.OfflinePackages);
   sections.Add(UiText.Source(diskRisk ? "text.52007b38f82f" :

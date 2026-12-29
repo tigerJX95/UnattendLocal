@@ -118,6 +118,45 @@ public static class WimCatalog
         return selected.Length == 1 ? selected[0] : null;
     }
 
+    // Logical SKU IDs from WindowsEdition.json. NAME, DISPLAYNAME and the index
+    // locate a row but cannot establish its edition, key validity or activation.
+    private static readonly Dictionary<string, string> EditionIds = new(StringComparer.Ordinal)
+    {
+        ["home"] = "Core", ["home_n"] = "CoreN", ["home_single"] = "CoreSingleLanguage",
+        ["pro"] = "Professional", ["pro_n"] = "ProfessionalN",
+        ["pro_education"] = "ProfessionalEducation", ["pro_education_n"] = "ProfessionalEducationN",
+        ["pro_workstations"] = "ProfessionalWorkstation", ["pro_workstations_n"] = "ProfessionalWorkstationN",
+        ["education"] = "Education", ["education_n"] = "EducationN",
+        ["enterprise"] = "Enterprise", ["enterprise_n"] = "EnterpriseN"
+    };
+
+    public enum EditionResult { NotSelected, Unknown, Compatible, Conflict }
+
+    public static EditionResult CompareEdition(InstallPlan plan, WimEntry? match)
+    {
+        if (match is null) return EditionResult.NotSelected;
+        if (plan.UseGeneratedPe || plan.EditionMode != UiText.Source("text.cc706914a2ad")
+            || string.IsNullOrEmpty(plan.EditionId) || !EditionIds.TryGetValue(plan.EditionId, out var expected)
+            || !EditionIds.Values.Contains(match.Edition, StringComparer.OrdinalIgnoreCase))
+            return EditionResult.Unknown;
+        return expected.Equals(match.Edition, StringComparison.OrdinalIgnoreCase)
+            ? EditionResult.Compatible : EditionResult.Conflict;
+    }
+
+    public static string EditionReview(InstallPlan plan, WimEntry? match)
+    {
+        var result = CompareEdition(plan, match);
+        if (match is null) return "";
+        if (plan.UseGeneratedPe) return UiText.Source("v169.wim.pe");
+        if (result == EditionResult.Unknown)
+            return UiText.Source(plan.EditionMode == UiText.Source("text.cc706914a2ad")
+                ? "v169.wim.unknown" : "v169.wim.manual");
+        return UiText.Format(result == EditionResult.Compatible ? "v169.wim.ok" : "v169.wim.conflict",
+            GeneratorService.EditionLabel(plan.EditionId, plan.EditionId), UiText.Arg(match.Index),
+            UiText.Arg(string.IsNullOrEmpty(match.Name) ? "—" : ReviewDisplay.Field(match.Name)),
+            UiText.Arg(match.Edition));
+    }
+
     public static string Review(InstallPlan p, IReadOnlyList<WimEntry> entries)
     {
         if (p.ImageSelection != UiText.Source("text.9cbbdbe44e5d") && p.ImageSelection != UiText.Source("text.5965e61aee4c"))

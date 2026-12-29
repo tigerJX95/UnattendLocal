@@ -2,11 +2,13 @@
 
 ## $OEM$ 配置集
 
-开关默认关闭，启用后在 windowsPE 的 Microsoft-Windows-Setup 中设置 UseConfigurationSet=true。与 autounattend.xml 配套准备 $OEM$ 目录：$$ 映射 Windows 目录，$1 映射系统盘根目录。例如 `$OEM$\$1\Users\Public\Desktop\example.txt` 对应目标公共桌面的文件。不要预先创建未来用户的个人目录，以免 Windows 创建用户时采用其他目录名。
+配置集默认停用。点击状态右侧的文件夹图标可预览目录，并单独决定是否启用。常规安装启用后，在 windowsPE 的 Microsoft-Windows-Setup 中设置 UseConfigurationSet=true。与 autounattend.xml 配套准备 $OEM$ 目录：$$ 映射 Windows 目录，$1 映射系统盘根目录。例如 `$OEM$\$1\Users\Public\Desktop\example.txt` 对应目标公共桌面的文件。不要预先创建未来用户的个人目录，以免 Windows 创建用户时采用其他目录名。
 
-工具不创建、打包、复制这些文件，不会自动安装其中的应用。复制可能覆盖同路径内容，实际行为由 Windows Setup 处理。自定义 PE 安装脚本可能自行实现复制，导入时保留原文，不通过此开关覆盖该流程。取消不删除已复制文件。
+工具不创建、打包、复制这些文件，不会自动安装其中的应用。复制可能覆盖同路径内容，实际行为由 Windows Setup 处理。自定义 PE 安装脚本可能自行实现复制，导入时保留原文，配置集设置不会覆盖该流程。取消不删除已复制文件。
 
-可通过“预览 $OEM$ 复制目标”只读核对本地目录的路径映射。操作与范围见[部署复核说明](DeploymentReview.md)。
+如果应答文件放在多用途介质的根目录，Windows Setup 可能一并复制 ISO、备份和含敏感信息的文件。建议单独准备部署介质。工具生成的 PE 脚本按 $OEM$ 下的目录映射复制文件。遇到外部 PE 脚本，请核对实际命令。目录预览只覆盖选定的 $OEM$ 目录，无法据此估算整个介质的复制量。
+
+仅选择文件夹可只读核对路径映射，不会自动启用配置集，也不会保存本地路径。操作与范围见[部署复核说明](DeploymentReview.md)。
 
 ## AppLocker 策略
 

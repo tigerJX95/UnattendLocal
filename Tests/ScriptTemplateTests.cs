@@ -40,12 +40,59 @@ static class ScriptTemplateTests
             Check(template.Requirements.Contains("\n\n"), "Chinese requirements contain explicit paragraph breaks");
         }
         var vm = new MainViewModel(); vm.Preview = "stale";
+        var draft = new ScriptEntry { Name = "Draft", Content = "Write-Output 'keep edits'" };
+        vm.Plan.Scripts.Add(draft);
+        vm.SelectedScript = draft;
+        string savedPlan = PlanStore.Serialize(vm.Plan, true);
+        foreach (var choice in vm.ScriptTemplateChoices)
+        {
+            vm.SelectedScriptTemplate = choice;
+            Check(!string.IsNullOrWhiteSpace(vm.SelectedScriptTemplate.Content) && vm.SelectedScript == draft &&
+                  PlanStore.Serialize(vm.Plan, true) == savedPlan, "preview preserves the edited list item: " + choice.Id);
+        }
+        vm.Preview = "stale";
         vm.SelectedScriptTemplate = ScriptTemplates.All[2]; vm.AddSelectedScriptTemplate();
         Check(vm.SelectedScript == vm.Plan.Scripts.Last() && !vm.SelectedScript.Enabled && vm.Preview != "stale", "UI selects added entry and invalidates preview");
         Reject(() => ScriptTemplates.Add(vm.Plan, "unknown"));
         var full = new InstallPlan(); for (int i = 0; i < 60; i++) full.Scripts.Add(new ScriptEntry { Enabled = false });
         Reject(() => ScriptTemplates.Add(full, "netfx3"));
         Check(full.Scripts.Count == 60, "capacity rejection is atomic");
+        var entryVm = new MainViewModel { Plan = full };
+        Reject(entryVm.AddBlankScript);
+        Check(full.Scripts.Count == 60, "blank script respects the same capacity");
+        entryVm.Plan = QuickPresets.Create(QuickPresets.LocalAccount);
+        entryVm.Plan.Users[0].Password = "FixturePassword!";
+        entryVm.Plan.Users[0].AllowEmptyPassword = false;
+        foreach (string id in new[] { "autorun", "remote-assistance" })
+        {
+            var selected = entryVm.SelectedScript;
+            int before = entryVm.Plan.Scripts.Count;
+            var choice = entryVm.ScriptTemplateChoices.Single(t => t.Id == id);
+            entryVm.SelectedScriptTemplate = choice;
+            Check(entryVm.Plan.Scripts.Count == before && entryVm.SelectedScript == selected, "preview leaves list and editor intact");
+            entryVm.AddSelectedScriptTemplate();
+            var added = entryVm.Plan.Scripts.Last();
+            Check(entryVm.Plan.Scripts.Count == before + 1 && entryVm.SelectedScript == added &&
+                  !added.Enabled && added.Content == choice.Content && !string.IsNullOrWhiteSpace(added.Content),
+                  "add from template pre-fills exactly one disabled script: " + id);
+            added.Enabled = true;
+        }
+        entryVm.AddBlankScript();
+        var blank = entryVm.Plan.Scripts.Last();
+        Check(entryVm.Plan.Scripts.Count == 3 && entryVm.SelectedScript == blank && blank is { Enabled: true, Name: "", Content: "" },
+              "blank action never copies the previewed template");
+        try
+        {
+            generator.Generate(entryVm.Plan);
+            throw new Exception("Enabled blank script should block export");
+        }
+        catch (ConfigurationValidationException error)
+        {
+            Check(error.Field == nameof(InstallPlan.Scripts) && error.ScriptIndex == 2, "only the third, blank row blocks export");
+        }
+        blank.Enabled = false;
+        string output = Encoding.UTF8.GetString(generator.Generate(entryVm.Plan));
+        Check(output.Contains("NoDriveTypeAutoRun") && output.Contains("fAllowToGetHelp"), "both templates export without retyping");
         Check(SettingsSearchCatalog.All.Any(s => s.Target == "ScriptTemplateSelector" && s.Aliases.Contains("NetFx3")), "templates discoverable through settings search");
         foreach (string query in new[] { "7-Zip", "SHA256", "丢弃", "firewall", "offline installer", "msiexec", "MSI", "Windows Sandbox", "沙盒" })
             Check(SettingsSearchCatalog.Search(query).Any(s => s.Target == "ScriptTemplateSelector"), "V1.23 template discoverability: " + query);

@@ -675,13 +675,22 @@
     "ProtectedTokens": []
   },
   "text.03c469a47964": {
-    "Source": "默认不勾选。启用后在 windowsPE 的 Microsoft-Windows-Setup 中生成 UseConfigurationSet=true，让 Windows Setup 使用配置集。按安装介质的标准布局准备 $OEM$，例如 $$ 对应 Windows 目录、$1 对应系统盘根目录；与 autounattend.xml 配套放置，具体搜索与复制行为由 Windows Setup 决定。本工具不创建、打包、检查或复制这些文件，也不会把应用安装器自动变成安装命令；需要执行的脚本仍应另行配置。复制可能覆盖同路径文件，介质内容和敏感资料需自行核对。导入的自定义 PE 安装脚本若自行复制 $OEM$，原文保留，不能通过此开关可靠控制。取消仅影响新配置，不删除已经复制到目标系统的文件。本工具不修改当前电脑。",
+    "Source": "默认停用。点击文件夹图标可以预览目录或更改设置。仅选择目录不会启用配置集，本地路径不会写入方案或应答文件。常规安装启用后，windowsPE 阶段的 Microsoft-Windows-Setup 会写入 UseConfigurationSet=true。请在安装介质上另行准备与 autounattend.xml 配套的 $OEM$ 目录。$$ 对应 Windows 目录，$1 对应系统盘根目录。Windows Setup 还可能复制介质根目录的其他文件并覆盖同名文件。生成的 PE 脚本按目录映射复制，导入的自定义脚本可能自行复制。工具不打包文件或自动安装应用。停用不会删除已复制的文件。",
     "Contexts": [
-      "Core/ConfigurationSetSettings.cs:8"
+      "Core/ConfigurationSetSettings.cs"
     ],
     "RawArgs": [],
-    "SourceHash": "03c469a47964ae0d0b89cde57da296967a34d1216691936abed148fb35b0cab9",
-    "ProtectedTokens": []
+    "SourceHash": "bf342c09e23eb684dfc4cfc705e0cc59ffd9cdbd76444f80b1488b9cdeb0acc3",
+    "ProtectedTokens": [
+      "UseConfigurationSet=true",
+      "Microsoft-Windows-Setup",
+      "windowsPE",
+      "autounattend.xml",
+      "$OEM$",
+      "$$",
+      "$1",
+      "PE"
+    ]
   },
   "text.8363127218d7": {
     "Source": "$OEM$ 配置集：",
@@ -13554,7 +13563,8 @@
   "text.e3cb1a0f6bfc": {
     "Source": "导入与另存脚本文件",
     "Contexts": [
-      "Desktop/HelpCatalog.cs:141"
+      "Desktop/HelpCatalog.cs",
+      "Desktop/MainWindow.xaml:Header"
     ],
     "RawArgs": [],
     "SourceHash": "e3cb1a0f6bfce44620c2c5d4b1f8a67918c54d2e164447925066893367ad5def",
@@ -17134,22 +17144,23 @@
     "ProtectedTokens": []
   },
   "text.19b1169c38e9": {
-    "Source": "添加脚本",
+    "Source": "新建空白脚本",
     "Contexts": [
-      "Desktop/UiIcons.cs:41",
-      "Desktop/MainWindow.xaml:Content"
+      "Desktop/MainWindow.xaml",
+      "Desktop/UiIcons.cs"
     ],
     "RawArgs": [],
-    "SourceHash": "19b1169c38e908136ffefd281eeaf45d3c497f7e189066914417bd31f74da979",
+    "SourceHash": "e06cbd7c050ba97ce111bd876daee4ee779b13da935371f3afb067e88bebae44",
     "ProtectedTokens": []
   },
   "text.d080b7a3396a": {
-    "Source": "新增脚本，选择执行阶段、格式并填写内容。",
+    "Source": "点击铅笔图标从空白开始，手动填写脚本正文。新脚本默认启用，留空时请先停用再导出。",
     "Contexts": [
-      "Desktop/UiIcons.cs:41"
+      "Desktop/MainWindow.xaml",
+      "Desktop/UiIcons.cs"
     ],
     "RawArgs": [],
-    "SourceHash": "d080b7a3396ae62838e7514b4dd80985c6e9bcbc87232930950d41becbc15562",
+    "SourceHash": "44cf74f1161f3a27d01d99d5bcee70d547c2f30edb5084804ee39995ff4c1c8e",
     "ProtectedTokens": []
   },
   "text.204f0d0a35b5": {
@@ -18319,8 +18330,7 @@
   "text.53b7c79911a6": {
     "Source": "使用 $OEM$ 配置集（UseConfigurationSet）",
     "Contexts": [
-      "Desktop/SettingsSearchCatalog.cs:84",
-      "Desktop/MainWindow.xaml:Content"
+      "Desktop/SettingsSearchCatalog.cs"
     ],
     "RawArgs": [],
     "SourceHash": "53b7c79911a689c05ed412dd592ac3377dc455d57a8578246b5200e78465cb7b",
@@ -21313,13 +21323,16 @@
     "ProtectedTokens": []
   },
   "text.b33134545705": {
-    "Source": "默认关闭。需自行准备与应答文件配套的 $OEM$ 目录；$$ 对应 Windows 目录，$1 对应系统盘根目录。本工具不创建、打包或复制介质文件，也不自动安装其中的应用。",
+    "Source": "点击文件夹图标可预览复制目标，也可启用或停用配置集。仅选择目录不会更改设置。安装时需另行准备 $OEM$ 目录。",
     "Contexts": [
-      "Desktop/MainWindow.xaml:Text"
+      "Desktop/MainWindow.xaml",
+      "Desktop/UiIcons.cs"
     ],
     "RawArgs": [],
-    "SourceHash": "4225de8f1d602a386748b8a07537573292f0b612c92d226df41e327fa858477f",
-    "ProtectedTokens": []
+    "SourceHash": "0bc387fc38cd776eee9e4b3a2e7b520f45fadb907e686c5dd562a06aaa89a480",
+    "ProtectedTokens": [
+      "$OEM$"
+    ]
   },
   "text.459470c134f9": {
     "Source": "由 Windows Setup 处理配置集，可能覆盖同路径文件。请核对介质内容；取消不删除已复制文件。自定义 PE 脚本中的复制流程仍需用原工具调整。",
@@ -23334,49 +23347,65 @@
     "ProtectedTokens": []
   },
   "text.233303412459": {
-    "Source": "选择模板后添加到脚本列表，核对内容并启用。模板可继续编辑，不会替换现有脚本。",
+    "Source": "选择模板即可预览正文。点击右侧的添加图标，将可编辑的副本加入脚本列表。副本默认停用。",
     "Contexts": [
-      "Desktop/MainWindow.xaml:Text"
+      "Desktop/MainWindow.xaml",
+      "Desktop/UiIcons.cs"
     ],
     "RawArgs": [],
-    "SourceHash": "233303412459a1d6710bd76618a37fb647554b0c9a0b90ac7dd1cb0354075dd4",
+    "SourceHash": "e34cc51716eb34712e0bd7e60611eb8a236ccc529aceaefc895be8f553c1a7ca",
     "ProtectedTokens": []
   },
   "text.9ed4ec5d85b4": {
-    "Source": "参考原作者示例页适配；添加后在下方查看完整脚本。",
+    "Source": "切换模板只会更新预览和说明，已添加的脚本保持不变。",
     "Contexts": [
-      "Desktop/MainWindow.xaml:Text"
+      "Desktop/MainWindow.xaml"
     ],
     "RawArgs": [],
-    "SourceHash": "9ed4ec5d85b41fca7150f9417c361bbec1b9b3a6eda5964b7dc7ed2017202458",
+    "SourceHash": "18d61db1bc78b2a2504d03ebeb23f3cdc619606c4a676fe8833022c0b63d3377",
     "ProtectedTokens": []
   },
   "text.ad426ab3cd79": {
     "Source": "添加所选模板",
     "Contexts": [
-      "Desktop/MainWindow.xaml:Content"
+      "Desktop/MainWindow.xaml",
+      "Desktop/UiIcons.cs"
     ],
     "RawArgs": [],
     "SourceHash": "ad426ab3cd79823f0bed0df9e9d459c12e70f72a59a8014eb86c9164a2cd7471",
     "ProtectedTokens": []
   },
   "text.83c2d948857c": {
-    "Source": "文件导入新增一条默认停用的 System 脚本，不替换现有条目；支持 UTF-8 或带 BOM 的 UTF-16。请核对阶段与内容后启用。另存仅输出选中脚本正文，不包含执行阶段或启用状态。",
+    "Source": "每个导入的文件都会新增一条默认停用的 System 脚本。支持 UTF-8 和带 BOM 的 UTF-16。请核对阶段与内容后再启用。另存时仅写入选中脚本的正文，不包含阶段或启用状态。",
     "Contexts": [
       "Desktop/MainWindow.xaml:Text"
     ],
     "RawArgs": [],
-    "SourceHash": "83c2d948857cfe41efaa5bb9af6dd175d0c3a267264e5ef5d82d6b114d222402",
-    "ProtectedTokens": []
+    "SourceHash": "eba444368afb075880657d35272e651a2d1384cedfcc14985a5ecad99690b702",
+    "ProtectedTokens": [
+      "System",
+      "UTF-8",
+      "UTF-16",
+      "BOM"
+    ]
   },
   "text.c3bf250e2238": {
-    "Source": "另存编码：PS1 为带 BOM 的 UTF-8，REG / VBS 为带 BOM 的 UTF-16 LE，CMD 为无 BOM 的 UTF-8。中文 CMD 需代码页匹配；不会自动插入 chcp。REG 缺少标准文件头时仅在另存文件中补齐。",
+    "Source": "另存时，PS1 使用带 BOM 的 UTF-8，REG 和 VBS 使用带 BOM 的 UTF-16 LE，CMD 使用无 BOM 的 UTF-8。含中文的 CMD 需匹配代码页，程序不会自动插入 chcp。REG 文件若缺少标准文件头，仅在另存的副本中补齐。",
     "Contexts": [
       "Desktop/MainWindow.xaml:Text"
     ],
     "RawArgs": [],
-    "SourceHash": "c3bf250e2238bd0dbd549ac94befbc6d50b49c0f8b708b1ae1162fc56c55834b",
-    "ProtectedTokens": []
+    "SourceHash": "0c246d0bca4751c352071428c3cf6a4578ee16a3044dfc46a4a52046fe495074",
+    "ProtectedTokens": [
+      "PS1",
+      "REG",
+      "VBS",
+      "CMD",
+      "chcp",
+      "BOM",
+      "UTF-8",
+      "UTF-16 LE"
+    ]
   },
   "text.a83cddaf5f6f": {
     "Source": "脚本名称（可选，最多 80 字符）",
@@ -23478,12 +23507,12 @@
     "ProtectedTokens": []
   },
   "text.f5dd8a3395e4": {
-    "Source": "　　脚本内容：淡色内容只作参考，不参与生成。支持每个阶段最多 15 条，总计最多 60 条。",
+    "Source": "浅色示例不会写入应答文件。每个阶段最多添加 15 条脚本，总计最多 60 条。",
     "Contexts": [
       "Desktop/MainWindow.xaml:Text"
     ],
     "RawArgs": [],
-    "SourceHash": "f5dd8a3395e496aaf86a7019bf90aaf334713cdaf205706b930b57a6294c29b6",
+    "SourceHash": "5c7dd35dfdcee00e53384626049237fbb39ed4621d5e23b9f93123115100ebdd",
     "ProtectedTokens": []
   },
   "text.35b4fca366d1": {
@@ -23496,40 +23525,44 @@
     "ProtectedTokens": []
   },
   "text.6700fe71d3e2": {
-    "Source": "　　示例：点击后新增一条对应阶段的脚本，默认关闭，请核对效果后启用。",
+    "Source": "点击图标添加示例脚本。新脚本默认关闭，核对后再启用。",
     "Contexts": [
       "Desktop/MainWindow.xaml:Text"
     ],
     "RawArgs": [],
-    "SourceHash": "6700fe71d3e24b4f95b47b6a0b1e727c165e95175962e1c65c8e3fe946124037",
+    "SourceHash": "ac307b6545864184d5a654813b2cb8ea62744d68031660ef6aacf56ad29d8d3a",
     "ProtectedTokens": []
   },
   "text.ea75a2df9f71": {
-    "Source": "目录命令示例",
+    "Source": "添加目录命令示例",
     "Contexts": [
-      "Desktop/MainWindow.xaml:Content"
+      "Desktop/MainWindow.xaml:Content",
+      "Desktop/UiIcons.cs"
     ],
     "RawArgs": [],
-    "SourceHash": "ea75a2df9f717e7d872b81d4668fb343f20ae1d645cb6d9c51ee62eced1ff231",
+    "SourceHash": "8b3ca16f05ee57537c4a8a1a9ac14c94861a0d3a47f5271252ee1bbf95e1e5bc",
     "ProtectedTokens": []
   },
   "text.fafc01bcbd67": {
-    "Source": "网络配置示例",
+    "Source": "添加网络配置示例",
     "Contexts": [
-      "Desktop/MainWindow.xaml:Content"
+      "Desktop/MainWindow.xaml:Content",
+      "Desktop/UiIcons.cs"
     ],
     "RawArgs": [],
-    "SourceHash": "fafc01bcbd676a1a39a2322d1cbe217ff0cde97e3fdd1af59a65cb6bfaa3431c",
+    "SourceHash": "b71176760a44058d33eb139b408116c143fe66746de51ca064eee4fc3e8406fc",
     "ProtectedTokens": []
   },
   "text.3cb88008e742": {
-    "Source": "　　目录示例：System / CMD，设置 DIRCMD 默认参数。网络示例：FirstLogon / PowerShell，将 Ethernet* 的网络类型改为专用；需核对网卡名称。脚本中的密码、令牌也会随方案与 XML 明文保存，凭据省略功能不解析脚本，预览不保证遮蔽脚本中的秘密。",
+    "Source": "脚本中的密码和令牌会以明文保存到方案和 XML 中。省略凭据功能不会处理脚本，预览也可能显示这些敏感信息。",
     "Contexts": [
       "Desktop/MainWindow.xaml:Text"
     ],
     "RawArgs": [],
-    "SourceHash": "3cb88008e7421ce41b23c35aa4ae6d415e60188125681ccc7f6cadea146303f5",
-    "ProtectedTokens": []
+    "SourceHash": "b57cd6f6d910b539ffaf2d49d5e62ea0a3adccebeedfa81f8f13ebd48d9988f2",
+    "ProtectedTokens": [
+      "XML"
+    ]
   },
   "text.23edec2dc265": {
     "Source": "为界面尚未覆盖的微软部署设置添加 XML 子元素。先选择组件和执行阶段，再填写设置内容。",
@@ -38440,8 +38473,8 @@
     "ProtectedTokens": []
   },
   "setupLogs.hint": {
-    "Source": "选择 Windows Setup、SetupAPI、CBS 或 DISM 日志。在此窗口中可按关键词筛选行。",
-    "SourceHash": "16d8440b824b72e65a8d4fad20ee560c6dff18f05a219c8b7a5680473ce37345",
+    "Source": "选择安装日志或部署脚本日志。日志可能含账户、路径和命令，仅在本地查看。",
+    "SourceHash": "4a906df3e3129ea936383f84ccb0e0b41214dc3aa299bd749590b979a04199ad",
     "Contexts": [
       "Desktop/SetupLogWindow.xaml",
       "Desktop/SettingsSearchCatalog.cs"
@@ -38594,22 +38627,27 @@
     "ProtectedTokens": []
   },
   "oemReview.open": {
-    "Source": "预览 $OEM$ 复制目标",
+    "Source": "选择 $OEM$ 文件夹或管理配置集",
     "Contexts": [
-      "Core/ConfigurationSetReview.cs"
+      "Desktop/MainWindow.xaml",
+      "Desktop/UiIcons.cs"
     ],
     "RawArgs": [],
-    "SourceHash": "1a8805a1d2675046891c640324987aff7e9a02ffe94ff28944f39e001dfbc479",
-    "ProtectedTokens": []
+    "SourceHash": "ec7637d862cbdd41758c2454c5849a5ac844ef41702f2155fbeb8c372c4241b6",
+    "ProtectedTokens": [
+      "$OEM$"
+    ]
   },
   "oemReview.title": {
-    "Source": "$OEM$ 复制目标复核",
+    "Source": "$OEM$ 配置集与复制目标",
     "Contexts": [
-      "Core/ConfigurationSetReview.cs"
+      "Desktop/DeploymentReviewWindow.xaml.cs"
     ],
     "RawArgs": [],
-    "SourceHash": "3511ae99dfedcfdbc91913f4e5120563c6e4776642822fce950847154c3debc0",
-    "ProtectedTokens": []
+    "SourceHash": "049aad813448bff2fdb30a50d69a29cd4f1550092c5eadf2c4002c2ae9e52e0c",
+    "ProtectedTokens": [
+      "$OEM$"
+    ]
   },
   "oemReview.choose": {
     "Source": "选择 $OEM$ 文件夹",
@@ -38621,13 +38659,16 @@
     "ProtectedTokens": []
   },
   "oemReview.hint": {
-    "Source": "选择已准备的 $OEM$ 文件夹，核对常规 Windows Setup 的文件目标。只读取目录信息，不复制文件，不启用配置集。自定义 PE 的复制范围取决于其脚本。",
+    "Source": "选择 $OEM$ 文件夹可预览常规 Windows Setup 的复制目标。所选路径不会写入方案或应答文件。关闭窗口或按 Esc 保留原设置。",
     "Contexts": [
-      "Core/ConfigurationSetReview.cs"
+      "Desktop/DeploymentReviewWindow.xaml.cs"
     ],
     "RawArgs": [],
-    "SourceHash": "7c1663b57aa3b457e83dd7c85e54410d07c0340a7ffde686b576065239c61efe",
-    "ProtectedTokens": []
+    "SourceHash": "5cbb5ba4cbe59754a4be0b2d80c6b2a9e33a82d4aa9760eee808d5d9d740834d",
+    "ProtectedTokens": [
+      "$OEM$",
+      "Esc"
+    ]
   },
   "oemReview.invalidFolder": {
     "Source": "请选择实际的 $OEM$ 文件夹，不能选择链接或目录联接。",
@@ -39607,10 +39648,11 @@
     ]
   },
   "v158.packageReview.open": {
-    "Source": "核对离线更新包目录…",
-    "SourceHash": "91931949485a324ff7fe4bbd68be2f638803dfbada5cfa6d2d3f10e9b42530b1",
+    "Source": "核对离线更新包目录",
+    "SourceHash": "6099c8144b6b322416a55aaa8fa9edb6606118dfd037e9ba06613e159c6487af",
     "Contexts": [
-      "Desktop/MainWindow.xaml"
+      "Desktop/MainWindow.xaml",
+      "Desktop/UiIcons.cs"
     ],
     "RawArgs": [],
     "ProtectedTokens": []
@@ -39637,7 +39679,8 @@
     "Source": "选择 WinPEUpdates 目录。按方案顺序读取列出的包，并核对已填写的 SHA-256。检查范围为当前目录。更新适用性由 DISM 在安装时判断。",
     "SourceHash": "f1622ed4e00bb07d0f5744484eb31087ce26358cbc6c4d3eeafec3b95bf8f77d",
     "Contexts": [
-      "Desktop/DeploymentReviewWindow.xaml.cs"
+      "Desktop/DeploymentReviewWindow.xaml.cs",
+      "Desktop/UiIcons.cs"
     ],
     "RawArgs": [],
     "ProtectedTokens": []
@@ -40187,12 +40230,12 @@
     "SourceHash": "2035dcd1e9919be4297b4255268e293c8191219827498246ff6e566ce6fccbce"
   },
   "setupLogs.description": {
-    "Source": "按关键词筛选 Windows 安装日志，或生成安装失败时收集日志的命令。",
+    "Source": "筛选 Windows 安装日志和部署脚本日志中的关键词或疑似错误，也可生成安装失败时收集日志的命令。",
     "Contexts": [
       "Desktop/MainWindow.xaml"
     ],
     "RawArgs": [],
-    "SourceHash": "8766c46620d731c2b9d610e303800d8e54d87029ac542e7a232f06a6251f1ef3"
+    "SourceHash": "695582201e86a32a15f871c2f9f039ad62f98a7b672a20d0a80bd051c9aaccf5"
   },
   "power.timeout.title": {
     "Source": "屏幕、睡眠与休眠",
@@ -41600,5 +41643,710 @@
     ],
     "RawArgs": [],
     "SourceHash": "8f29293906e72525a6ceb8dce2930e9c9dc11a6e714915f9c01ace13d8f21288"
+  },
+  "v169.wim.ok": {
+    "Contexts": [
+      "Core/WimCatalog.cs"
+    ],
+    "RawArgs": [
+      false,
+      true,
+      true,
+      true
+    ],
+    "Source": "SKU {0} 与镜像匹配（索引 {1}，{2}，Edition ID {3}）。",
+    "SourceHash": "765146099d45c4506f5b5a602e0a2ec2f72bcad969752f043e3ebed11118fd8b",
+    "ProtectedTokens": [
+      "Edition ID",
+      "SKU"
+    ]
+  },
+  "v169.wim.conflict": {
+    "Contexts": [
+      "Core/WimCatalog.cs"
+    ],
+    "RawArgs": [
+      false,
+      true,
+      true,
+      true
+    ],
+    "Source": "SKU {0} 与镜像可能不一致（索引 {1}，{2}，Edition ID {3}）。请核对版本和索引。",
+    "SourceHash": "96d12f1bc388f57c854311b739b8c67379e52357bfea3b99cc64ea1f8b39b382",
+    "ProtectedTokens": [
+      "Edition ID",
+      "SKU"
+    ]
+  },
+  "v169.wim.unknown": {
+    "Contexts": [
+      "Core/WimCatalog.cs"
+    ],
+    "RawArgs": [],
+    "Source": "SKU 或 Edition ID 缺失或无法识别，无法核对版本。",
+    "SourceHash": "65e24fae4951bc3c729172b8a8348abcbe0ae56c9d93e8ce8db3d0f87890b686",
+    "ProtectedTokens": [
+      "Edition ID",
+      "SKU"
+    ]
+  },
+  "v169.wim.manual": {
+    "Contexts": [
+      "Core/WimCatalog.cs"
+    ],
+    "RawArgs": [],
+    "Source": "当前密钥方式未指定可核对的 SKU。安装时显示的页面取决于介质和安装条件。",
+    "SourceHash": "45bc21166132c93737faaa1bca1088c0f648e2f2e9e2095f3e76c795eec98d8e",
+    "ProtectedTokens": [
+      "SKU"
+    ]
+  },
+  "v169.wim.edit": {
+    "Contexts": [
+      "Core/WimCatalog.cs"
+    ],
+    "RawArgs": [],
+    "Source": "重新选择 SKU",
+    "SourceHash": "b0fae37f416ef4530b4534d692eb80e3d7915f47424fb99f83855485ed4e51ce",
+    "ProtectedTokens": [
+      "SKU"
+    ]
+  },
+  "v169.log.errors": {
+    "Contexts": [
+      "Desktop/SetupLogWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "Source": "仅看疑似错误",
+    "SourceHash": "0286b0abb2654e84ffa31c597f67abf7fa9dde7f100c368a79adcfc10786e6eb"
+  },
+  "v169.log.reset": {
+    "Contexts": [
+      "Desktop/SetupLogWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "Source": "按错误、异常或失败标记筛选。取消勾选并清空关键词可查看上下文。",
+    "SourceHash": "624a1f6c4473cf72b7a3acd1aba00666ee715f09b5835196bd812efff45864a2"
+  },
+  "v169.log.setup": {
+    "Contexts": [
+      "Desktop/SetupLogWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "Source": "系统安装阶段",
+    "SourceHash": "f1906009955d12513600fb880354f3eacf4b97430f3367ce52a20b47e56d6ef3"
+  },
+  "v169.log.default": {
+    "Contexts": [
+      "Desktop/SetupLogWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "Source": "默认用户配置",
+    "SourceHash": "3db15e52c093abe7d61e9f734e44eb19c2769737b581128a03971e7e8b8e1e75"
+  },
+  "v169.log.first": {
+    "Contexts": [
+      "Desktop/SetupLogWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "Source": "全机首次登录",
+    "SourceHash": "82f0d8457c07ffd5519aafa24dcac8b28d35209d7895218dc7be342a52b3fda1"
+  },
+  "v169.log.once": {
+    "Contexts": [
+      "Desktop/SetupLogWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "Source": "每个用户首次登录",
+    "SourceHash": "69bb08106fb5133dd2283f384ec34c504ccb64f03e13815df0d50fa19df7dd54"
+  },
+  "v169.copy.setup": {
+    "Contexts": [
+      "Core/ConfigurationSetReview.cs"
+    ],
+    "RawArgs": [],
+    "Source": "已启用配置集。Windows Setup 可能复制应答文件所在介质根目录的全部内容，包括 ISO、备份和敏感文件，占用额外空间或覆盖同名文件。建议使用仅含部署文件的独立介质。",
+    "SourceHash": "ba05771cea7a7ba4f41412450b318221eba0f163f7acb860bbcd8c7595150ae8",
+    "ProtectedTokens": [
+      "Windows Setup",
+      "ISO"
+    ]
+  },
+  "v169.copy.pe": {
+    "Contexts": [
+      "Core/ConfigurationSetReview.cs"
+    ],
+    "RawArgs": [],
+    "Source": "已启用配置集。生成的 PE 脚本从 $OEM$ 复制 $$、$1 和盘符子目录中的文件。请检查目标路径和覆盖风险。",
+    "SourceHash": "2bd8208df30500c603a8f0f52d6289b94257b45a6d3d2027e8fdd86450993648",
+    "ProtectedTokens": [
+      "$OEM$",
+      "$$",
+      "$1"
+    ]
+  },
+  "v169.copy.external": {
+    "Contexts": [
+      "Core/ConfigurationSetReview.cs"
+    ],
+    "RawArgs": [],
+    "Source": "包含外部脚本或无法识别的配置集设置。无法确定复制范围，请核查原始 XML 和脚本。",
+    "SourceHash": "c880481170a86a6b48b62e47ee6f6cfe0bb7076c49532398b50725869fc977c6",
+    "ProtectedTokens": [
+      "XML"
+    ]
+  },
+  "v169.copy.off": {
+    "Contexts": [
+      "Core/ConfigurationSetReview.cs"
+    ],
+    "RawArgs": [],
+    "Source": "Windows Setup 配置集未启用。",
+    "SourceHash": "4a331c1fb152c6ad7beca9a3a9931f6635081608574f488bc3e0886b69418a96",
+    "ProtectedTokens": [
+      "Windows Setup"
+    ]
+  },
+  "v169.copy.peOff": {
+    "Contexts": [
+      "Core/ConfigurationSetReview.cs"
+    ],
+    "RawArgs": [],
+    "Source": "生成的 PE 脚本未启用配置集复制。",
+    "SourceHash": "ae680a2570dab004860ad905c9e2046ef12b3dfb466b83551b7da43451ac26fd"
+  },
+  "v169.copy.preview": {
+    "Contexts": [
+      "Core/ConfigurationSetReview.cs"
+    ],
+    "RawArgs": [],
+    "Source": "这里只预览所选 $OEM$ 目录的路径映射，未扫描整个介质，无法据此计算最终复制量。",
+    "SourceHash": "6c91760a2d6ad538d4d5f7045670b6e1fc8a3bce1244a1ccac0fc26a41a6fcd6",
+    "ProtectedTokens": [
+      "$OEM$"
+    ]
+  },
+  "v169.sleep.title": {
+    "Contexts": [
+      "Core/DeploymentOptions.cs"
+    ],
+    "RawArgs": [],
+    "Source": "关闭目标系统休眠",
+    "SourceHash": "21745476ee579b857569ddb1f5dac92efff5c73dd0f8a3e819d223b68a467836"
+  },
+  "v169.sleep.help": {
+    "Contexts": [
+      "Core/DeploymentOptions.cs"
+    ],
+    "RawArgs": [],
+    "Source": "安装时关闭休眠，快速启动和混合睡眠也将不可用。取消勾选不会强制开启休眠。无盖或无电池的设备可能忽略相应设置，现代待机设备可能限制电源选项。",
+    "SourceHash": "898a7645252527cf1952e80c61daaca81011e4708e7c4d742f4afb18b546f6c4"
+  },
+  "v169.sleep.ac": {
+    "Contexts": [
+      "Core/DeploymentOptions.cs"
+    ],
+    "RawArgs": [],
+    "Source": "已关闭休眠。请更改接通电源时的合盖动作，或取消关闭休眠。",
+    "SourceHash": "1c0cedab19c87fdc64ff737ed96cb6db5e464247ae4b61423d924a9070f10038"
+  },
+  "v169.sleep.dc": {
+    "Contexts": [
+      "Core/DeploymentOptions.cs"
+    ],
+    "RawArgs": [],
+    "Source": "已关闭休眠。请更改使用电池时的合盖动作，或取消关闭休眠。",
+    "SourceHash": "7325e002aba5fca80b9fc6afeee02e6725a1991a8982c9355507e09c41e1804f"
+  },
+  "v169.sleep.timer": {
+    "Contexts": [
+      "Core/DeploymentOptions.cs"
+    ],
+    "RawArgs": [],
+    "Source": "已保留休眠计时。关闭休眠期间，此计时不会触发休眠。",
+    "SourceHash": "3cbb1d3ee707cb907c7b46424778334e6923460de1198add9bf183acd156c301"
+  },
+  "v169.ex.title": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "资源管理器布局与主页隐私",
+    "SourceHash": "81d2c1c4797bbff931db1f4ea91654c9e5bc6571aa63dc1c6d5f818a1b1c9e3f"
+  },
+  "v169.ex.compact": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "紧凑视图（Windows 11）",
+    "SourceHash": "7b420e105cd090138db27f6cd907a954d58b355470b92c838410c36d110f763c",
+    "ProtectedTokens": [
+      "Windows 11"
+    ]
+  },
+  "v169.ex.recent": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "显示最近使用的文件",
+    "SourceHash": "5d30344ec85c958165a0517a766fc1a4de35e6d42f8f8e9ff9b723f10f8399fd"
+  },
+  "v169.ex.frequent": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "显示常用文件夹",
+    "SourceHash": "ff54e45f426087cdd168b73078ed8331bfd2af564e570eae4265dc66333a93ce"
+  },
+  "v169.ex.cloud": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "显示 Office.com 文件及账户建议",
+    "SourceHash": "65318659e9b4ad1ca1e08c9360646dc7a2bc3564dea32a25fb9c443cb9b139ed",
+    "ProtectedTokens": [
+      "Office.com"
+    ]
+  },
+  "v169.ex.help": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "每个用户首次登录时应用，仅更改显示偏好，不清除历史记录或取消固定。最近文件和常用文件夹适用于 Windows 10/11。在线内容需 Windows 11 22H2 或更高版本及受支持的账户，实际显示取决于系统版本和组织策略。",
+    "SourceHash": "7854fe50201278e37642b2e8911bad091762dd7338570d6cf8f9562a60a29ef8",
+    "ProtectedTokens": [
+      "Windows 11",
+      "Windows 10/11"
+    ]
+  },
+  "v169.ex.invalid": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "资源管理器显示选项无效，请重新选择。",
+    "SourceHash": "9844fa4fe27fc0ab66b806025ee0f4be6d100e0aba2f1afde5d58f7020332be6"
+  },
+  "v169.ex.on": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "开启",
+    "SourceHash": "8da97ddda990e7c4a3388944ecb73ebf5b5b5f88c68ee7b78b80f77ec69e22b0"
+  },
+  "v169.ex.off": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "关闭",
+    "SourceHash": "3fd47edce45b3603d4192f61dbf3e51162589b0951042a18d244132ac92e7bb7"
+  },
+  "v169.apps.impact": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "全部影响范围",
+    "SourceHash": "8a8335f179bf40bcb3a7e5679a13722f43091482bf49c01f19b29e361b5684e9"
+  },
+  "v169.apps.recovery": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "全部恢复途径",
+    "SourceHash": "ada4697755c836d30546e265faa291baab21521ce6bda729e9e7237206bfe638"
+  },
+  "v169.apps.app": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "一般应用",
+    "SourceHash": "5e8d0a83a40942c3c2fdf5f8cd48a9eede7b89dda0272803091172502cf29ef7"
+  },
+  "v169.apps.system": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "系统集成",
+    "SourceHash": "2bc6f890600cd0e1482b3428951d131354b4357a055de8d87f5087f111c0ce91"
+  },
+  "v169.apps.linked": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "关联功能",
+    "SourceHash": "84c5c9d2c7f750c737e6a526f7c17d809f1ecc23851ec51b1d013d0a40c41724"
+  },
+  "v169.apps.optional": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "可选功能",
+    "SourceHash": "d7d990804ca9692cbb2673481646ec942a086eb3e3d219b35898c1d7560aefdc"
+  },
+  "v169.apps.storeRoute": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "可尝试从商店安装",
+    "SourceHash": "1ea41cb46d00fc3d0268c0531b8e81a63a3f82d92e85684f40fa103649911e26"
+  },
+  "v169.apps.extra": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "需额外步骤",
+    "SourceHash": "3e62edc9b11c6712130ac27789aa1b702f32a23739619f5b4ba135122c2c257f"
+  },
+  "v169.apps.unknown": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "恢复方式待核实",
+    "SourceHash": "95ed11fff4a2de4edbcf4f114c5d52e2896903b2b7024d027c298a70f5a84416"
+  },
+  "v169.apps.selected": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "仅看已选",
+    "SourceHash": "dfd7aa788da5b894f3ed27092e8b3ce1d7a535878c80444bfb0b04378c87b290"
+  },
+  "v169.apps.count": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "Source": "显示 {0} / {1} 项，已选 {2} 项，其中 {3} 项被筛选隐藏。",
+    "SourceHash": "6a3eefb934f537fdeacf0c7e358f03021376bd4bda3c5da9eff82caf2837eae3"
+  },
+  "v169.apps.help": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "标签供复核。恢复取决于 Windows 版本和组件来源，移除 Microsoft Store 可能影响其他应用的重装。",
+    "SourceHash": "58dd3e87fae80fc5ccc357eda0022bdd777482143240f5fb7b1c7253d41be781",
+    "ProtectedTokens": [
+      "Microsoft Store"
+    ]
+  },
+  "v169.apps.store": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "涉及商店及购买组件，可能影响应用获取和更新。",
+    "SourceHash": "8a1e97589bfb2434b04846ca6682cf52d6592ed81ac5409b45e73c0f88db2581"
+  },
+  "v169.apps.xbox": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "涉及 Xbox 应用、游戏栏、身份验证和覆盖层，各组件需分别核对。",
+    "SourceHash": "d873205b58bc03b11ad97bcafa3ff79ccc6f3a0ed4734ba98e9c16b5960089a7",
+    "ProtectedTokens": [
+      "Xbox"
+    ]
+  },
+  "v169.apps.phone": {
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "Source": "影响手机连接功能，重新安装后可能需要重新配对设备。",
+    "SourceHash": "5c6bd0fe1026a6578635a3d605e604c3d12a0d679adbaa1fa089ec72a0175075"
+  },
+  "v169.wim.pe": {
+    "Contexts": [
+      "Core/WimCatalog.cs"
+    ],
+    "RawArgs": [],
+    "Source": "生成的 PE 脚本按指定索引应用镜像，不根据密钥推断 SKU。",
+    "SourceHash": "09bf6398da2628f7849d25fb65ba363fd2a340b6ef2b2f5153a9a37cfd80b669",
+    "ProtectedTokens": [
+      "SKU"
+    ]
+  },
+  "v169.sleep.review": {
+    "Contexts": [
+      "Core/DeploymentOptions.cs"
+    ],
+    "RawArgs": [],
+    "Source": "其他命令也可能改变休眠状态。请检查脚本的执行顺序及重复或冲突的设置。",
+    "SourceHash": "925ec077e902babc2cac0cc1038ee46ce3f85e0c556bfb064f772c2c2baafd96"
+  },
+  "v169.calendar.title": {
+    "Contexts": [
+      "Core/TaskbarPreferences.cs"
+    ],
+    "RawArgs": [],
+    "Source": "任务栏日历显示方式",
+    "SourceHash": "d78a51afc9be63ef1215177b3951949788f454524caa8d5e2c636c0619f69222"
+  },
+  "v169.calendar.solar": {
+    "Contexts": [
+      "Core/TaskbarPreferences.cs"
+    ],
+    "RawArgs": [],
+    "Source": "仅显示公历（不显示附加日历）",
+    "SourceHash": "48f4a4658dae1f92e9186ecfc9f9bdd3fa3f5f52c1a84167a30258a6e595949c"
+  },
+  "v169.calendar.simplified": {
+    "Contexts": [
+      "Core/TaskbarPreferences.cs"
+    ],
+    "RawArgs": [],
+    "Source": "公历与农历（简体中文）",
+    "SourceHash": "7ba09f30fc9029b58ecc0434bd9e9ce352870509c7856f2d5cef7876180cb52a"
+  },
+  "v169.calendar.traditional": {
+    "Contexts": [
+      "Core/TaskbarPreferences.cs"
+    ],
+    "RawArgs": [],
+    "Source": "公历与农历（繁体中文）",
+    "SourceHash": "f6de4b16f5269e4f1da9e98469a4a27c7234c9045cb696c77d6e39ded0003f70"
+  },
+  "v169.calendar.help": {
+    "Contexts": [
+      "Core/TaskbarPreferences.cs"
+    ],
+    "RawArgs": [],
+    "Source": "附加日历显示在点击任务栏日期后打开的面板中。此设置不更改短日期格式、区域或时区。",
+    "SourceHash": "b21500ad2b29600b0d2eb450c1dcaf44a4eb77608de06589c4a93293844e147c"
+  },
+  "v169.calendar.holiday": {
+    "Contexts": [
+      "Core/TaskbarPreferences.cs"
+    ],
+    "RawArgs": [],
+    "Source": "农历可显示系统提供的节假日名称。放假日期、调休和补班安排请以当地官方公告为准。",
+    "SourceHash": "a728aa9af1f5a80ade96dd4ae245f3389512f34651d7675c26515bf67d986139"
+  },
+  "v169.calendar.scope": {
+    "Contexts": [
+      "Core/TaskbarPreferences.cs"
+    ],
+    "RawArgs": [],
+    "Source": "仅为新用户设置策略。家庭版和不支持的系统会跳过设置。组织策略可能限制更改。",
+    "SourceHash": "7984deeb3c6ddf3b29e951b833b0296424d2905c53dbe9625a6409190919a727"
+  },
+  "v169.calendar.invalid": {
+    "Contexts": [
+      "Core/TaskbarPreferences.cs"
+    ],
+    "RawArgs": [],
+    "Source": "任务栏日历选项无效，请重新选择。",
+    "SourceHash": "0bcd97016ab0efcb0e1f95bdc266934e4772c831a329e5409d441893d6aa52bc"
+  },
+  "v169.center.title": {
+    "Contexts": [
+      "Core/TaskbarPreferences.cs"
+    ],
+    "RawArgs": [],
+    "Source": "通知中心",
+    "SourceHash": "b41f4fa6f5efb208e7218d9cca6bbc6235765f3275a63e23ada5c8c02a0fff14"
+  },
+  "v169.center.on": {
+    "Contexts": [
+      "Core/TaskbarPreferences.cs"
+    ],
+    "RawArgs": [],
+    "Source": "启用通知中心",
+    "SourceHash": "84dd61cfd8ce078a516536113d5ba6e55930fb33905d2f4a10ae92d270774bb3"
+  },
+  "v169.center.off": {
+    "Contexts": [
+      "Core/TaskbarPreferences.cs"
+    ],
+    "RawArgs": [],
+    "Source": "禁用通知中心",
+    "SourceHash": "78a1bf4ca8d626e6811136cc40b4b651df4d932d72705390795ae86d404166a3"
+  },
+  "v169.center.help": {
+    "Contexts": [
+      "Core/TaskbarPreferences.cs"
+    ],
+    "RawArgs": [],
+    "Source": "控制通知中心入口，保留各应用的通知设置。已有设备策略时跳过此项。启用后仍无法打开日历时，请检查设备策略及主显示器。",
+    "SourceHash": "80f53253b1eff2f618a1b024b249374776fd9cd5504470395296abf72bdd0609"
+  },
+  "v169.center.warning": {
+    "Contexts": [
+      "Core/TaskbarPreferences.cs"
+    ],
+    "RawArgs": [],
+    "Source": "禁用通知中心后，Windows 11 的任务栏日历将无法打开。",
+    "SourceHash": "7012e26bd2628f1e88f286d345a1cd9f8a9a3ffc57e27712264212cf736edfc2",
+    "ProtectedTokens": [
+      "Windows 11"
+    ]
+  },
+  "v169.center.conflict": {
+    "Contexts": [
+      "Core/TaskbarPreferences.cs"
+    ],
+    "RawArgs": [],
+    "Source": "已保留日历选择。禁用通知中心后，Windows 11 将无法打开任务栏日历。若要查看日历，请启用通知中心。",
+    "SourceHash": "d58a018086bae54c28063d94654deebdcfd42d448aa19fce3ce6194eb94aeb3e",
+    "ProtectedTokens": [
+      "Windows 11"
+    ]
+  },
+  "v169.center.invalid": {
+    "Contexts": [
+      "Core/TaskbarPreferences.cs"
+    ],
+    "RawArgs": [],
+    "Source": "通知中心选项无效，请重新选择。",
+    "SourceHash": "fa3b8ef8e39565797db84d762dbddd50dacbc4034ae4645f0508fcc0d3d41834"
+  },
+  "v169.script.directory": {
+    "Source": "System / CMD · 设置 DIRCMD 的默认参数",
+    "SourceHash": "55c9ed20ace09dcea6558ba2400cfee47f3152152269e6e2dc744854a8750af6",
+    "Contexts": [
+      "Desktop/MainWindow.xaml:Text",
+      "Desktop/UiIcons.cs"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": [
+      "System",
+      "CMD",
+      "DIRCMD"
+    ]
+  },
+  "v169.script.network": {
+    "Source": "FirstLogon / PowerShell · 将匹配 Ethernet* 的网络设为专用。请先核对网卡名称。",
+    "SourceHash": "4ed52befb460885de4ff280a595ba92f35f733192fdf08f99283541db18949e6",
+    "Contexts": [
+      "Desktop/MainWindow.xaml:Text",
+      "Desktop/UiIcons.cs"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": [
+      "FirstLogon",
+      "PowerShell",
+      "Ethernet*"
+    ]
+  },
+  "v169.script.blankAdded": {
+    "Source": "已新建空白脚本，请填写正文或停用此脚本。",
+    "SourceHash": "d7f0dd4cb4d841bedddd71e7a82dc9409c93165c603f481ccd2dad8d0a30413c",
+    "Contexts": [
+      "Desktop/MainViewModel.cs"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": []
+  },
+  "v169.script.list": {
+    "Source": "脚本列表与编辑",
+    "SourceHash": "43f5b5505cb36e23a03b6586e9db1c732f196e0fe1750dcb44f7abe67a52e091",
+    "Contexts": [
+      "Desktop/MainWindow.xaml:Text"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": []
+  },
+  "oemReview.on": {
+    "Source": "$OEM$ 配置集已启用",
+    "SourceHash": "a3981a48c14704dabe5998092b5b548bb5ff0c8771a1ccd867dce7c2a4ceaa36",
+    "Contexts": [
+      "Desktop/MainViewModel.cs"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": [
+      "$OEM$"
+    ]
+  },
+  "oemReview.off": {
+    "Source": "$OEM$ 配置集未启用",
+    "SourceHash": "67ad0a5c9f8e96fa1d166c4cf1c19d72d9bb83b10b4b4e3f81f68c22b1a2d886",
+    "Contexts": [
+      "Desktop/MainViewModel.cs"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": [
+      "$OEM$"
+    ]
+  },
+  "oemReview.enable": {
+    "Source": "启用配置集",
+    "SourceHash": "181cdd3734b4f4b9092d436fc1013a3c4608fd746dbaf4a9677b3ca8040dcab4",
+    "Contexts": [
+      "Desktop/DeploymentReviewWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": []
+  },
+  "oemReview.disable": {
+    "Source": "停用配置集",
+    "SourceHash": "03f9b1390a23e09d4c719e61c328e3938559b40c72dd4a69ad5ebe10edd50c5c",
+    "Contexts": [
+      "Desktop/DeploymentReviewWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": []
+  },
+  "oemReview.whenEnabledSetup": {
+    "Source": "启用后，Windows Setup 可能复制介质根目录的其他文件并覆盖同名文件。请先核对介质内容。",
+    "SourceHash": "800bc4ba7255256fd9b79fa8bdf910bba89fa5b9983340761bb5f58e2920e2b8",
+    "Contexts": [
+      "Desktop/DeploymentReviewWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": []
+  },
+  "oemReview.whenEnabledPe": {
+    "Source": "启用后，生成的 PE 脚本会从安装介质的 $OEM$ 目录复制文件，可能覆盖目标文件。",
+    "SourceHash": "a1c1ac0f49cd215d473459d12ec16745027c7bc2e26dee2a7b56738f2930a5d5",
+    "Contexts": [
+      "Desktop/DeploymentReviewWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": [
+      "PE",
+      "$OEM$"
+    ]
+  },
+  "oemReview.whenDisabled": {
+    "Source": "停用只影响本方案。已复制的文件会保留，导入的自定义脚本仍可能复制文件。",
+    "SourceHash": "8ed7e975a04a95650187fcce4f69368e180cb7d54c8f88cb4d4c57079fabcc9d",
+    "Contexts": [
+      "Desktop/DeploymentReviewWindow.xaml.cs"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": []
+  },
+  "v169.script.preview": {
+    "Source": "模板正文（只读预览）",
+    "SourceHash": "531f463a528a4f6b31f6782920fe956bc3b2b7c39f76994ec9fdc972de1eddb5",
+    "Contexts": [
+      "Desktop/MainWindow.xaml"
+    ],
+    "RawArgs": [],
+    "ProtectedTokens": []
   }
 }

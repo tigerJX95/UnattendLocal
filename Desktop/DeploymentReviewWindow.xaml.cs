@@ -19,6 +19,8 @@ public partial class DeploymentReviewWindow : Window
     private readonly string packageList;
     private CancellationTokenSource? pending;
     private bool closed;
+    private readonly bool? configurationSetTarget;
+    public bool? RequestedConfigurationSet { get; private set; }
 
     public DeploymentReviewWindow(DeploymentReviewKind kind, InstallPlan? plan = null)
     {
@@ -35,10 +37,25 @@ public partial class DeploymentReviewWindow : Window
         OpenButton.Content = UiText.Get(prefix + ".choose");
         ScopeText.Text = UiText.Get(prefix + ".hint");
         if (kind == DeploymentReviewKind.ConfigurationSet && plan is not null)
+        {
             ScopeText.Text += "\n" + UiText.Translate(ConfigurationSetReview.PlanScope(plan));
+            configurationSetTarget = !plan.UseConfigurationSet;
+            OemActions.Visibility = Visibility.Visible;
+            ChangeConfigurationSet.Content = UiText.Get(plan.UseConfigurationSet ? "oemReview.disable" : "oemReview.enable");
+            OemEffect.Text = UiText.Get(plan.UseConfigurationSet ? "oemReview.whenDisabled" :
+                plan.UseGeneratedPe ? "oemReview.whenEnabledPe" : "oemReview.whenEnabledSetup");
+        }
         SourceInitialized += (_, _) => UiTheme.UpdateTitleBar(this);
         Loaded += (_, _) => OpenButton.Focus();
         Closed += (_, _) => { closed = true; pending?.Cancel(); };
+    }
+
+    // Choosing a local folder is read-only. Only an explicit action can change the plan.
+    private void ChangeConfigurationSetClick(object sender, RoutedEventArgs e)
+    {
+        if (closed || pending is not null || configurationSetTarget is null) return;
+        RequestedConfigurationSet = configurationSetTarget;
+        DialogResult = true;
     }
 
     private void CloseExecuted(object sender, ExecutedRoutedEventArgs e) => Close();
@@ -65,6 +82,7 @@ public partial class DeploymentReviewWindow : Window
         using var cancellation = new CancellationTokenSource();
         pending = cancellation;
         OpenButton.IsEnabled = false;
+        ChangeConfigurationSet.IsEnabled = false;
         StatusText.Text = UiText.Get("deploymentReview.loading");
         ReportText.Clear();
         SourceName.Text = "";
@@ -86,10 +104,9 @@ public partial class DeploymentReviewWindow : Window
                 _ => ((AppLockerEventReview)report).Describe()
             };
             ReportText.Text = UiText.Translate(text);
-            SourceName.Text = kind == DeploymentReviewKind.OfflinePackages
-                ? path
-                : Path.GetFileName(Path.TrimEndingDirectorySeparator(path));
-            if (kind == DeploymentReviewKind.OfflinePackages) SourceName.ToolTip = path;
+            bool folder = kind is DeploymentReviewKind.ConfigurationSet or DeploymentReviewKind.OfflinePackages;
+            SourceName.Text = folder ? path : Path.GetFileName(Path.TrimEndingDirectorySeparator(path));
+            if (folder) SourceName.ToolTip = path;
             StatusText.Text = UiText.Get("deploymentReview.complete");
             ReportText.ScrollToHome();
         }
@@ -105,7 +122,7 @@ public partial class DeploymentReviewWindow : Window
         finally
         {
             pending = null;
-            if (!closed) OpenButton.IsEnabled = true;
+            if (!closed) OpenButton.IsEnabled = ChangeConfigurationSet.IsEnabled = true;
         }
     }
 }
