@@ -3,9 +3,17 @@ using UnattendLocal.Localization;
 namespace UnattendLocal.Desktop;
 public class AppRemovalChoice(AppRemovalSettings.Item item, Func<InstallPlan> current) : Observable {
  public string Id=>item.Id;public string Label=>item.Label;public string Group=>item.Group;public string Description=>item.Description;
- public string TooltipDescription=>HelpText.RemovalDescription(Description);
+ public AppRemovalReview Review => AppRemovalReview.For(Id, current().RemovedApps.Contains("RemoveStore"));
+ public string ImpactLabels => Review.Labels;
+ public string TooltipDescription => HelpText.RemovalDescription(Description);
+ public string ImpactHelp => Review.Help;
  public bool IsSelected {get=>current().RemovedApps.Contains(Id);set{var list=current().RemovedApps;if(value&&!list.Contains(Id))list.Add(Id);else if(!value)list.Remove(Id);Notify(nameof(IsSelected));}}
- public void Refresh()=>Notify(nameof(IsSelected));
+ public void Refresh()
+ {
+  Notify(nameof(IsSelected));
+  Notify(nameof(ImpactLabels));
+  Notify(nameof(ImpactHelp));
+ }
 }
 public class MainViewModel : Observable {
  private bool isSidebarPinned = true;
@@ -38,9 +46,34 @@ public class MainViewModel : Observable {
  }
  private System.Collections.ObjectModel.ObservableCollection<string>? observedApps;
  public List<AppRemovalChoice> AppRemovalChoices {get;private set;}=new();
- private string appRemovalFilter="";public string AppRemovalFilter {get=>appRemovalFilter;set{Set(ref appRemovalFilter,value);Notify(nameof(FilteredAppRemovalChoices));Notify(nameof(AppRemovalFilterSummary));}}
- public List<AppRemovalChoice> FilteredAppRemovalChoices=>AppRemovalChoices.Where(i=>SearchTextMatcher.Matches(i.Label+" "+i.Id+" "+i.Group+" "+i.Description+" "+UnattendLocal.Localization.UiText.EnglishText(i.Label)+" "+UnattendLocal.Localization.UiText.EnglishText(i.Group)+" "+UnattendLocal.Localization.UiText.EnglishText(i.Description)+" "+UiText.Translate(i.Label)+" "+UiText.Translate(i.Group)+" "+UiText.Translate(i.Description),AppRemovalFilter)).ToList();
- public string AppRemovalFilterSummary=>global::UnattendLocal.Localization.UiText.Format("message.f9d13e1e985e", new string[] { global::UnattendLocal.Localization.UiText.Arg((FilteredAppRemovalChoices.Count), 0, null), global::UnattendLocal.Localization.UiText.Arg((AppRemovalChoices.Count), 0, null) });
+ private string appRemovalFilter = "", impactFilter = "all", recoveryFilter = "all";
+ private bool onlySelected;
+ public string AppRemovalFilter { get => appRemovalFilter; set { Set(ref appRemovalFilter, value); RefreshFilters(); } }
+ public string ImpactFilter { get => impactFilter; set { Set(ref impactFilter, value); RefreshFilters(); } }
+ public string RecoveryFilter { get => recoveryFilter; set { Set(ref recoveryFilter, value); RefreshFilters(); } }
+ public bool OnlySelected { get => onlySelected; set { Set(ref onlySelected, value); RefreshFilters(); } }
+ private void RefreshFilters()
+ {
+  Notify(nameof(FilteredAppRemovalChoices));
+  Notify(nameof(AppRemovalFilterSummary));
+ }
+ public List<AppRemovalChoice> FilteredAppRemovalChoices => AppRemovalChoices.Where(i =>
+     (!OnlySelected || i.IsSelected) && (ImpactFilter == "all" || i.Review.Impact == ImpactFilter)
+     && (RecoveryFilter == "all" || i.Review.Recovery == RecoveryFilter)
+     && (string.IsNullOrWhiteSpace(AppRemovalFilter) || SearchTextMatcher.Matches(string.Join(" ",
+          i.Label, i.Id, i.Group, i.Description, UiText.EnglishText(i.Label), UiText.EnglishText(i.Group),
+          UiText.EnglishText(i.Description), UiText.Translate(i.Label), UiText.Translate(i.Group),
+          UiText.Translate(i.Description)), AppRemovalFilter))).ToList();
+ public string AppRemovalFilterSummary
+ {
+  get
+  {
+   var visible = FilteredAppRemovalChoices;
+   int selected = AppRemovalChoices.Count(i => i.IsSelected);
+   return UiText.Format("v169.apps.count", UiText.Arg(visible.Count), UiText.Arg(AppRemovalChoices.Count),
+       UiText.Arg(selected), UiText.Arg(selected - visible.Count(i => i.IsSelected)));
+  }
+ }
  public IReadOnlyList<string> FirstLogonModes=>HasReadonlyFirstLogon?[FirstLogonSettings.Summary(Plan)]:FirstLogonSettings.Modes;
  public string SelectedFirstLogon {get=>HasReadonlyFirstLogon?FirstLogonSettings.Summary(Plan):FirstLogonSettings.Mode(Plan);set{if(updating||!CanEditFirstLogon||!FirstLogonSettings.Modes.Contains(value)||SelectedFirstLogon==value)return;updating=true;try{Plan.UseBuiltinAdministrator=value==FirstLogonSettings.Builtin;Plan.AutoLogon=value!=FirstLogonSettings.None;}finally{updating=false;}RefreshAll();InvalidatePreview();}}
  public bool CanEditFirstLogon=>Plan.AccountMode==global::UnattendLocal.Localization.UiText.Source("text.cdaa9a6700f6")&&Plan.ImportedXml?.FirstLogonReadOnly!=true;
@@ -52,10 +85,20 @@ public class MainViewModel : Observable {
  private ScriptTemplate selectedScriptTemplate=ScriptTemplates.All[0];
  public ScriptTemplate SelectedScriptTemplate {get=>selectedScriptTemplate;set{if(value!=null)Set(ref selectedScriptTemplate,value);}}
  public void AddSelectedScriptTemplate(){SelectedScript=ScriptTemplates.Add(Plan,SelectedScriptTemplate.Id);Status=global::UnattendLocal.Localization.UiText.Source("text.0da763fde8c8");}
+ public void AddBlankScript()
+ {
+  if(Plan.Scripts.Count>=60)throw new ArgumentException(UiText.Source("text.bca97a516f08"));
+  var row=new ScriptEntry();
+  Plan.Scripts.Add(row);
+  SelectedScript=row;
+  Status=UiText.Source("v169.script.blankAdded");
+ }
  public ScriptEntry? DuplicateSelectedScript(){if(SelectedScript is not {} source)return null;var copy=CustomScripts.Duplicate(Plan,source);SelectedScript=copy;return copy;}
  public string AppRemovalSummary=>AppRemovalSettings.Selection(Plan);
  private void ObserveApps(){if(ReferenceEquals(observedApps,Plan.RemovedApps))return;if(observedApps!=null)observedApps.CollectionChanged-=AppsChanged;observedApps=Plan.RemovedApps;observedApps.CollectionChanged+=AppsChanged;}
- private void RefreshApps(){ObserveApps();foreach(var choice in AppRemovalChoices)choice.Refresh();Notify(nameof(AppRemovalSummary));}
+ private void RefreshApps(){ObserveApps();foreach(var choice in AppRemovalChoices)choice.Refresh();Notify(nameof(AppRemovalSummary));
+  Notify(nameof(AppRemovalFilterSummary));
+  if (OnlySelected || RecoveryFilter != "all") Notify(nameof(FilteredAppRemovalChoices));}
  private void AppsChanged(object? sender,System.Collections.Specialized.NotifyCollectionChangedEventArgs e){RefreshApps();RefreshAll();InvalidatePreview();}
 
  public bool HasReadonlyLegacyUpgrade=>Plan.ImportedXml?.LegacyUpgradeReadOnly==true;
@@ -202,7 +245,7 @@ public class MainViewModel : Observable {
   }
  }
  public InstallationReview.ExportReview ShowXmlPreview(byte[] bytes){
-  var review=InstallationReview.ForExport(bytes);
+  var review=InstallationReview.ForExport(bytes, Plan);
   localizedXmlPreview=new PreviewText(bytes,Plan,review.Describe());
   Notify(nameof(Preview));
   return review;
@@ -373,7 +416,13 @@ public class MainViewModel : Observable {
   Plan.DiskPartScript=setup.DiskPartScript;
   Plan.FormatExistingPartition=setup.FormatExistingPartition;
  }
- private void RefreshAll(){foreach(var name in new[]{nameof(IsFixedComputerName),nameof(IsPromptComputerName),nameof(IsScriptComputerName),nameof(IsMacComputerName),nameof(IsIpv4ComputerName),nameof(ComputerNameSummary),nameof(LanguagePreferencesSummary),nameof(CanEditJapaneseKeyboard),nameof(HasReadonlyJapaneseKeyboard),nameof(IsSecondLanguage),nameof(IsThirdLanguage)})Notify(name);Notify(nameof(IsAuditCommandLine));RefreshXmlImport();RefreshRecommendations();Notify(nameof(ShowCanadianTimeZoneUpdateHint));RefreshEdition();RefreshNetwork();RefreshShell();RefreshDesktop();RefreshVisualEffects();RefreshColors();RefreshWallpaper();RefreshLockKeys();RefreshStickyKeys();RefreshAccountLockout();RefreshCompactOs();RefreshHelp();}
+ public string CalendarWarning => TaskbarPreferences.Warning(Plan);
+ public bool HasCalendarWarning => CalendarWarning.Length != 0;
+ public bool HasHibernateTimerConflict => Hibernation.TimerConflict(Plan);
+ public string ConfigurationSetStatus => UiText.Source(Plan.UseConfigurationSet ? "oemReview.on" : "oemReview.off");
+ public string ConfigurationCopyWarning => ConfigurationSetReview.CopyWarning(Plan);
+ public bool ShowConfigurationCopyWarning => ConfigurationCopyWarning.Length != 0;
+ private void RefreshAll(){Notify(nameof(CalendarWarning));Notify(nameof(HasCalendarWarning));Notify(nameof(HasHibernateTimerConflict));Notify(nameof(ConfigurationSetStatus));Notify(nameof(ConfigurationCopyWarning));Notify(nameof(ShowConfigurationCopyWarning));foreach(var name in new[]{nameof(IsFixedComputerName),nameof(IsPromptComputerName),nameof(IsScriptComputerName),nameof(IsMacComputerName),nameof(IsIpv4ComputerName),nameof(ComputerNameSummary),nameof(LanguagePreferencesSummary),nameof(CanEditJapaneseKeyboard),nameof(HasReadonlyJapaneseKeyboard),nameof(IsSecondLanguage),nameof(IsThirdLanguage)})Notify(name);Notify(nameof(IsAuditCommandLine));RefreshXmlImport();RefreshRecommendations();Notify(nameof(ShowCanadianTimeZoneUpdateHint));RefreshEdition();RefreshNetwork();RefreshShell();RefreshDesktop();RefreshVisualEffects();RefreshColors();RefreshWallpaper();RefreshLockKeys();RefreshStickyKeys();RefreshAccountLockout();RefreshCompactOs();RefreshHelp();}
  public bool IsCustomAccountLockout=>Plan.AccountLockoutMode==AccountLockoutPolicy.Custom;
  public bool IsAccountLockoutDisabled=>AccountLockoutPolicy.IsDisabled(Plan);
  public string AccountLockoutSummary=>AccountLockoutPolicy.ModeSummary(Plan);

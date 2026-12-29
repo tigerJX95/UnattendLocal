@@ -1,6 +1,14 @@
 # 实用脚本模板 / Practical script templates
 
-在“自定义脚本”页选择模板，查看用途、执行阶段与使用条件，再点击“添加所选模板”。新条目默认停用并自动选中；核对下方完整脚本后，勾选“启用此脚本”。添加不会执行脚本或修改当前电脑。
+在“自定义脚本”页选择模板，选择框下方立即显示只读正文，可选中复制。切换模板只更新预览与说明，不更改脚本列表或正在编辑的内容。
+
+核对用途、执行阶段和使用条件后，点击选择框右侧的“添加所选模板”图标。程序会选中新增的副本，并显示列表下方的正文编辑框。名称、执行阶段和格式位于正文下方。副本默认停用，核对后再勾选“启用此脚本”。预览或添加模板都不会执行脚本。
+
+要自己编写脚本，请点击“新建空白脚本”旁的铅笔图标。新脚本默认启用，正文为空时需填写内容或停用该条目才能导出。此操作不会复制当前模板，也不会改变已有脚本。
+
+Select a template to read or copy its contents directly below the selector. Changing templates leaves existing edits intact. The add icon on the right creates a disabled copy and shows its editor directly under the script list. Review the contents, phase and format before enabling the copy. Neither previewing nor adding a template runs the script.
+
+Use the pencil beside **New blank script** to write a script from scratch. This creates an enabled entry and preserves all existing scripts. Enter the script contents or disable the empty entry before exporting.
 
 模板是普通 PowerShell 脚本，可修改、排序、删除、另存文件以及随方案保存。已添加的脚本不会因模板选择变化而改变。启用后，每个阶段最多 15 条，总计最多 60 条；完全相同的模板内容和阶段不能重复添加。
 

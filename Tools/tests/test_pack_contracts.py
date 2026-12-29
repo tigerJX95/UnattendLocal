@@ -27,6 +27,16 @@ class BuiltInPackTests(unittest.TestCase):
             for key in ('text.aa0819dfc4d8', 'language.menu.en-US'):
                 self.reject(code, {'appearance.system': pack[key]}, 'duplicate')
 
+    def test_taskbar_calendar_options_are_distinct(self):
+        for code, pack in self.packs.items():
+            self.reject(code, {'v169.calendar.simplified': pack['v169.calendar.traditional']}, 'duplicate taskbar calendar')
+            self.reject(code, {'v169.calendar.solar': pack['power.timeout.keep']}, 'duplicate taskbar calendar')
+
+    def test_notification_center_options_are_distinct(self):
+        for code, pack in self.packs.items():
+            self.reject(code, {'v169.center.off': pack['v169.center.on']}, 'duplicate notification center')
+            self.reject(code, {'v169.center.on': pack['power.timeout.keep']}, 'duplicate notification center')
+
     def reject(self, code, changes, expected):
         touched = {**self.packs[code], **changes}
         errors = contract_errors(code, touched, self.zh, self.catalog)

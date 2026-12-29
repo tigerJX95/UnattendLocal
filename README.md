@@ -2,13 +2,13 @@
 
 **简体中文** | [English](README_EN.md) · [参与翻译](Localization/README.md)
 
-## V1.68 界面语言和主题默认跟随系统
+## V1.69 部署检查、任务栏日历与脚本预览
 
-- 首次启动时，工具使用当前用户的 Windows 显示语言和应用颜色模式。升级时保留已有的语言和主题选择。
-- 右上角的语言和主题菜单可以分别选择「跟随系统」或固定选项。例如，可以固定简体中文，让主题自动切换深浅色。
-- 调整工具界面不会改变安装方案、目标 Windows 的语言和配色，也不会改写生成的 XML。
+- 检查本地 WIM 时可核对安装 SKU 与镜像的 Edition ID。导出前可查看配置集的复制范围，排查部署脚本问题时可按阶段和疑似错误筛选日志。
+- 任务栏可选择仅显示公历或附加简体、繁体中文农历。禁用通知中心可能影响 Windows 11 日历入口，工具会保留日历选择并提示冲突。
+- 在模板选择框下方直接预览脚本。添加后，正文编辑框紧跟脚本列表，方便对照原文修改副本。
 
-[语言和主题设置](docs/Localization.md) · [版本记录](CHANGELOG.md)
+[部署检查与系统偏好](docs/V169.md) · [脚本模板](docs/ScriptTemplates.md) · [版本记录](CHANGELOG.md)
 
 ## 💡 开发初衷
 
@@ -48,6 +48,7 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 - 独立配置 Windows 注册所有者与组织名称，保留登录账户、计算机名与激活设置的独立性。
 - 配置安装架构、显示语言、区域、键盘、时区、计算机名及安装版本 / 产品密钥。
 - [只读检查本地 WIM 镜像](docs/V167.md)，查看镜像清单及所选条目的详情，核对安装方案。
+- [核对 SKU 和复制范围、筛选应用与部署日志、设置休眠和资源管理器](docs/V169.md)。
 - 配置镜像选择、已有分区或自动分区、系统分区大小、分区前暂停及 CompactOS；涉及清空或格式化时显示风险说明并要求核对。启用 PE 脚本安装后，须填写安装介质中的实际镜像索引。常规 Windows Setup 支持全部镜像选择方式。
 - 配置安装阶段动态更新与界面显示行为，以及目标 Windows PE 可访问的 INF 驱动目录。
 - 配置本地账户、内置 Administrator 首次登录、密码、密码到期与锁定策略，以及 WPA2 / WPA3 / 开放 Wi-Fi、无线配置 XML、离线安装和 OOBE。
@@ -57,18 +58,18 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 - 配置讲述人辅助安装、Edge 卸载入口和 C 盘系统还原行为，三项默认不勾选。
 - 配置 VMware、VirtualBox、KVM / QEMU（VirtIO）和 Parallels 的工具安装，附带所需介质及作用范围说明。
 - 配置常用系统行为，包括快速启动、长路径、系统声音、设备自动加密、硬件关联应用、更新自动重启、NTFS 最后访问时间、进程创建审计、UAC / WPBT 及远程桌面 / PowerShell 执行策略等选项。
-- 按原设计管理 System、DefaultUser、FirstLogon、UserOnce 自定义脚本；支持复制条目，副本默认停用供核对。
+- 按 System、DefaultUser、FirstLogon、UserOnce 四个阶段管理自定义脚本。支持预览模板、新建空白脚本和复制条目。模板副本和复制的条目默认停用。
 - 保存和恢复 JSON 方案，提供配置摘要、推荐差异、检查、脱敏预览和 XML 导出。
 - 导入已有 XML 后编辑已支持设置，保留未知内容；遇到无法可靠合并的修改时停止导出并说明原因。
 
 ## 📦 下载与使用
 
-已发布版本可从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载。V1.68 的程序文件及运行要求如下。
+已发布版本可从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载。V1.69 的程序文件及运行要求如下。
 
 | 程序文件 | 运行要求 |
 | --- | --- |
-| `UnattendLocal_V1.68_x64_SelfContained.exe` | 内含 .NET 运行时，无需单独安装。 |
-| `UnattendLocal_V1.68_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
+| `UnattendLocal_V1.69_x64_SelfContained.exe` | 内含 .NET 运行时，无需单独安装。 |
+| `UnattendLocal_V1.69_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
 
 两个版本提供相同的功能。
 
@@ -123,10 +124,10 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 ### `$OEM$` 配置集
 
-- `$OEM$` 开关只生成安装设置；需自行准备与 `autounattend.xml` 配套的介质目录。
+- 点击配置集状态右侧的文件夹图标可核对目录，也可启用或停用配置集。仅预览不会改变安装设置，本地路径不会写入方案或应答文件。请自行准备与 `autounattend.xml` 配套的介质目录。
 - `$$` 对应 Windows 目录，`$1` 对应系统盘根目录。
 - 复制可能覆盖同路径内容，不会自动安装其中的应用；不要预先建立未来用户的个人目录。
-- 自定义 PE 脚本中的复制流程保留原文，不能由此开关可靠控制。
+- 自定义 PE 脚本中的复制流程保留原文，可能独立于配置集设置执行。
 
 ### AppLocker 策略
 
@@ -197,7 +198,7 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 使用 Visual Studio 2026 与 .NET 10 SDK，安装“.NET 桌面开发”，打开仓库根目录的 `UnattendLocal.sln`。四个项目为 Desktop、Core、vendor/UnattendGenerator、Tests，默认将 Desktop 设为启动项目。
 
-在 Windows 上运行源码根目录的 `build.cmd`，可生成 x64 自包含版和依赖框架版 EXE。默认输出到源码目录旁的 `UnattendLocal-release/v1.68`。
+在 Windows 上运行源码根目录的 `build.cmd`，可生成 x64 自包含版和依赖框架版 EXE。默认输出到源码目录旁的 `UnattendLocal-release/v1.69`。
 
 也可在源码根目录手动执行：
 

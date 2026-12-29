@@ -6,6 +6,8 @@ if (args.Length > 0 && args[0] == "--indonesian-only")
     return;
 }
 int count=0;var g=new GeneratorService();
+if(args.Contains("--taskbar-calendar-only")){Console.WriteLine($"Taskbar calendar: {TaskbarPreferenceTests.Run(g)} checks passed.");return;}
+if(args.Contains("--v169-only")){Console.WriteLine($"V1.69: {V169Tests.Run(g)} checks passed.");return;}
 if(args.Contains("--v168-only")){Console.WriteLine($"Display preferences: {DisplayPreferenceTests.Run(g)} checks passed.");return;}
 if(args.Contains("--v167-only")){Console.WriteLine($"V1.67: {V167Tests.Run(g)} checks passed.");return;}
 if(args.Contains("--v165-guard-only")){Console.WriteLine($"V1.65: {V165GuardTests.Run(g)} guard checks passed.");return;}
@@ -2202,6 +2204,7 @@ count+=V163Checks();
 count+=V164Checks();
 count+=V165Checks();
 count+=V167Tests.Run(g);
+count+=V169Tests.Run(g);
 count+=DisplayPreferenceTests.Run(g);
 Console.WriteLine($"V1.15 final total: {count} tests passed.");
 count+=FileReliabilityTests.Run();

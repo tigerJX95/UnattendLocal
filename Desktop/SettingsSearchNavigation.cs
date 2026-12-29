@@ -34,7 +34,12 @@ public partial class MainWindow
     private void NavigateToSetting(SettingSearchResult result, SettingNavigationMode mode = SettingNavigationMode.Search)
     {
         ClearSearchHighlight();
-        if (result.AppId.Length > 0) vm.AppRemovalFilter = result.AppId;
+        if (result.AppId.Length > 0)
+        {
+            vm.OnlySelected = false;
+            vm.ImpactFilter = vm.RecoveryFilter = "all";
+            vm.AppRemovalFilter = result.AppId;
+        }
         Pages.SelectedIndex = result.PageIndex;
         int ticket = ++searchNavigationGeneration;
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>

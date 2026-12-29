@@ -21,6 +21,9 @@ public static class SettingsSearchCatalog
         [(ClipboardPolicies.Default, UiText.Source("v163.clipboard.default")), (ClipboardPolicies.Allow, UiText.Source("v163.clipboard.allow")),
          (ClipboardPolicies.Block, UiText.Source("v163.clipboard.block"))]);
 
+    private static SearchSetting ExplorerChoice(string value) => SearchSetting.LabeledChoice(value, value != "keep",
+        [("keep", UiText.Source("power.timeout.keep")), ("on", UiText.Source("v169.ex.on")), ("off", UiText.Source("v169.ex.off"))]);
+
     private static SearchSetting Timers(InstallPlan p)
     {
         string[] values = [p.PowerDisplayAcMinutes, p.PowerDisplayDcMinutes, p.PowerSleepAcMinutes, p.PowerSleepDcMinutes,
@@ -97,6 +100,10 @@ public static class SettingsSearchCatalog
             Aliases("ShortDateFormat yyyy-MM-dd MM/dd/yyyy dd/MM/yyyy", "regional.title"), UiText.Source("regional.help"),
             State: p => SearchSetting.LabeledChoice(p.ShortDateFormat, p.ShortDateFormat != RegionalFormats.Default,
                 RegionalFormats.Dates.Select(c => (c.Id, UiText.Source(c.Label))))),
+        new(UiText.Source("v169.calendar.title"), UiText.Source("text.692873ddd8f4"), 1, "TaskbarCalendar", "",
+            Aliases("TaskbarCalendar ConfigureTaskbarCalendar Lunar Gregorian holiday", "v169.calendar.title", "v169.calendar.solar",
+                "v169.calendar.simplified", "v169.calendar.traditional", "v169.calendar.holiday"), UiText.Source("v169.calendar.help"),
+            State: p => SearchSetting.LabeledChoice(p.TaskbarCalendar, p.TaskbarCalendar != TaskbarPreferences.Keep, TaskbarPreferences.CalendarOptions)),
         new(UiText.Source("regional.time"), UiText.Source("text.692873ddd8f4"), 1, "ClockFormat", "",
             Aliases("ClockFormat 12 24 HH:mm AM PM", "regional.title"), UiText.Source("regional.help"),
             State: p => SearchSetting.LabeledChoice(p.ClockFormat, p.ClockFormat != RegionalFormats.Default,
@@ -213,6 +220,17 @@ public static class SettingsSearchCatalog
         new(global::UnattendLocal.Localization.UiText.Source("v121.pagefile"), "OOBE", 6, "CustomPageFileEditor", "", "pagefile virtual memory UseCustomPageFile 分页文件 虚拟内存" + " " + global::UnattendLocal.Localization.UiText.Source("text.794492d7befe")),
         new(global::UnattendLocal.Localization.UiText.Source("v121.pagefile.initial"), "OOBE", 6, "PageFileInitialEditor", "", "PageFileInitialMiB pagefile initial 分页文件 初始大小"),
         new(global::UnattendLocal.Localization.UiText.Source("v121.pagefile.maximum"), "OOBE", 6, "PageFileMaximumEditor", "", "PageFileMaximumMiB pagefile maximum 分页文件 最大大小"),
+        new(UiText.Source("v169.sleep.title"), "OOBE", 6, "DisableHibernate", "",
+            Aliases("powercfg /hibernate off hiberfil.sys DisableHibernation", "v169.sleep.title"), UiText.Source("v169.sleep.help"),
+            State: p => SearchSetting.Toggle(p.DisableHibernation)),
+        new(UiText.Source("v169.ex.compact"), UiText.Source("text.17abd349b511"), 8, "ExplorerCompact", "",
+            Aliases("UseCompactMode", "v169.ex.compact", "v169.ex.title"), UiText.Source("v169.ex.help"), State: p => ExplorerChoice(p.ExplorerCompact)),
+        new(UiText.Source("v169.ex.recent"), UiText.Source("text.17abd349b511"), 8, "ExplorerRecent", "",
+            Aliases("ShowRecent", "v169.ex.recent", "v169.ex.title"), UiText.Source("v169.ex.help"), State: p => ExplorerChoice(p.ExplorerRecent)),
+        new(UiText.Source("v169.ex.frequent"), UiText.Source("text.17abd349b511"), 8, "ExplorerFrequent", "",
+            Aliases("ShowFrequent", "v169.ex.frequent", "v169.ex.title"), UiText.Source("v169.ex.help"), State: p => ExplorerChoice(p.ExplorerFrequent)),
+        new(UiText.Source("v169.ex.cloud"), UiText.Source("text.17abd349b511"), 8, "ExplorerCloud", "",
+            Aliases("ShowCloudFilesInQuickAccess Office.com", "v169.ex.cloud", "v169.ex.title"), UiText.Source("v169.ex.help"), State: p => ExplorerChoice(p.ExplorerCloud)),
         new(UiText.Source("power.timeout.title"), "OOBE", 6, "PowerTimeoutsPanel", "",
             Aliases("powercfg timeout AC DC monitor standby hibernate disk battery 关屏 熄屏 電源 超時 超时 合盖 闔蓋 LIDACTION lid close", "v167.lid", "v167.lidHelp", "power.timeout.title", "power.timeout.ac", "power.timeout.dc", "power.timeout.display", "power.timeout.sleep", "power.timeout.hibernate", "power.timeout.disk", "text.8190df8a26b0"),
             UiText.Source("power.timeout.help"), State: Timers),
@@ -270,6 +288,9 @@ public static class SettingsSearchCatalog
         new(global::UnattendLocal.Localization.UiText.Source("text.201fc83d25f4"), global::UnattendLocal.Localization.UiText.Source("text.c004454831c1"), 9, "SettingAnchor157", "widgets", "DisableWidgets Disable Widgets  "),
         new(global::UnattendLocal.Localization.UiText.Source("text.7ab2a5e448a6"), global::UnattendLocal.Localization.UiText.Source("text.c004454831c1"), 9, "SettingAnchor158", "taskbaralignment", "LeftTaskbar Left Taskbar  "),
         new(global::UnattendLocal.Localization.UiText.Source("text.22f7bf9d8880"), global::UnattendLocal.Localization.UiText.Source("text.c004454831c1"), 9, "SettingAnchor159", "taskview", "HideTaskViewButton Hide Task View Button  "),
+        new(UiText.Source("v169.center.title"), UiText.Source("text.c004454831c1"), 9, "NotificationCenter", "",
+            Aliases("DisableNotificationCenter Action Center Win+N", "v169.center.title", "v169.center.on", "v169.center.off"), UiText.Source("v169.center.help"),
+            State: p => SearchSetting.LabeledChoice(p.NotificationCenter, p.NotificationCenter != TaskbarPreferences.Keep, TaskbarPreferences.CenterOptions)),
         new(global::UnattendLocal.Localization.UiText.Source("text.7aee0d18f2f2"), global::UnattendLocal.Localization.UiText.Source("text.c004454831c1"), 9, "SettingAnchor160", "taskbarendtask", "ShowEndTask Show End Task  "),
         new(global::UnattendLocal.Localization.UiText.Source("text.2ecd90e217b7"), global::UnattendLocal.Localization.UiText.Source("text.c004454831c1"), 9, "SettingAnchor161", "trayicons", "ShowAllTrayIcons Show All Tray Icons  "),
         new(global::UnattendLocal.Localization.UiText.Source("text.5489c581f9af"), global::UnattendLocal.Localization.UiText.Source("text.c004454831c1"), 9, "SettingAnchor162", "bingsearch", "DisableBingResults Disable Bing Results  "),
@@ -345,7 +366,7 @@ public static class SettingsSearchCatalog
         new(global::UnattendLocal.Localization.UiText.Source("text.e581099b978e"), global::UnattendLocal.Localization.UiText.Source("text.2f8dd7280e0a"), 13, "SettingAnchor232", "", "RestartExplorerAfterScripts Restart Explorer After Scripts  "),
         new(UiText.Source("xml.offlineDrivers.form"), UiText.Source("text.2f8dd7280e0a"), 13, "OfflineDriverForm", "", "offlineServicing DriverPaths PnpCustomizationsNonWinPE INF", UiText.Source("xml.offlineDrivers.help")),
         new(UiText.Source("appAssociations.import"), UiText.Source("text.2f8dd7280e0a"), 13, "ImportDefaultAppAssociationsButton", "", "DISM Import-DefaultAppAssociations ProgID", UiText.Source("appAssociations.help")),
-        new(UiText.Source("setupLogs.open"), UiText.Source("text.3228ab6ef3f1"), 14, "SetupLogsButton", "", Aliases("Panther setupact setuperr SetupAPI CBS DISM CopyLogs", "setupLogs.section"), UiText.Source("setupCopyLogs.title")),
+        new(UiText.Source("setupLogs.open"), UiText.Source("text.3228ab6ef3f1"), 14, "SetupLogsButton", "", Aliases("Panther setupact setuperr SetupAPI CBS DISM CopyLogs Specialize.log DefaultUser.log FirstLogon.log UserOnce.log", "setupLogs.section", "v169.log.errors"), UiText.Source("setupCopyLogs.title")),
         new(global::UnattendLocal.Localization.UiText.Source("text.a78cc04ad5db"), global::UnattendLocal.Localization.UiText.Source("text.3228ab6ef3f1"), 14, "ExportManualFilename", "exportfilename", global::UnattendLocal.Localization.UiText.Source("text.18646a49a105")),
         new(global::UnattendLocal.Localization.UiText.Source("text.c6c90fe1aedd"), global::UnattendLocal.Localization.UiText.Source("text.3228ab6ef3f1"), 14, "ExportIsoButton", "exportiso", global::UnattendLocal.Localization.UiText.Source("text.7e8b1403f3e1")),
         new(global::UnattendLocal.Localization.UiText.Source("text.3228ab6ef3f1"), global::UnattendLocal.Localization.UiText.Source("text.3228ab6ef3f1"), 14, "SettingAnchor233", "", "   "),

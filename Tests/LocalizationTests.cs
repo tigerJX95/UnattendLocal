@@ -122,13 +122,29 @@ static class LocalizationTests
             Check(namedSummary.Contains("取消") && namedSummary.Contains("默认") && namedSummary.Contains("Owner"), "translated summary preserves raw registered names");
             UiText.SetLanguage("zh-CN");
             Check(UiText.Translate(WorkgroupSettings.Description).Contains("\n\n"), "Chinese long explanations remain paragraphed");
-            string proseSource = UiText.Source("text.3cb88008e742");
-            string prose = UiText.Get("text.3cb88008e742");
+            // Exercise automatic paragraphing independently of the compact example captions.
+            const string proseKey = "text.3385f8fc768a";
+            string proseSource = UiText.Source(proseKey);
+            string unbroken = UiText.Get(proseKey).Replace("\n\n　　", "");
+            Check(UiText.LoadExternalPack("zh-CN", Pack("prose.json", new Dictionary<string, string> { [proseKey] = unbroken }), out _), "load unbroken prose sample");
+            string prose = UiText.Get(proseKey);
             Check(prose.Split("\n\n").Length > 1 && prose.Split("\n\n").All(p => p.StartsWith("　　")), "Chinese narrative retains indentation on every automatic paragraph");
+            Check(UiText.LoadExternalPack("zh-CN", Pack("restore-prose.json", new Dictionary<string, string>()), out _), "restore built-in prose");
             Check(UiText.Get("v125.pe.name").StartsWith("使用 PE") && !UiText.Get("v125.pe.summary").StartsWith("　"), "option labels and summaries remain left aligned");
-            Check(UiText.Source("text.3cb88008e742") == proseSource, "paragraph display does not modify canonical prose");
+            Check(UiText.Source(proseKey) == proseSource, "paragraph display does not modify canonical prose");
+            foreach (string language in UiText.BuiltInCodes)
+            {
+                UiText.SetLanguage(language);
+                foreach (string key in new[] { "text.6700fe71d3e2", "v169.script.directory", "v169.script.network", "text.3cb88008e742" })
+                {
+                    string line = UiText.Get(key);
+                    Check(line.Length > 0 && line == line.Trim() && !line.Contains('\n'), language + " compact script row " + key);
+                }
+                string review = UiText.Get("v158.packageReview.open");
+                Check(!review.EndsWith('…') && !review.EndsWith("...", StringComparison.Ordinal), language + " package review action name");
+            }
             UiText.SetLanguage("en-US");
-            Check(UiText.Get("text.f430459281cd") == "{0}" && !UiText.Get("text.3cb88008e742").StartsWith("　"), "English prose and prose format do not use Chinese indentation");
+            Check(UiText.Get("text.f430459281cd") == "{0}" && !UiText.Get(proseKey).StartsWith("　"), "English prose and prose format do not use Chinese indentation");
             UiText.SetLanguage("en-US");
             var preferences = Path.Combine(directory, "preferences.json");
             File.WriteAllText(preferences, "{\"theme\":\"Dark\"}");

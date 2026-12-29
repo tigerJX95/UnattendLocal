@@ -2,6 +2,28 @@
 
 [Back to the README](README_EN.md) · [简体中文](CHANGELOG.md)
 
+## V1.69 Deployment checks, taskbar calendar and script previews
+
+### Setup and deployment checks
+
+- [Local WIM inspection](docs/V169.md#english) compares the generic installation key's SKU with the image Edition ID after a unique match by actual index or image name. A shortcut returns to edition selection without changing the index. Inconclusive matches stay unresolved. This check does not verify activation. (#85)
+- [Setup logs](docs/SetupLogs.md#english) now include `Specialize.log`, `DefaultUser.log`, `FirstLogon.log` and `UserOnce.log`. Choose a log by stage, combine a keyword with the possible-error filter, then clear the filters to see the surrounding lines in order. (#86)
+- A single folder icon beside the configuration set status opens the `$OEM$` preview and controls. Previewing a folder leaves the setting unchanged and saves no local path. Setup and export checks distinguish Windows Setup, generated PE scripts and imported scripts. They warn when Setup may copy other files from the media root. (#87)
+- Filter app removals by impact, recovery method and selection. Bulk changes affect only visible items. Hidden selections stay checked and are counted. Recovery guidance updates when Microsoft Store is selected for removal. (#88)
+
+### System preferences
+
+- Disable hibernation on the target independently. Validation identifies conflicting lid actions on AC power or battery. Existing timers are retained, with guidance about fast startup and hybrid sleep. (#89)
+- Four independent File Explorer options control compact view, recent files, frequent folders and Office.com files or account recommendations. All default to keeping existing settings. Hiding items leaves files, history and pins intact. (#90)
+- Basic settings can keep the current taskbar calendar, show only the Gregorian calendar or add a Simplified or Traditional Chinese lunar calendar. This leaves the region, time zone and short date format unchanged. Windows provides holiday names. Check local announcements for days off and adjusted working days. (#94, #95)
+- Start and taskbar settings now control notification center independently of app notifications. Disabling it may prevent the Windows 11 calendar from opening. The settings pages and export review warn about the conflict without clearing the calendar choice or blocking export. (#96, #97)
+
+### Custom scripts and interface
+
+- Read and copy a [template script](docs/ScriptTemplates.md) directly below the picker. The adjacent add icon creates an editable, disabled copy. Selecting another template preserves edits in the list.
+- A separate pencil icon starts a blank script. The editor follows the list, with the name, phase and format below the script. Import and Save As instructions are collapsible.
+- Directory and network examples have distinct icons and aligned descriptions. A check icon with a tooltip now opens offline update package review. All six interface languages include the new text.
+
 ## V1.68 Follow Windows display language and app theme
 
 ### Features and improvements

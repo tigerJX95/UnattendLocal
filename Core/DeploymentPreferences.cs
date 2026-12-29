@@ -14,13 +14,23 @@ internal sealed class DeploymentPreferences
         Func<InstallPlan, string, bool> Read, Action<InstallPlan> Clear)
     {
         public string Path => Root + "UL-" + Name + ".ps1";
-        public string Stage => Phase == ScriptPhase.System ? "Specialize.ps1" : "FirstLogon.ps1";
+        public string Stage => Phase switch
+        {
+            ScriptPhase.System => "Specialize.ps1",
+            ScriptPhase.DefaultUser => "DefaultUser.ps1",
+            ScriptPhase.FirstLogon => "FirstLogon.ps1",
+            ScriptPhase.UserOnce => "UserOnce.ps1",
+            _ => throw new InvalidOperationException()
+        };
         public string Call => $"& '{Path}';";
     }
     private static readonly Feature[] Features =
     [
         new("Clipboard", ScriptPhase.System, ClipboardPolicies.BuildScript, ClipboardPolicies.TryImport,
             p => p.ClipboardHistoryPolicy = p.ClipboardSyncPolicy = ClipboardPolicies.Default),
+        new("Hibernation", ScriptPhase.System, Hibernation.Build, Hibernation.Read, p => p.DisableHibernation = false),
+        new("TaskbarPreferences", ScriptPhase.DefaultUser, TaskbarPreferences.Build, TaskbarPreferences.Read, TaskbarPreferences.Clear),
+        new("ExplorerHome", ScriptPhase.UserOnce, ExplorerHome.Build, ExplorerHome.Read, ExplorerHome.Clear),
         new("LidActions", ScriptPhase.FirstLogon, LidActions.BuildScript, LidActions.TryImport,
             p => p.LidAc = p.LidDc = LidActions.Keep),
         new("PowerTimeouts", ScriptPhase.FirstLogon, PowerTimeouts.BuildScript, PowerTimeouts.TryImport, p =>
@@ -105,11 +115,14 @@ internal sealed class DeploymentPreferences
         var lines = new List<string> { CommonSystemSettings.Summary(p) };
         if (p.SetInitialVolume) lines.Add(UiText.Format("audio.volumeSummary", UiText.Arg(p.InitialVolume)));
         if (p.MuteAtFirstLogon) lines.Add(UiText.Source("audio.mute"));
+        lines.AddRange(Hibernation.Describe(p));
+        lines.AddRange(ExplorerHome.Describe(p));
         lines.AddRange(PowerTimeouts.Describe(p));
         lines.AddRange(LidActions.Describe(p));
         if (ShellSettings.PinsOnce(p) == true) lines.Add(UiText.Source("v167.pinsOnce"));
         lines.AddRange(StorageSense.Describe(p));
         lines.AddRange(RegionalFormats.Describe(p));
+        lines.AddRange(TaskbarPreferences.Describe(p));
         void AddPolicy(string key, string policy)
         {
             if (policy == ClipboardPolicies.Default) return;

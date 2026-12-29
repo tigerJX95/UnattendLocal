@@ -1,6 +1,6 @@
 # 查看 Windows 安装日志
 
-在「检查与导出」的「日志检查」分区点击「查看安装日志」，点击窗口右上角的文件夹图标选择日志文件。输入关键词后，窗口显示当前预览范围内匹配的行和数量，匹配不区分大小写。清空关键词可恢复预览。
+在「检查与导出」的「日志检查」分区点击「查看安装日志」，点击窗口右上角的文件夹图标选择日志文件。输入关键词后，窗口显示当前预览范围内匹配的行和数量，匹配不区分大小写。勾选「仅看疑似错误」可按错误、异常及失败标记进一步筛选。取消勾选并清空关键词，可按原始行序查看上下文。没有匹配行并不能证明安装成功。
 
 预览上方显示最近一次成功读取的时间与文件名。将鼠标停在文件名上可核对完整路径。打开或刷新失败后，原预览与筛选条件保留，窗口持续提示当前内容来自上一次成功读取。再次读取成功后提示消失。
 
@@ -14,6 +14,12 @@
 | `DISM.log` | 映像服务、驱动及语言包操作 | `%WINDIR%\Logs\DISM` |
 | `CBS.log` | 组件服务操作 | `%WINDIR%\Logs\CBS` |
 | `OfflineUpdates.log` | PE 脚本安装离线更新包 | 目标 Windows 分区的 `Windows\Logs\DISM` |
+| `Specialize.log` | 系统安装阶段 | `C:\Windows\Setup\Scripts` |
+| `DefaultUser.log` | 默认用户配置 | `C:\Windows\Setup\Scripts` |
+| `FirstLogon.log` | 全机首次登录 | `C:\Windows\Setup\Scripts` |
+| `UserOnce.log` | 每个用户首次登录 | 对应用户的 `%TEMP%` |
+
+可在文件选择窗口按脚本执行阶段筛选文件。日志中可能包含账户、命令和路径。程序只在本地读取所选文件，分享片段前请检查敏感内容。
 
 可打开从目标电脑复制出来的日志。窗口以只读方式打开文件，并显示文件名。支持 UTF-8 及带 BOM 的 UTF-16、UTF-32。较大的日志显示末尾 256 KiB 内的内容，筛选也仅作用于这个范围。点击「重新读取当前日志」可读取追加的记录，并保留筛选词。
 
@@ -32,6 +38,10 @@ Under **Check and export → Log inspection**, select **View setup logs** and cl
 Supported files include `setupact.log`, `setuperr.log`, and `cbs_unattend.log` from `%WINDIR%\Panther`, `setupapi.dev.log` and `setupapi.offline.log` from `%WINDIR%\INF`, `DISM.log` from `%WINDIR%\Logs\DISM`, and `CBS.log` from `%WINDIR%\Logs\CBS`. You can also open copies collected from the target computer.
 
 PE script installation writes `OfflineUpdates.log` under `Windows\Logs\DISM` on the target Windows partition when applying offline updates. Open it in the same viewer.
+
+The file picker can also filter by deployment stage. Look for `Specialize.log`, `DefaultUser.log` and `FirstLogon.log` in `C:\Windows\Setup\Scripts`. Each user's `UserOnce.log` is in their `%TEMP%` directory. Files copied from the target PC can be opened locally. Review account names, paths and commands before sharing excerpts.
+
+The suspected-error filter and keyword filter can be combined. Clear both to see the original context. An empty result does not establish that the deployment succeeded.
 
 The viewer opens files in read-only mode. It supports UTF-8 and BOM-marked UTF-16 and UTF-32. For larger files, the preview and keyword filter cover the final 256 KiB. Use **Reload current log** to read appended records and keep the current keyword.
 

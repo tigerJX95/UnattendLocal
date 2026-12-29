@@ -84,7 +84,8 @@ public partial class MainWindow
             var entries = await WimInspection.ReadAsync(this, path);
             if (entries == null || !IsVisible) return;
             WimBusy.Visibility = Visibility.Collapsed;
-            new WimInfoWindow(vm.Plan, path, entries) { Owner = this }.ShowDialog();
+            if (new WimInfoWindow(vm.Plan, path, entries) { Owner = this }.ShowDialog() == true)
+                NavigateToSetting(SettingsSearchCatalog.All.Single(item => item.Target == "SettingAnchor043"), SettingNavigationMode.Edit);
         }
         finally
         {

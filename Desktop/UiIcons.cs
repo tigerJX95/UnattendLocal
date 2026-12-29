@@ -18,9 +18,14 @@ public sealed class ActionIconConverter : IValueConverter
         }
         const string folder = "M2,8 V4 H9 L12,7 H20 V10 M2,8 H21 L18,20 H2 Z";
         const string document = "M4,2 H13 L18,7 V20 H4 Z M13,2 V7 H18 ";
+        Add(global::UnattendLocal.Localization.UiText.Source("v158.packageReview.open"), "M11,2 A9,9 0 1 1 11,20 A9,9 0 1 1 11,2 Z M6.5,11 L9.5,14 L15.5,8", global::UnattendLocal.Localization.UiText.Source("v158.packageReview.hint"));
+        Add(global::UnattendLocal.Localization.UiText.Source("text.ea75a2df9f71"), "M2,4 H20 V18 H2 Z M6,8 L9,11 L6,14 M12,14 H16", global::UnattendLocal.Localization.UiText.Source("v169.script.directory"));
+        Add(global::UnattendLocal.Localization.UiText.Source("text.fafc01bcbd67"), "M8,2 H14 V7 H8 Z M11,7 V11 M5,15 V11 H17 V15 M2,15 H8 V20 H2 Z M14,15 H20 V20 H14 Z", global::UnattendLocal.Localization.UiText.Source("v169.script.network"));
+        Add(global::UnattendLocal.Localization.UiText.Source("v169.wim.edit"), "M13,12 A6,6 0 1 0 10,9 L2,17 V21 H6 V18 H9 V16 Z M16,6 H17", global::UnattendLocal.Localization.UiText.Source("v169.wim.edit"));
         Add(global::UnattendLocal.Localization.UiText.Source("wimInfo.browse"), folder, global::UnattendLocal.Localization.UiText.Source("v167.wimHelp"));
         Add(global::UnattendLocal.Localization.UiText.Source("v167.wim"), folder, global::UnattendLocal.Localization.UiText.Source("v167.wimHelp"));
         Add(global::UnattendLocal.Localization.UiText.Source("plan.open"), folder, global::UnattendLocal.Localization.UiText.Source("plan.open.help"));
+        Add(global::UnattendLocal.Localization.UiText.Source("oemReview.open"), folder, global::UnattendLocal.Localization.UiText.Source("text.b33134545705"));
         Add(global::UnattendLocal.Localization.UiText.Source("setupLogs.choose"), folder, global::UnattendLocal.Localization.UiText.Source("setupLogs.hint"));
         Add(global::UnattendLocal.Localization.UiText.Source("setupLogs.reload"), "M4,8 A8,8 0 1 1 3,15 M4,8 V2 M4,8 H10", global::UnattendLocal.Localization.UiText.Source("setupLogs.reload"));
         Add(global::UnattendLocal.Localization.UiText.Source("text.ad9fd5bf109f"), "M4,8 A8,8 0 1 1 3,15 M4,8 V2 M4,8 H10 M8,12 H16 M12,8 V16", global::UnattendLocal.Localization.UiText.Source("text.b5c413d90407"));
@@ -39,7 +44,8 @@ public sealed class ActionIconConverter : IValueConverter
         Add(global::UnattendLocal.Localization.UiText.Source("text.cf81a0a44e7e"), document+"M0,12 H12 M8,8 L12,12 L8,16", global::UnattendLocal.Localization.UiText.Source("text.9ff37621d896"));
         Add(global::UnattendLocal.Localization.UiText.Source("text.7ff4f5a5151f"), document+"M10,12 H22 M18,8 L22,12 L18,16", global::UnattendLocal.Localization.UiText.Source("text.ee06ef3cbc8d"));
         Add(global::UnattendLocal.Localization.UiText.Source("text.78d732c019b8"), "M3,3 H21 V19 H3 Z M3,14 H21 M8,17 H14 M18,16 V18 M16,17 H20", global::UnattendLocal.Localization.UiText.Source("text.94496f890917"));
-        Add(global::UnattendLocal.Localization.UiText.Source("text.19b1169c38e9"), document+"M8,11 H14 M11,8 V14", global::UnattendLocal.Localization.UiText.Source("text.d080b7a3396a"));
+        Add(global::UnattendLocal.Localization.UiText.Source("text.ad426ab3cd79"), "M3,2 H17 V9 M3,2 V20 H9 M6,6 H14 M6,10 H11 M6,14 H8 M16,11 V21 M11,16 H21", global::UnattendLocal.Localization.UiText.Source("text.233303412459"));
+        Add(global::UnattendLocal.Localization.UiText.Source("text.19b1169c38e9"), "M3,14 L15,2 L20,7 L8,19 L2,20 Z M12,5 L17,10 M3,14 L8,19 M12,20 H21", global::UnattendLocal.Localization.UiText.Source("text.d080b7a3396a"));
         Add(global::UnattendLocal.Localization.UiText.Source("text.204f0d0a35b5"), "M8,7 H20 V21 H8 Z M4,17 H2 V2 H14 V5", global::UnattendLocal.Localization.UiText.Source("text.5a42fecbec4e"));
         Add(global::UnattendLocal.Localization.UiText.Source("text.b0b7c4970d14"), "M3,3 H19 V19 H3 Z M6,11 L10,15 L17,7", global::UnattendLocal.Localization.UiText.Source("text.fe0530d779a1"));
         Add(global::UnattendLocal.Localization.UiText.Source("text.e91956fbbdc4"), "M3,3 H19 V19 H3 Z M7,11 H15", global::UnattendLocal.Localization.UiText.Source("text.84d5e1be2af2"));

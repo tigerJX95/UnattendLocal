@@ -38,7 +38,7 @@ PE 的 `windowsPE/RunSynchronous` 最多允许 500 条命令，包含安装脚�
 
 在“镜像与分区”启用 PE 脚本安装后，可勾选“在 PE 中离线安装 Windows 更新包”。此项默认关闭。将适用于目标 Windows 版本和架构的 `.msu` 或 `.cab` 放在安装镜像所在介质根目录的 `WinPEUpdates` 文件夹，每行填写一个文件名，最多 32 个包，按所需顺序排列，依赖包排在前面。应答文件和应答 ISO 仅保存配置，更新包需单独放到安装介质上。
 
-准备介质时，可点击清单下方的「核对离线更新包目录…」，选择实际的 `WinPEUpdates`。程序在后台读取当前目录中列出的文件，核对已填写的 SHA-256，并逐项报告缺失、空文件、不可读、哈希不匹配及未列入清单的更新包。关闭窗口可取消核对。DISM 在安装时判断更新是否适用于目标系统。
+准备介质时，点击「更新包文件名」右侧的圆形对勾图标（悬停提示「核对离线更新包目录」），选择实际的 `WinPEUpdates`。程序在后台读取当前目录中列出的文件，核对已填写的 SHA-256，并逐项报告缺失、空文件、不可读、哈希不匹配及未列入清单的更新包。关闭窗口可取消核对。DISM 在安装时判断更新是否适用于目标系统。
 
 导出复核按处理顺序列出包名。清盘前 PE 逐个读取更新包，缺失、空文件、无法读取或目录中有未列出的 `.msu`、`.cab` 时停止。可以使用 `文件名 | SHA-256` 格式提供 64 位十六进制哈希。指定哈希时，启动用 Windows PE 须包含 `certutil.exe`；PE 在清盘前以及应用镜像后核验哈希。大包的读取和哈希核验会增加清盘前等待时间。
 
@@ -122,7 +122,7 @@ Capacity bounds are inclusive, compared directly in bytes using 1 GiB = 10737418
 
 With PE script installation enabled, select **Install offline Windows updates in PE** on **Image and partitions**. This option is off by default. Put the `.msu` or `.cab` files for the target Windows release and architecture in the `WinPEUpdates` folder at the root of the drive containing the installation image. Enter one file name per line, up to 32 packages, in processing order with prerequisites first. The answer file and answer-file ISO store the configuration. Copy the update files to the installation media separately.
 
-While preparing the media, select **Check offline update folder…** beneath the package list and open the actual `WinPEUpdates` folder. The review reads listed files in the background, checks any declared SHA-256 hashes, and reports missing, empty, unreadable, mismatched, and unlisted packages. Close the window to cancel. DISM determines package applicability during setup.
+While preparing the media, select the circled check mark next to the package file names (tooltip **Check offline update folder**) and open the actual `WinPEUpdates` folder. The review reads listed files in the background, checks any declared SHA-256 hashes, and reports missing, empty, unreadable, mismatched, and unlisted packages. Close the window to cancel. DISM determines package applicability during setup.
 
 The export review lists packages in processing order. Before wiping the disk, PE reads each listed package and rejects missing, empty, unreadable, or unlisted `.msu` and `.cab` files. Use `file name | SHA-256` to supply an optional 64-digit hexadecimal hash. Hash checking requires `certutil.exe` in the booted Windows PE image and runs before wiping the disk and again after the image is applied. Reading and hashing large packages increases preflight time.
 

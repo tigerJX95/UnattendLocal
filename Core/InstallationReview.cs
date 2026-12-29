@@ -12,8 +12,10 @@ public static class InstallationReview
     public record ExportReview(string Target, AppControlSettings.PolicyReview? AppLocker, string Phases)
     {
         public string OfflinePackages { get; init; } = "";
+        public string CopyScope { get; init; } = "";
+        public string Preferences { get; init; } = "";
         public string Describe() => global::UnattendLocal.Localization.UiText.Join("\n\n",
-            new[] { Target, Phases, OfflinePackages, AppLocker?.Message ?? "" }.Where(text => text.Length > 0));
+            new[] { Target, CopyScope, Preferences, Phases, OfflinePackages, AppLocker?.Message ?? "" }.Where(text => text.Length > 0));
     }
     private static Target Unspecified => new(global::UnattendLocal.Localization.UiText.Source("text.551f5c31a0e6"), true);
     public static Target FromXml(XmlDocument doc)
@@ -82,7 +84,28 @@ public static class InstallationReview
     }
     public static string ExportSummary(byte[] bytes) => FromXml(XmlMerge.Read(System.Text.Encoding.UTF8.GetString(bytes))).Description;
 
-    public static ExportReview ForExport(byte[] bytes)
+    private static string PreferenceSummary(XmlDocument doc, InstallPlan? plan)
+    {
+        var lines = new List<string>();
+        if (plan != null)
+        {
+            lines.AddRange(Hibernation.Describe(plan));
+            lines.AddRange(TaskbarPreferences.Describe(plan));
+            if (plan.TaskbarCalendar != TaskbarPreferences.Keep || plan.NotificationCenter != TaskbarPreferences.Keep)
+                lines.Add(UiText.Source("v169.calendar.scope"));
+            var explorer = ExplorerHome.Describe(plan).ToArray();
+            if (explorer.Length > 0)
+            {
+                lines.AddRange(explorer);
+                lines.Add(UiText.Source("v169.ex.help"));
+            }
+        }
+        if (Hibernation.NeedsReview(doc, plan?.DisableHibernation == true))
+            lines.Add(UiText.Source("v169.sleep.review"));
+        return UiText.Join("\n", lines);
+    }
+
+    public static ExportReview ForExport(byte[] bytes, InstallPlan? plan = null)
     {
         var doc = XmlMerge.Read(System.Text.Encoding.UTF8.GetString(bytes));
         var policy = AppControlSettings.ReviewEmbeddedPolicy(doc);
@@ -90,6 +113,8 @@ public static class InstallationReview
         string[] packages = PeOfflinePackageSettings.ReviewNames(script);
         return new(FromXml(doc).Description, policy, DeploymentPhaseReview.Describe(doc, policy != null))
         {
+            Preferences = PreferenceSummary(doc, plan),
+            CopyScope = ConfigurationSetReview.ExportScope(doc, script, plan),
             OfflinePackages = packages.Length == 0 ? "" : UiText.Concat(
                 [UiText.Source("v157.pePackages.order"), "\n", string.Join("\n", packages.Select((name, i) => $"{i + 1}. {name}"))],
                 [false, true, true])

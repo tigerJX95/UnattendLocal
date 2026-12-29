@@ -85,7 +85,7 @@ static class UiImprovementTests
             "ConfigurationSetReviewClick", "PageFileSettingsClick", "CompactOsSettingsClick",
             "OfflinePackagesReviewClick", "DiskScriptExampleClick", "InstallationOptionsClick",
             "AppLockerEventsClick", "EmbedBackgroundImageClick", "ImageScriptExampleClick",
-            "AddScriptTemplateClick", "AddOemSupportClick", "PreviewClick" })
+            "AddScriptClick", "AddOemSupportClick", "PreviewClick" })
         {
             var actions = buttons.Where(b => (string?)b.Attribute("Click") == handler).ToArray();
             check(actions.Length == (handler is "EmbedBackgroundImageClick" or "ImageScriptExampleClick" ? 2 : 1),
@@ -102,6 +102,35 @@ static class UiImprovementTests
                      (string?)caption.Attribute("TextWrapping") == "Wrap"), "wrapping caption beside " + handler);
             }
         }
+        var template = buttons.Single(b => (string?)b.Attribute("Click") == "AddScriptTemplateClick");
+        var picker = doc.Descendants(ui + "ComboBox").Single(e => (string?)e.Attribute(x + "Name") == "ScriptTemplateSelector");
+        var grid = template.Parent!;
+        check(grid.Name == ui + "Grid" && picker.Parent == grid &&
+              grid.Descendants(ui + "ColumnDefinition").Select(c => (string?)c.Attribute("Width")).SequenceEqual(new[] { "*", "Auto" }) &&
+              ((string?)picker.Attribute("Grid.Column") ?? "0") == "0" && (string?)template.Attribute("Grid.Column") == "1" &&
+              (string?)template.Attribute("Style") == "{StaticResource InlineActionButton}" &&
+              (string?)picker.Attribute("VerticalAlignment") == "Center", "template icon follows a flexible selector on the same row");
+        var blank = buttons.Single(b => (string?)b.Attribute("Click") == "AddScriptClick");
+        string? Card(XElement control) => (string?)control.Ancestors(ui + "Border").First().Attribute(x + "Name");
+        XElement Named(string name) => doc.Descendants().Single(e => (string?)e.Attribute(x + "Name") == name);
+        var oem = Named("SettingAnchor053");
+        check(oem.Descendants(ui + "Button").Single() == Named("OemReviewButton") &&
+              !oem.Ancestors(ui + "Border").First().Descendants(ui + "CheckBox").Any() &&
+              Named("OemStatusText").Parent == oem && Named("SettingAnchor052").Parent == oem.Parent,
+              "one folder action next to configuration-set status, separate from heading");
+        var preview = Named("ScriptTemplatePreview");
+        var editor = Named("ScriptExampleEditor");
+        check(Card(preview) == "ScriptTemplateCard" && (string?)preview.Attribute("IsReadOnly") == "True" &&
+              (string?)preview.Attribute("Text") == "{Binding SelectedScriptTemplate.Content,Mode=OneWay}" &&
+              grid.ElementsAfterSelf().OfType<XElement>().Take(2).Last() == preview,
+              "a read-only preview immediately follows the picker");
+        check(editor.Parent == Named("ScriptList").ElementsAfterSelf().First() &&
+              editor.ElementsAfterSelf().Contains(Named("ScriptNameEditor")) &&
+              !editor.ElementsBeforeSelf().Any(el => el.Name == ui + "ComboBox" || el.Name == ui + "TextBox"),
+              "list entry contents precede the script properties");
+        check(Card(template) == "ScriptTemplateCard" && Card(blank) == "BlankScriptCard" &&
+              Card(buttons.Single(b => (string?)b.Attribute("Click") == "DuplicateScriptClick")) == "ScriptListCard",
+              "template, blank script and editing actions have distinct sections");
         foreach (var (tag, property) in new[] { ("wallpaper","DesktopWallpaperSummary"), ("lockscreen","LockScreenSummary") })
         {
             var button = buttons.Single(b => (string?)b.Attribute("Click") == "EmbedBackgroundImageClick" &&

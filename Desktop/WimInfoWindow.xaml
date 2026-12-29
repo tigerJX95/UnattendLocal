@@ -213,7 +213,11 @@
       <TextBlock x:Name="ReadStatus" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}" Margin="0,0,0,6"/>
       <DockPanel>
         <TextBlock Text="{loc:Text wimInfo.review}" Margin="0,0,12,0" FontWeight="SemiBold"/>
-        <TextBlock x:Name="Review" TextWrapping="Wrap" Foreground="{DynamicResource AccentTextBrush}"/>
+        <Button x:Name="EditSku" DockPanel.Dock="Right" Visibility="Collapsed" Margin="10,0,0,0"
+                Content="{loc:Source v169.wim.edit}" Click="EditSkuClick" VerticalAlignment="Center"/>
+        <ScrollViewer MaxHeight="86" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <TextBlock x:Name="Review" TextWrapping="Wrap" Foreground="{DynamicResource AccentTextBrush}"/>
+        </ScrollViewer>
       </DockPanel>
       <TextBlock Text="{loc:Text wimInfo.hint}" Foreground="{DynamicResource SecondaryBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,6,0,0"/>
     </StackPanel>
