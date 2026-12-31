@@ -28,6 +28,7 @@ internal sealed class DeploymentPreferences
     [
         new("Clipboard", ScriptPhase.System, ClipboardPolicies.BuildScript, ClipboardPolicies.TryImport,
             p => p.ClipboardHistoryPolicy = p.ClipboardSyncPolicy = ClipboardPolicies.Default),
+        new("EdgeShortcut", ScriptPhase.System, EdgeShortcut.Build, EdgeShortcut.Read, p => p.PreventEdgeDesktopShortcut = false),
         new("Hibernation", ScriptPhase.System, Hibernation.Build, Hibernation.Read, p => p.DisableHibernation = false),
         new("TaskbarPreferences", ScriptPhase.DefaultUser, TaskbarPreferences.Build, TaskbarPreferences.Read, TaskbarPreferences.Clear),
         new("ExplorerHome", ScriptPhase.UserOnce, ExplorerHome.Build, ExplorerHome.Read, ExplorerHome.Clear),
@@ -84,6 +85,7 @@ internal sealed class DeploymentPreferences
     {
         var matches = files.Where(f => f.GetAttribute("path").Equals(feature.Path, StringComparison.OrdinalIgnoreCase)).ToArray();
         if (matches.Length != 1 || matches[0].ChildNodes.OfType<XmlElement>().Any()) return null;
+        if (feature.Name == "EdgeShortcut" && !NativeScriptPipeline.HasNativeStage(doc, feature.Stage)) return null;
         if (AdditionalSetupSettings.KnownBlocks(doc, feature.Stage).Count(b => b == feature.Call) != 1) return null;
         int references = 0;
         foreach (var file in files)
@@ -113,6 +115,7 @@ internal sealed class DeploymentPreferences
     internal static string Summary(InstallPlan p)
     {
         var lines = new List<string> { CommonSystemSettings.Summary(p) };
+        if (p.PreventEdgeDesktopShortcut) lines.Add(UiText.Source("v170.edge.summary"));
         if (p.SetInitialVolume) lines.Add(UiText.Format("audio.volumeSummary", UiText.Arg(p.InitialVolume)));
         if (p.MuteAtFirstLogon) lines.Add(UiText.Source("audio.mute"));
         lines.AddRange(Hibernation.Describe(p));

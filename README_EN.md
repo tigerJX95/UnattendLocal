@@ -2,13 +2,13 @@
 
 [简体中文](README.md) | **English** · [Contribute translations](Localization/README.md#english)
 
-## V1.69 Deployment checks, taskbar calendar and script previews
+## V1.70 Device installation and Edge desktop shortcuts
 
-- Check the installation SKU against the Edition ID in a local WIM. Review configuration set copy scope before export and filter script logs by stage and possible errors.
-- Keep the Gregorian calendar alone or add a Simplified or Traditional Chinese lunar calendar. If disabling notification center may block access to the Windows 11 calendar, the tool keeps your selection and displays a warning.
-- Preview scripts directly below the template picker. Once you add a copy, its editor appears immediately below the script list.
+- Under OOBE, you can block device metadata downloads while keeping vendor co-installers enabled. Older plans automatically map the combined setting to both controls.
+- Under Desktop and folders, choose whether to remove existing Edge shortcuts, prevent new shortcuts during later installations, or do both. Existing shortcut policies are preserved.
+- Fixed an issue where the Windows taskbar could show a generic icon after UnattendLocal started.
 
-[Deployment checks and preferences](docs/V169.md#english) · [Script templates](docs/ScriptTemplates.md) · [Version history](CHANGELOG_EN.md)
+[Settings and compatibility](docs/V170.md#english) · [Deployment checks and preferences](docs/V169.md#english) · [Version history](CHANGELOG_EN.md)
 
 ## 💡 Why this project exists
 
@@ -51,6 +51,7 @@ The displayed product key is a public generic installation key for selecting an 
 - Configure architecture, display language, region, keyboard, time zone, computer name, installation edition, and product keys.
 - [Inspect a local WIM](docs/V167.md) in read-only mode, review image details and compare the selected image with your plan.
 - [Review the SKU and copy scope, filter apps and deployment logs, and configure hibernation and Explorer](docs/V169.md#english).
+- [Control device metadata, co-installers, existing Edge icons and the Edge installation policy separately](docs/V170.md#english).
 - Configure image selection, existing or automatic partitioning, system-partition sizing and a pre-partition pause, and CompactOS. Destructive disk operations include risk explanations and confirmation. PE script installation requires the image index from your installation media. Regular Windows Setup supports all image selection modes.
 - Configure installation-stage Dynamic Update and UI behavior, plus INF driver directories accessible from target Windows PE.
 - Configure local accounts, passwords, initial sign-in, password expiration and lockout policies, Wi-Fi, offline installation, and OOBE.
@@ -59,14 +60,14 @@ The displayed product key is a public generic installation key for selecting an 
 - Configure `$OEM$` media configuration sets and AppLocker policy XML, with policy editing and structural validation.
 - Configure Narrator-assisted setup, the Edge uninstall option, and system protection on drive C:. All three are unchecked by default.
 - Configure guest tool installation for VMware, VirtualBox, KVM / QEMU (VirtIO), and Parallels, with media requirements and scope descriptions.
-- Configure common system behavior, including Fast Startup, long paths, system sounds, automatic device encryption, device-associated apps, Windows Update restart behavior, NTFS last-access timestamps, process creation auditing, UAC/WPBT, Remote Desktop, and Windows PowerShell execution policy.
+- Configure common system behavior, including Fast Startup, long paths, system sounds, automatic device encryption, device metadata retrieval, device co-installers, Windows Update restart behavior, NTFS last-access timestamps, process creation auditing, UAC/WPBT, Remote Desktop, and Windows PowerShell execution policy.
 - Manage custom scripts for System, DefaultUser, FirstLogon and UserOnce. Preview a template, start a blank script or duplicate an entry. Template copies and duplicates start disabled.
 - Save and restore JSON plans; review summaries, recommended-setting differences, checks, redacted previews, and XML exports.
 - Import existing XML and edit supported settings while preserving unknown content. Export stops with an explanation when changes cannot be merged reliably.
 
 ## 📦 Download and usage
 
-Published Windows x64 builds are available on the [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page. For V1.69, choose `UnattendLocal_V1.69_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.69_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features.
+Published Windows x64 builds are available on the [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page. For V1.70, choose `UnattendLocal_V1.70_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.70_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features.
 
 1. Choose a recommended, custom, or minimal starting point from New configuration, or use Open configuration to continue editing an existing file.
 2. Adjust system, appearance, and application removal options as needed.
@@ -207,9 +208,9 @@ Open configuration accepts Windows answer XML and JSON plans. Open an answer XML
 
 ## 🛠️ Build from source
 
-Use Visual Studio 2026 and the .NET 10 SDK with the .NET desktop development workload. Open `UnattendLocal.sln` at the repository root. The solution contains Desktop, Core, vendor/UnattendGenerator, and Tests; Desktop is the default startup project.
+Use Visual Studio 2026 and the .NET 10 SDK with the .NET desktop development workload. Open `UnattendLocal.sln` at the repository root. The solution contains Desktop, Core, Localization, vendor/UnattendGenerator and Tests. The default startup project is Desktop.
 
-On Windows, run `build.cmd` from the source root to build the self-contained and framework-dependent x64 executables. By default, the output goes to `UnattendLocal-release/v1.69` next to the source directory.
+On Windows, run `build.cmd` from the source root to build the self-contained and framework-dependent x64 executables. By default, the output goes to `UnattendLocal-release/v1.70` next to the source directory.
 
 Alternatively, run these commands from the source root:
 

@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Windows.Interop;
 using System.Text;
 using System.Windows;
 using System.Windows.Automation;
@@ -159,9 +161,57 @@ internal static class Program
             CheckPinsAndWim(window);
             CheckInlineImageActions(window);
             CheckPackageAndScriptActions(window);
+            CheckIndependentPolicies(window);
             Console.WriteLine("PASS id-ID window, search, SKU, time zone, themes, menu and layout.");
         }
         finally { window.Close(); }
+    }
+
+    private static void CheckIndependentPolicies(MainWindow window)
+    {
+        var pages = (TabControl)window.FindName("Pages");
+        var vm = (MainViewModel)window.DataContext;
+        var originalPlan = vm.Plan;
+        var originalPage = pages.SelectedItem;
+        try
+        {
+            var plan = InstallPlan.New();
+            vm.Plan = plan;
+            foreach (var (page, left, right, first, second) in new[]
+            {
+                (6, "SettingAnchor125", "DeviceCoInstallers", nameof(plan.PreventDeviceMetadataFromNetwork), nameof(plan.DisableCoInstallers)),
+                (10, "SettingAnchor184", "EdgeInstallShortcut", nameof(plan.DeleteEdgeDesktopIcon), nameof(plan.PreventEdgeDesktopShortcut))
+            })
+            {
+                pages.SelectedIndex = page;
+                DrainDispatcher();
+                var a = (CheckBox)window.FindName(left);
+                var b = (CheckBox)window.FindName(right);
+                var pa = typeof(InstallPlan).GetProperty(first)!;
+                var pb = typeof(InstallPlan).GetProperty(second)!;
+                if (a.IsChecked != false || b.IsChecked != false || !a.IsEnabled || !b.IsEnabled)
+                    throw new Exception($"Unexpected initial state: {left}/{right}");
+                a.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
+                DrainDispatcher();
+                if (!(bool)pa.GetValue(plan)! || (bool)pb.GetValue(plan)! || b.IsChecked != false)
+                    throw new Exception($"Unexpected coupling: {left} -> {right}");
+                b.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
+                DrainDispatcher();
+                if (!(bool)pa.GetValue(plan)! || !(bool)pb.GetValue(plan)!)
+                    throw new Exception($"Unable to select both policies: {left}/{right}");
+                pa.SetValue(plan, false);
+                DrainDispatcher();
+                if (a.IsChecked != false || b.IsChecked != true)
+                    throw new Exception($"Unexpected coupling: {right} -> {left}");
+            }
+        }
+        finally
+        {
+            vm.Plan = originalPlan;
+            pages.SelectedItem = originalPage;
+            DrainDispatcher();
+        }
+        Console.WriteLine("PASS independent device settings and Edge policy bindings.");
     }
 
     private static void CheckLocalAccountsListTheme()
@@ -209,6 +259,7 @@ internal static class Program
             CheckInitialVolume(window);
             CheckInlineImageActions(window);
             CheckPackageAndScriptActions(window);
+            CheckIndependentPolicies(window);
             StorageRegionalBindings.Run(window, DrainDispatcher);
             ExampleEditorBindings.Run(window, DrainDispatcher, CheckScriptExampleCopy);
             CheckAdvancedXmlFormThemes(window);
@@ -1565,13 +1616,42 @@ internal static class Program
         Console.WriteLine("PASS About window sizing and scroll fallback in both languages.");
     }
 
+    [DllImport("user32.dll", EntryPoint = "SendMessageW", ExactSpelling = true)]
+    private static extern IntPtr IconMessage(IntPtr hwnd, uint message, IntPtr size, IntPtr value);
+
+    private static void CheckStartupIcons(MainWindow window)
+    {
+        const uint getIcon = 0x007F, setIcon = 0x0080;
+        var initialIcon = window.Icon;
+        bool cleared = false;
+        void RemoveStartupIcons(object sender, RoutedEventArgs args)
+        {
+            window.Loaded -= RemoveStartupIcons;
+            var hwnd = new WindowInteropHelper(window).Handle;
+            if (hwnd == IntPtr.Zero) throw new Exception("Missing test window handle.");
+            // Simulate a window whose initial native icon association was lost.
+            // WPF owns the previous handles. Do not release them here.
+            IconMessage(hwnd, setIcon, 0, 0);
+            IconMessage(hwnd, setIcon, 1, 0);
+            cleared = true;
+        }
+        window.Loaded += RemoveStartupIcons;
+        window.Show();
+        DrainDispatcher();
+        var handle = new WindowInteropHelper(window).Handle;
+        if (!cleared || !window.ShowInTaskbar || initialIcon == null || ReferenceEquals(initialIcon, window.Icon) ||
+            window.Icon is not System.Windows.Media.Imaging.BitmapFrame frame || frame.PixelWidth < 32 ||
+            IconMessage(handle, getIcon, 0, 0) == IntPtr.Zero || IconMessage(handle, getIcon, 1, 0) == IntPtr.Zero)
+            throw new Exception("Main window must restore the small and large native icons after startup.");
+        Console.WriteLine("PASS main window startup icon recovery.");
+    }
+
     private static void CheckSidebarLayout(MainWindow window)
     {
         var pages = (TabControl)window.FindName("Pages");
         var viewModel = (MainViewModel)window.DataContext;
         object selectedPage = pages.SelectedItem;
-        window.Show();
-        DrainDispatcher();
+        CheckStartupIcons(window);
         window.UpdateLayout();
         string savedPlan = PlanStore.Serialize(viewModel.Plan, includeSecrets: true);
         var pane = (Border)pages.Template.FindName("NavigationPane", pages);

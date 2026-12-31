@@ -18,6 +18,12 @@ public static class PlanStore {
   using var input=JsonDocument.Parse(json);
   PlanFileImport.ValidateJsonPlan(input.RootElement);
   var p=input.RootElement.Deserialize<InstallPlan>(Options)??throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.1fe246685916"));
+  if(input.RootElement.TryGetProperty(nameof(InstallPlan.PreventDeviceApps),out var combined)){
+   if(combined.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+    throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.1fe246685916"));
+   if(!input.RootElement.TryGetProperty(nameof(p.PreventDeviceMetadataFromNetwork),out _))p.PreventDeviceMetadataFromNetwork=combined.GetBoolean();
+   if(!input.RootElement.TryGetProperty(nameof(p.DisableCoInstallers),out _))p.DisableCoInstallers=combined.GetBoolean();
+  }
   if(p.SchemaVersion!=1)throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.b8956bfee619"));
   if(p.XmlComponents==null||p.XmlComponents.Count>AdditionalXmlSettings.MaxCount||p.XmlComponents.Any(row=>row==null))throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.c21c4601cc0d"));
   if(p.Users==null||p.Users.Any(u=>u==null))throw new ArgumentException(global::UnattendLocal.Localization.UiText.Source("text.29ec97c86b4a"));

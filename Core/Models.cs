@@ -117,7 +117,16 @@ public partial class InstallPlan : Observable {
  private string _LockScreenMode=ImageBackgroundSettings.LockDefault;public string LockScreenMode {get=>_LockScreenMode;set=>Set(ref _LockScreenMode,value);}
  private string _LockScreenImageScript="";public string LockScreenImageScript {get=>_LockScreenImageScript;set=>Set(ref _LockScreenImageScript,value);}
  private bool _DisableAutomaticRestartSignOn; public bool DisableAutomaticRestartSignOn {get=>_DisableAutomaticRestartSignOn;set=>Set(ref _DisableAutomaticRestartSignOn,value);}
- private bool _PreventDeviceApps; public bool PreventDeviceApps {get=>_PreventDeviceApps;set=>Set(ref _PreventDeviceApps,value);}
+ private bool _preventDeviceMetadataFromNetwork, _disableCoInstallers, _preventEdgeDesktopShortcut;
+ public bool PreventDeviceMetadataFromNetwork {get=>_preventDeviceMetadataFromNetwork;set=>Set(ref _preventDeviceMetadataFromNetwork,value);}
+ public bool DisableCoInstallers {get=>_disableCoInstallers;set=>Set(ref _disableCoInstallers,value);}
+ public bool PreventEdgeDesktopShortcut {get=>_preventEdgeDesktopShortcut;set=>Set(ref _preventEdgeDesktopShortcut,value);}
+ // Compatibility for callers that used the original all-or-nothing switch.
+ [System.Text.Json.Serialization.JsonIgnore]
+ public bool PreventDeviceApps {
+  get=>PreventDeviceMetadataFromNetwork && DisableCoInstallers;
+  set=>PreventDeviceMetadataFromNetwork=DisableCoInstallers=value;
+ }
  private bool _DeleteWindowsOld; public bool DeleteWindowsOld {get=>_DeleteWindowsOld;set=>Set(ref _DeleteWindowsOld,value);}
  private string _CompactOsMode=CompactOsSettings.Default; public string CompactOsMode {get=>_CompactOsMode;set=>Set(ref _CompactOsMode,value);}
  private ImportedXml? _ImportedXml; public ImportedXml? ImportedXml {get=>_ImportedXml;set=>Set(ref _ImportedXml,value);}

@@ -7,6 +7,7 @@ if (args.Length > 0 && args[0] == "--indonesian-only")
 }
 int count=0;var g=new GeneratorService();
 if(args.Contains("--taskbar-calendar-only")){Console.WriteLine($"Taskbar calendar: {TaskbarPreferenceTests.Run(g)} checks passed.");return;}
+if(args.Contains("--v170-only")){Console.WriteLine($"V1.70: {V170Tests.Run(g)} checks passed.");return;}
 if(args.Contains("--v169-only")){Console.WriteLine($"V1.69: {V169Tests.Run(g)} checks passed.");return;}
 if(args.Contains("--v168-only")){Console.WriteLine($"Display preferences: {DisplayPreferenceTests.Run(g)} checks passed.");return;}
 if(args.Contains("--v167-only")){Console.WriteLine($"V1.67: {V167Tests.Run(g)} checks passed.");return;}
@@ -1146,10 +1147,10 @@ p.PreventDeviceApps=true;Recommendations.Apply(p,"wired");Check(!p.DisableAutoma
 p=Plan();p.AutoLogon=false;p.KeepSensitiveFiles=true;p.DisableAutomaticRestartSignOn=p.PreventDeviceApps=p.DeleteWindowsOld=true;
 xml=Xml(p);Check(!xml.Contains("<AutoLogon>")&&DecodedXml(xml).Contains("DisableCoInstallers")&&DecodedXml(xml).Contains("rmdir C:\\Windows.old"),"pre41 respects explicitly disabled initial logon and retains first-logon cleanup for later manual logon");
 viewModel.Plan=Plan();viewModel.Preview="stale-pre41";viewModel.Plan.DisableAutomaticRestartSignOn=viewModel.Plan.PreventDeviceApps=viewModel.Plan.DeleteWindowsOld=true;
-Check(!viewModel.Preview.Contains("stale-pre41")&&viewModel.ConfigurationSummary.Contains("重启后自动登录：禁用")&&viewModel.ConfigurationSummary.Contains("硬件关联应用：阻止")&&viewModel.ConfigurationSummary.Contains("空 Windows.old 目录：首次登录"),"pre41 edits invalidate preview and refresh all summary rows");
+Check(!viewModel.Preview.Contains("stale-pre41")&&viewModel.ConfigurationSummary.Contains("重启后自动登录：禁用")&&viewModel.ConfigurationSummary.Contains("设备元数据下载：阻止")&&viewModel.ConfigurationSummary.Contains("设备协同安装程序：禁用")&&viewModel.ConfigurationSummary.Contains("空 Windows.old 目录：首次登录"),"pre41 edits invalidate preview and refresh all summary rows");
 Check(viewModel.HelpTips["restartsignon"].Body.Contains("首次自动登录独立")&&viewModel.HelpTips["deviceapps"].Body.Contains("协同安装程序")&&viewModel.HelpTips["windowsold"].Body.Contains("非空目录保留"),"pre41 help reflects selected values and scope");
 var grouped41=UnattendLocal.Desktop.SummaryPresentation.FromText(viewModel.ConfigurationSummary);
-Check(grouped41.Sections.Single(s=>s.Kind=="basic").Rows.Any(row=>row.SourceLabel=="重启后自动登录")&&grouped41.Sections.Single(s=>s.Kind=="protection").Rows.Count(row=>row.SourceLabel is "硬件关联应用" or "空 Windows.old 目录")==2,"pre41 rows appear in related summary sections");
+Check(grouped41.Sections.Single(s=>s.Kind=="basic").Rows.Any(row=>row.SourceLabel=="重启后自动登录")&&grouped41.Sections.Single(s=>s.Kind=="protection").Rows.Count(row=>row.SourceLabel is "设备元数据下载" or "设备协同安装程序" or "空 Windows.old 目录")==3,"pre41 rows appear in related summary sections");
 // Existing imported content must survive a new setting and a subsequent removal.
 p=Plan();var unknown41=XmlMerge.Read(WithoutSnapshot(Xml(p)));var ext41=(XmlElement)unknown41.SelectSingleNode("//*[local-name()='Extensions']")!;
 var extra41=unknown41.CreateElement("File",Schneegans.Unattend.Constants.MyNamespaceUri);extra41.SetAttribute("path","C:\\Windows\\Setup\\Scripts\\keep-pre41.txt");extra41.InnerText="retain this unknown payload";ext41.AppendChild(extra41);
@@ -1190,7 +1191,7 @@ using(var systemFixtureStream41=System.Reflection.Assembly.GetExecutingAssembly(
 p=Plan();p.DisableAutomaticRestartSignOn=true;var conflictSource41=WithoutSnapshot(Xml(p)).Replace("/v \"DisableAutomaticRestartSignOn\" /t REG_DWORD /d 1 /f;","/v \"DisableAutomaticRestartSignOn\" /t REG_DWORD /d 1 /f;\nreg.exe add \"HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\" /v \"DisableAutomaticRestartSignOn\" /t REG_DWORD /d 0 /f;");
 var conflictPlan41=XmlPlanImport.Import(conflictSource41,g);Check(!conflictPlan41.DisableAutomaticRestartSignOn&&SameXml(conflictSource41,Xml(conflictPlan41)),"conflicting restart policy scripts are preserved without an incorrect enabled indication");
 conflictPlan41.DisableAutomaticRestartSignOn=true;Reject(conflictPlan41,"ambiguous restart policy cannot be overridden from the new switch");
-partial41.PreventDeviceApps=true;Reject(partial41,"partial device script cannot be silently overlaid by full option");
+Check(partial41.PreventDeviceMetadataFromNetwork&&!partial41.DisableCoInstallers,"standard single command must not imply co-installers");
 recursivePlan41.DeleteWindowsOld=true;Reject(recursivePlan41,"recursive cleanup cannot be silently overlaid by empty-directory option");
 var omitted41=PlanStore.Deserialize(PlanStore.Serialize(XmlPlanImport.Import(oldSource41,g),false));Check(omitted41.ImportedXml!.OriginalOmitted&&omitted41.DisableAutomaticRestartSignOn&&omitted41.PreventDeviceApps&&omitted41.DeleteWindowsOld,"secret omission preserves visible flag choices while omitting original XML");Reject(omitted41,"omitted original XML still blocks export after system-option update");
 Console.WriteLine($"Final pre41 total: {count} tests passed.");
@@ -2205,6 +2206,7 @@ count+=V164Checks();
 count+=V165Checks();
 count+=V167Tests.Run(g);
 count+=V169Tests.Run(g);
+count+=V170Tests.Run(g);
 count+=DisplayPreferenceTests.Run(g);
 Console.WriteLine($"V1.15 final total: {count} tests passed.");
 count+=FileReliabilityTests.Run();

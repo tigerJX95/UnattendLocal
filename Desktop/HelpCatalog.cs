@@ -135,6 +135,7 @@ public static class HelpCatalog
             new("timezone", global::UnattendLocal.Localization.UiText.Source("text.0756abdb17d0"), global::UnattendLocal.Localization.UiText.Source("text.a9427f33e641")),
             new("restartsignon", global::UnattendLocal.Localization.UiText.Source("text.29d265ce3beb"), global::UnattendLocal.Localization.UiText.Source("text.8fc2e88a5fb8")),
             new("deviceapps", global::UnattendLocal.Localization.UiText.Source("text.4d0d421c643c"), global::UnattendLocal.Localization.UiText.Source("text.8d107e8c6306")),
+            new("coinstallers", global::UnattendLocal.Localization.UiText.Source("v170.co.title"), global::UnattendLocal.Localization.UiText.Source("v170.co.help")),
             new("windowsold", global::UnattendLocal.Localization.UiText.Source("text.f47435507d77"), global::UnattendLocal.Localization.UiText.Source("text.facca3c52f99")),
             new("compactos", global::UnattendLocal.Localization.UiText.Source("text.a019e8f52463"), global::UnattendLocal.Localization.UiText.Source("text.66679d954ec9")),
             new("image", global::UnattendLocal.Localization.UiText.Source("text.e0458a35f06e"), global::UnattendLocal.Localization.UiText.Source("text.85dea54e4351")),
@@ -178,6 +179,7 @@ public static class HelpCatalog
         [
             new("desktopicons", global::UnattendLocal.Localization.UiText.Source("text.d49ecddf530b"), global::UnattendLocal.Localization.UiText.Source("text.a57fddba9941")),
             new("edgeicon", global::UnattendLocal.Localization.UiText.Source("text.d694db6e8c6a"), global::UnattendLocal.Localization.UiText.Source("text.3c565f124abe")),
+            new("edgeinstall", global::UnattendLocal.Localization.UiText.Source("v170.edge.title"), global::UnattendLocal.Localization.UiText.Source("v170.edge.help")),
             new("startfolders", global::UnattendLocal.Localization.UiText.Source("text.99d2a9e7cac0"), global::UnattendLocal.Localization.UiText.Source("text.ebad06a1b79d"))
         ]
         ,[
@@ -302,7 +304,9 @@ public static class HelpCatalog
             "eula" => global::UnattendLocal.Localization.UiText.Format("message.f159f33b04ad", new string[] { global::UnattendLocal.Localization.UiText.Arg(((plan.HideEula?global::UnattendLocal.Localization.UiText.Source("text.145219e726b8"):global::UnattendLocal.Localization.UiText.Source("text.4e1449e7d5e5"))), 0, null) }),
             "oem" => global::UnattendLocal.Localization.UiText.Format("message.e06694c62566", new string[] { global::UnattendLocal.Localization.UiText.Arg(((plan.HideOEMRegistration?global::UnattendLocal.Localization.UiText.Source("text.145219e726b8"):global::UnattendLocal.Localization.UiText.Source("text.4e1449e7d5e5"))), 0, null) }),
             "restartsignon" => plan.DisableAutomaticRestartSignOn?global::UnattendLocal.Localization.UiText.Source("text.d33cd0c78bb6"):global::UnattendLocal.Localization.UiText.Source("text.56521605359b"),
-            "deviceapps" => plan.PreventDeviceApps?global::UnattendLocal.Localization.UiText.Source("text.b7b9aae23990"):global::UnattendLocal.Localization.UiText.Source("text.56521605359b"),
+            "deviceapps" => plan.PreventDeviceMetadataFromNetwork?global::UnattendLocal.Localization.UiText.Source("text.b7b9aae23990"):global::UnattendLocal.Localization.UiText.Source("text.56521605359b"),
+            "edgeinstall" => plan.PreventEdgeDesktopShortcut?global::UnattendLocal.Localization.UiText.Source("v170.edge.current"):global::UnattendLocal.Localization.UiText.Source("text.56521605359b"),
+            "coinstallers" => plan.DisableCoInstallers?global::UnattendLocal.Localization.UiText.Source("v170.co.current"):global::UnattendLocal.Localization.UiText.Source("text.56521605359b"),
             "windowsold" => plan.DeleteWindowsOld?global::UnattendLocal.Localization.UiText.Source("text.4a179d152cb9"):global::UnattendLocal.Localization.UiText.Source("text.0590b95cb860"),
             "appsuggestions" => plan.DisableAppSuggestions?global::UnattendLocal.Localization.UiText.Source("text.1196b57206f7"):global::UnattendLocal.Localization.UiText.Source("text.56521605359b"),
             "windowsupdate" => plan.DisableWindowsUpdate?global::UnattendLocal.Localization.UiText.Source("text.5e2ad3f07581"):global::UnattendLocal.Localization.UiText.Source("text.56521605359b"),

@@ -2,6 +2,20 @@
 
 [Back to the README](README_EN.md) · [简体中文](CHANGELOG.md)
 
+## V1.70 Device installation and Edge desktop shortcuts
+
+### Deployment settings
+
+- Desktop and folders now separates cleanup of existing Edge shortcuts on public and user desktops from a new policy for later installations. The policy is off by default. The script skips the write and logs a warning if it finds a default or channel-specific shortcut policy or cannot read the policy settings. The export check flags references to the same policy in other scripts. (#91)
+- OOBE now has separate controls for blocking network downloads of device metadata and disabling device co-installers. Both are off in new plans. Blocking metadata downloads alone leaves vendor co-installers available. Disabling co-installers can affect optional features in older driver packages. (#92)
+
+### Compatibility and interface
+
+- [Migration of older plans](docs/V170.md#english) maps the combined JSON field to both device settings. Explicit values for individual settings take precedence. XML import checks the execution stage and commands. A single recognized command restores only its matching option. When a merge is unsafe, the tool preserves the original content and prevents overwriting it.
+- Updated search, help, plan comparisons and export checks in all six interface languages.
+- Fixed a generic taskbar icon on startup by reloading the embedded icon once after the main window first renders.
+- Added generation and import checks for all 16 combinations of the four settings on three target architectures. Build and release tests now cover three-part version numbers, release candidate tags and asset names.
+
 ## V1.69 Deployment checks, taskbar calendar and script previews
 
 ### Setup and deployment checks

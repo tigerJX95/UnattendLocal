@@ -89,6 +89,14 @@ public static class InstallationReview
         var lines = new List<string>();
         if (plan != null)
         {
+            if (plan.PreventDeviceMetadataFromNetwork) lines.Add(UiText.Source("text.4d0d421c643c"));
+            if (plan.DisableCoInstallers)
+            {
+                lines.Add(UiText.Source("v170.co.title"));
+                lines.Add(UiText.Source("text.0a42415e8ac4"));
+            }
+            if (plan.DeleteEdgeDesktopIcon) lines.Add(UiText.Source("text.d694db6e8c6a"));
+            if (plan.PreventEdgeDesktopShortcut) lines.Add(UiText.Source("v170.edge.summary"));
             lines.AddRange(Hibernation.Describe(plan));
             lines.AddRange(TaskbarPreferences.Describe(plan));
             if (plan.TaskbarCalendar != TaskbarPreferences.Keep || plan.NotificationCenter != TaskbarPreferences.Keep)
@@ -100,6 +108,8 @@ public static class InstallationReview
                 lines.Add(UiText.Source("v169.ex.help"));
             }
         }
+        if (EdgeShortcut.NeedsReview(doc, plan?.PreventEdgeDesktopShortcut == true))
+            lines.Add(UiText.Source("v170.edge.review"));
         if (Hibernation.NeedsReview(doc, plan?.DisableHibernation == true))
             lines.Add(UiText.Source("v169.sleep.review"));
         return UiText.Join("\n", lines);

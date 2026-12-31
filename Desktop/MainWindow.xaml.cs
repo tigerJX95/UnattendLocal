@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Xml;
 using Microsoft.Win32;
 using UnattendLocal.Core;
@@ -22,11 +23,36 @@ public partial class MainWindow : Window {
   InitializeSettingsSearch();
   _ = new WindowScrollPosition(this, Pages);
   SourceInitialized += WatchWindowsDisplay;
+  ContentRendered += RefreshStartupIcon;
   Activated += (_, _) => RefreshSystemDisplay();
   InitializeConfigurationDrop();
   InitializeDisplayMenus();
   Language = System.Windows.Markup.XmlLanguage.GetLanguage(UiText.Language);
   if (App.LanguageWarning is string warning) vm.Status = UiText.Source(warning);
+ }
+
+ // Keep the XAML icon for startup. Publish a fresh multi-size frame once the
+ // native window is visible, so the shell can pick up both window icon sizes.
+ private void RefreshStartupIcon(object? sender, EventArgs args)
+ {
+  ContentRendered -= RefreshStartupIcon;
+  if (!IsLoaded || !ShowInTaskbar) return;
+  try
+  {
+   var resource = new Uri("/UnattendLocal;component/Assets/App.ico", UriKind.Relative);
+   using var stream = Application.GetResourceStream(resource)?.Stream;
+   if (stream == null) return;
+   var decoder = new IconBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+   var frame = decoder.Frames.MaxBy(f => f.PixelWidth * (long)f.PixelHeight);
+   if (frame == null) return;
+   frame.Freeze();
+   SetCurrentValue(IconProperty, frame);
+  }
+  catch (Exception ex) when (ex is IOException or NotSupportedException or InvalidOperationException)
+  {
+   // A failed refresh must not remove the original icon or interrupt startup.
+   System.Diagnostics.Debug.WriteLine(ex);
+  }
  }
 
  private void PlanPageScrollChanged(object sender, ScrollChangedEventArgs e)

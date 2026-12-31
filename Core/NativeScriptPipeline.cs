@@ -25,6 +25,19 @@ internal static class NativeScriptPipeline
         return nodes.Zip(values).OrderBy(x => x.Second).Select(x => x.First).ToArray();
     }
     internal static string Text(XmlElement command) => command.ChildNodes.OfType<XmlElement>().FirstOrDefault(n => n.NamespaceURI == XmlMerge.Namespace && n.LocalName is "Path" or "CommandLine")?.InnerText ?? "";
+    // KnownBlocks checks commands and the script shell. Only bind a device
+    // setting when its payload and extractor are in the actual extension node.
+    internal static bool HasNativeStage(XmlDocument doc, string name)
+    {
+        const string ns = "https://schneegans.de/windows/unattend-generator/";
+        var roots = doc.DocumentElement!.ChildNodes.OfType<XmlElement>().Where(n => n.LocalName == "Extensions").ToArray();
+        if (roots.Length != 1 || roots[0].NamespaceURI != ns) return false;
+        var children = roots[0].ChildNodes.OfType<XmlElement>().Where(n => n.NamespaceURI == ns &&
+            !n.ChildNodes.OfType<XmlElement>().Any()).ToArray();
+        return children.Any(n => n.LocalName == "ExtractScript") &&
+            children.Any(n => n.LocalName == "File" && n.GetAttribute("path").Equals(Root + name, StringComparison.OrdinalIgnoreCase));
+    }
+
     internal static bool StageActive(XmlDocument doc, string name)
     {
         var commands = OrderedCommands(doc, "specialize");
