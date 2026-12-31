@@ -14,3 +14,7 @@ V1.61 的动态计算机名校验及构建来源追溯分别参考上游 PR #417
 V1.62 同步上游 [cd033fc](https://github.com/cschneegans/unattend-generator/commit/cd033fc466bf3ba68c0799eda70796cbb4b7114d) 的 MIT 版权年份（2024–2026），生成核心的固定提交保持不变。
 
 V1.63 在本地生成核心中增加 `Configuration.SeparateStartupSound`。默认值为 `false`，保留上游 `TurnOffSystemSounds` 的组合行为，便于还原旧版 XML 的导入基线。新配置在生成时启用该选项，仅跳过 `modifier/Optimizations.cs` 中的两条开机音注册表命令，提示音方案及其他脚本保持不变。开机音由本地设置单独写入 `Microsoft-Windows-Authentication-AuthUI/DisableStartupSound`。
+
+V1.70 在固定生成核心的 Configuration 中增加可空的 DisableCoInstallers。未指定时沿用上游 PreventDeviceApps 的组合语义。本地方案将元数据选项传入 PreventDeviceApps，另行传入协同安装程序选项。两项同时启用时保持原来的命令顺序与脚本块。参见上游 [#448](https://github.com/cschneegans/unattend-generator/issues/448) 和 [#455](https://github.com/cschneegans/unattend-generator/issues/455)。
+
+Edge 安装策略是 UnattendLocal 的独立扩展，沿用生成器的 specialize 脚本管线。未替换上游的桌面清理命令。实现边界及来源见 [V1.70 说明](docs/V170.md)。

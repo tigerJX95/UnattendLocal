@@ -872,12 +872,19 @@ class OptimizationsModifier(ModifierContext context) : Modifier(context)
       }
     }
     {
+      // Retain the original single script block and command order for legacy plans.
+      var commands = new List<string>();
       if (Configuration.PreventDeviceApps)
       {
-        SpecializeScript.Append("""
-          reg.exe add "HKLM\Software\Microsoft\Windows\CurrentVersion\Device Metadata" /v "PreventDeviceMetadataFromNetwork" /t REG_DWORD /d 1 /f;
-          reg.exe add "HKLM\Software\Microsoft\Windows\CurrentVersion\Device Installer" /v "DisableCoInstallers" /t REG_DWORD /d 1 /f;
-          """);
+        commands.Add("""reg.exe add "HKLM\Software\Microsoft\Windows\CurrentVersion\Device Metadata" /v "PreventDeviceMetadataFromNetwork" /t REG_DWORD /d 1 /f;""");
+      }
+      if (Configuration.DisableCoInstallers ?? Configuration.PreventDeviceApps)
+      {
+        commands.Add("""reg.exe add "HKLM\Software\Microsoft\Windows\CurrentVersion\Device Installer" /v "DisableCoInstallers" /t REG_DWORD /d 1 /f;""");
+      }
+      if (commands.Count > 0)
+      {
+        SpecializeScript.Append(string.Join(Environment.NewLine, commands));
       }
     }
   }

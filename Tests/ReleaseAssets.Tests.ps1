@@ -154,6 +154,19 @@ try {
     Remove-Item -LiteralPath (Join-Path $root 'UnattendLocal_V1.22_x64_FrameworkDependent.exe')
     Expect-ReleaseFailure { Publish-ReleaseExecutables 'test/project' 101 'v1.22' $root } 'Missing output must stop before any API writes'
     Assert-Release ($testState.Calls.Count -eq 0) 'Missing output must never reach GitHub'
+    foreach ($next in '2.0.0','2.0.0-rc1') {
+        Reset-ReleaseTest
+        $release.tag_name="v$next"
+        Expect-ReleaseFailure { Get-ReleaseBuildDecision 'test/project' 101 'v2.0' } 'Tag must include the explicit patch'
+        Assert-Release (Get-ReleaseBuildDecision 'test/project' 101 "v$next").Build 'Three-part tag must be accepted'
+        foreach ($variant in 'SelfContained','FrameworkDependent') {
+            [IO.File]::WriteAllBytes((Join-Path $root "UnattendLocal_V$($next)_x64_$variant.exe"), [byte[]](1,2,3))
+        }
+        Publish-ReleaseExecutables 'test/project' 101 "v$next" $root
+        foreach ($variant in 'SelfContained','FrameworkDependent') {
+            Assert-Release ($testState.Assets.name -ccontains "UnattendLocal_V$($next)_x64_$variant.exe") 'Preserve patch and RC suffix in asset names'
+        }
+    }
     Write-Host "Release attachment simulation: $($testState.Checks) checks passed. No GitHub files or Releases were changed."
 } finally {
     $global:LASTEXITCODE=$previousExitValue

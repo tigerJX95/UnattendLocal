@@ -357,6 +357,8 @@ public record class Configuration(
 {
   public bool DisableDeliveryOptimizationPeers { get; init; }
   public bool DisableFirstLogonAnimation { get; init; }
+  // UnattendLocal: null preserves the upstream combined switch for existing callers.
+  public bool? DisableCoInstallers { get; init; }
   // Preserve the upstream combined behavior unless the caller manages startup independently.
   public bool SeparateStartupSound { get; init; }
 

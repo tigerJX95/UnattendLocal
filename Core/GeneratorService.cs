@@ -91,7 +91,7 @@ public class GeneratorService {
    DisableDeliveryOptimizationPeers=p.DisableDeliveryOptimizationPeers,DisableFirstLogonAnimation=p.DisableFirstLogonAnimation,
    DisableWindowsUpdate=p.DisableWindowsUpdate,
    DisableAppSuggestions=p.DisableAppSuggestions,
-   DisableAutomaticRestartSignOn=p.DisableAutomaticRestartSignOn,PreventDeviceApps=p.PreventDeviceApps,DeleteWindowsOld=p.DeleteWindowsOld,
+   DisableAutomaticRestartSignOn=p.DisableAutomaticRestartSignOn,PreventDeviceApps=p.PreventDeviceMetadataFromNetwork,DisableCoInstallers=p.DisableCoInstallers,DeleteWindowsOld=p.DeleteWindowsOld,
    Effects=ConfigurationValidationException.Read(nameof(p.VisualEffectsMode),()=>VisualEffectsSettings.Build(p)),
    ColorSettings=ColorSettings.Build(p),
    WallpaperSettings=WallpaperSettings.Build(p),

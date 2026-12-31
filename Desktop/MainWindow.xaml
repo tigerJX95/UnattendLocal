@@ -1448,9 +1448,10 @@
               <CheckBox x:Name="DisableFirstLogonAnimation" Content="{loc:Source v159.firstLogonAnimation}" IsChecked="{Binding Plan.DisableFirstLogonAnimation}" Margin="0,14,0,0"/>
               <ContentControl Style="{StaticResource ImportedRegistryEdit}" Content="{Binding XmlRegistryEdits[DisableFirstLogonAnimation]}" Tag="DisableFirstLogonAnimation"/>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v159.firstLogonAnimation.help}" Foreground="{DynamicResource SecondaryBrush}"/>
-              <CheckBox x:Name="SettingAnchor125" Content="{loc:Source text.4d0d421c643c}" IsChecked="{Binding Plan.PreventDeviceApps}" Margin="0,14,0,0" ToolTip="{Binding DataContext.HelpTips[deviceapps],RelativeSource={RelativeSource AncestorType=Window}}"/>
+              <CheckBox x:Name="SettingAnchor125" Content="{loc:Source text.4d0d421c643c}" IsChecked="{Binding Plan.PreventDeviceMetadataFromNetwork}" Margin="0,14,0,0" ToolTip="{Binding DataContext.HelpTips[deviceapps],RelativeSource={RelativeSource AncestorType=Window}}"/>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.5005acbf9356}" Foreground="{DynamicResource SecondaryBrush}"/>
-              <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.0a42415e8ac4}" Foreground="{DynamicResource WarningBrush}" Visibility="{Binding Plan.PreventDeviceApps,Converter={StaticResource VisibleWhen}}"/>
+              <CheckBox x:Name="DeviceCoInstallers" Content="{loc:Source v170.co.title}" IsChecked="{Binding Plan.DisableCoInstallers}" Margin="0,14,0,0" ToolTip="{Binding DataContext.HelpTips[coinstallers],RelativeSource={RelativeSource AncestorType=Window}}"/>
+              <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.0a42415e8ac4}" Foreground="{DynamicResource WarningBrush}" Visibility="{Binding Plan.DisableCoInstallers,Converter={StaticResource VisibleWhen}}"/>
               <CheckBox x:Name="SettingAnchor126" Content="{loc:Source text.f47435507d77}" IsChecked="{Binding Plan.DeleteWindowsOld}" Margin="0,14,0,0" ToolTip="{Binding DataContext.HelpTips[windowsold],RelativeSource={RelativeSource AncestorType=Window}}"/>
               <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.6b2e15d1746e}" Foreground="{DynamicResource SecondaryBrush}"/>
               <CheckBox x:Name="SettingAnchor127" Content="{loc:Source text.3ed6c2276e6f}" IsChecked="{Binding Plan.DisableAppSuggestions}" Margin="0,14,0,0" ToolTip="{Binding DataContext.HelpTips[appsuggestions],RelativeSource={RelativeSource AncestorType=Window}}"/>
@@ -1736,6 +1737,8 @@
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.352978c2433e}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" FontSize="12" />
             <CheckBox x:Name="SettingAnchor184" Content="{loc:Source text.d694db6e8c6a}" IsChecked="{Binding Plan.DeleteEdgeDesktopIcon}" ToolTip="{Binding DataContext.HelpTips[edgeicon],RelativeSource={RelativeSource AncestorType=Window}}" />
             <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text text.1eb4e655c26e}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" FontSize="12" />
+            <CheckBox x:Name="EdgeInstallShortcut" Content="{loc:Source v170.edge.title}" IsChecked="{Binding Plan.PreventEdgeDesktopShortcut}" Margin="0,14,0,0" ToolTip="{Binding DataContext.HelpTips[edgeinstall],RelativeSource={RelativeSource AncestorType=Window}}" />
+            <TextBlock Style="{StaticResource ExplanationText}" Text="{loc:Text v170.edge.hint}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" FontSize="12" />
           </StackPanel></Border>
           <Border Style="{StaticResource Card}"><StackPanel>
             <DockPanel LastChildFill="True">

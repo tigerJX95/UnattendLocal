@@ -36,6 +36,7 @@ try {
     & (Join-Path $PSScriptRoot 'Tests/BuildScripts.Tests.ps1')
     & (Join-Path $PSScriptRoot 'Tests/ScriptTemplates.Tests.ps1')
     & (Join-Path $PSScriptRoot 'Tests/DeploymentTemplates.Tests.ps1')
+    & (Join-Path $PSScriptRoot 'Tests/EdgeShortcut.Tests.ps1')
     & (Join-Path $PSScriptRoot 'Tests/ComputerNamePrompt.Tests.ps1')
     & (Join-Path $PSScriptRoot 'Tests/ComputerNameSetter.Tests.ps1')
     & (Join-Path $PSScriptRoot 'Tests/Ipv4Naming.Tests.ps1')

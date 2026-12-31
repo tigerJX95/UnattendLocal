@@ -12,3 +12,5 @@ upstream-app-removal.xml：2026-10-14 从官网 download 接口通过无账户�
 upstream-advanced-system.xml：2026-10-14 从官网 download 接口通过无账户、无密码合成参数生成，选择 EnableRemoteDesktop/AllowPowerShellScripts。验证原始命令、阶段、完整识别、往返与取消，不执行其中的命令。
 
 V0.14 的旧版移除样例由 Tests/LegacyRemovalFixture.cs 使用固定生成器和合成方案构造，覆盖三种旧文件名、历史日志外壳和 OneDrive 命令。未包含用户实际 XML、账户或凭据。
+
+v169-device.json 来自 V1.69 正式版提交 55b1c42 的 InstallPlan.New() 合成方案。旧组合开关 PreventDeviceApps 已开启，Edge 快捷方式清理保持关闭，账户密码已移除并标记为需要重新填写。可用于检查旧字段映射、取消单项和再次保存。该样本仅用于配置编辑测试。

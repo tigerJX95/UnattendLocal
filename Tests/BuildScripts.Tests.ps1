@@ -20,6 +20,8 @@ try {
     $cases = @(
         @{ Name='two-part'; Version='1.20'; Info='1.20'; File='1.20.0.0'; Assembly='1.20.0.0'; Valid=$true },
         @{ Name='explicit-zero'; Version='1.20.0'; Info='1.20'; File='1.20.0.0'; Assembly='1.20.0.0'; Valid=$true },
+        @{ Name='major-zero-patch'; Version='2.0.0'; Info='2.0.0'; File='2.0.0.0'; Assembly='2.0.0.0'; Valid=$true },
+        @{ Name='major-zero-patch-rc'; Version='2.0.0-rc1'; Info='2.0.0-rc1'; File='2.0.0.0'; Assembly='2.0.0.0'; Valid=$true },
         @{ Name='patch'; Version='1.20.2'; Info='1.20.2'; File='1.20.2.0'; Assembly='1.20.2.0'; Valid=$true },
         @{ Name='four-part-project'; Version='1.20.0.0'; Info='1.20'; File='1.20.0.0'; Assembly='1.20.0.0'; Valid=$true },
         @{ Name='project-mismatch'; Version='1.21'; Info='1.20'; File='1.20.0.0'; Assembly='1.20.0.0'; Valid=$false },

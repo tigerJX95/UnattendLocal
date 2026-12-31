@@ -109,6 +109,9 @@ jobs:
       - name: Verify localized taskbar calendar, notification center and export warnings
         shell: pwsh
         run: dotnet Tests/bin/Release/net10.0/Tests.dll --taskbar-calendar-only
+      - name: Verify device policy and Edge shortcut localization and round trips
+        shell: pwsh
+        run: dotnet Tests/bin/Release/net10.0/Tests.dll --v170-only
       - name: Build WPF regression runner
         shell: pwsh
         run: dotnet build Tests/WpfBindings/WpfBindings.csproj -c Release -m:1 -nr:false -warnaserror

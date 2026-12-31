@@ -9,6 +9,7 @@ public static class PlanComparison
 {
     private static readonly HashSet<string> Metadata = new(StringComparer.Ordinal)
     {
+        nameof(InstallPlan.PreventDeviceApps),
         nameof(InstallPlan.SchemaVersion),
         nameof(InstallPlan.RecommendationId),
         nameof(InstallPlan.RecommendationVersion),
