@@ -18,3 +18,5 @@ V1.63 在本地生成核心中增加 `Configuration.SeparateStartupSound`。默�
 V1.70 在固定生成核心的 Configuration 中增加可空的 DisableCoInstallers。未指定时沿用上游 PreventDeviceApps 的组合语义。本地方案将元数据选项传入 PreventDeviceApps，另行传入协同安装程序选项。两项同时启用时保持原来的命令顺序与脚本块。参见上游 [#448](https://github.com/cschneegans/unattend-generator/issues/448) 和 [#455](https://github.com/cschneegans/unattend-generator/issues/455)。
 
 Edge 安装策略是 UnattendLocal 的独立扩展，沿用生成器的 specialize 脚本管线。未替换上游的桌面清理命令。实现边界及来源见 [V1.70 说明](docs/V170.md)。
+
+V1.71 参考[上游 #487](https://github.com/cschneegans/unattend-generator/issues/487) 的版本回填问题，分别核对应答文件中的安装密钥、激活密钥与镜像选择。修订限于本地导入、方案兼容和保存流程，生成核心固定提交保持不变。详见 [V1.71 说明](docs/V171.md)。

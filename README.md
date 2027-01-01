@@ -2,13 +2,13 @@
 
 **简体中文** | [English](README_EN.md) · [参与翻译](Localization/README.md)
 
-## V1.70 设备安装与 Edge 桌面快捷方式
+## V1.71 应答文件回导与覆盖保存
 
-- 在「OOBE」中，可单独阻止联网下载设备元数据，同时保留厂商的设备协同安装程序。打开旧方案时，原来的组合设置会自动拆分。
-- 在「桌面与文件夹」中，可分别清理已有的 Edge 桌面快捷方式，或阻止后续安装 Edge 时创建新快捷方式。已有的快捷方式策略会保留。
-- 修复部分 Windows 环境下，工具启动后任务栏显示通用窗口图标的问题。
+- 回导 XML 时，正确还原手动输入密钥和通用安装密钥对应的 SKU。切换 SKU 不改变已指定的镜像索引。
+- 分别恢复安装和激活设置，检查重复或格式异常的密钥字段。符合旧版误判特征的导入方案会自动修正，保留手动修改。
+- 覆盖保存时保护文件原有的访问限制。保存期间出现同名文件时，保留先写入的文件并提示冲突。
 
-[选项说明与旧方案兼容性](docs/V170.md) · [部署检查与系统偏好](docs/V169.md) · [版本记录](CHANGELOG.md)
+[回导规则与保存权限](docs/V171.md) · [设备安装与 Edge 快捷方式](docs/V170.md) · [版本记录](CHANGELOG.md)
 
 ## 💡 开发初衷
 
@@ -65,12 +65,12 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 ## 📦 下载与使用
 
-已发布版本可从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载。V1.70 的程序文件及运行要求如下。
+已发布版本可从仓库的 [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) 页面下载。V1.71 的程序文件及运行要求如下。
 
 | 程序文件 | 运行要求 |
 | --- | --- |
-| `UnattendLocal_V1.70_x64_SelfContained.exe` | 内含 .NET 运行时，无需单独安装。 |
-| `UnattendLocal_V1.70_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
+| `UnattendLocal_V1.71_x64_SelfContained.exe` | 内含 .NET 运行时，无需单独安装。 |
+| `UnattendLocal_V1.71_x64_FrameworkDependent.exe` | 文件较小，需安装 .NET 10 Desktop Runtime x64。 |
 
 两个版本提供相同的功能。
 
@@ -199,7 +199,7 @@ UnattendLocal 是基于 [Christoph Schneegans 的 UnattendGenerator](https://git
 
 使用 Visual Studio 2026 与 .NET 10 SDK，安装“.NET 桌面开发”，打开仓库根目录的 `UnattendLocal.sln`。解决方案包含 Desktop、Core、Localization、vendor/UnattendGenerator 和 Tests。启动项目为 Desktop。
 
-在 Windows 上运行源码根目录的 `build.cmd`，可生成 x64 自包含版和依赖框架版 EXE。默认输出到源码目录旁的 `UnattendLocal-release/v1.70`。
+在 Windows 上运行源码根目录的 `build.cmd`，可生成 x64 自包含版和依赖框架版 EXE。默认输出到源码目录旁的 `UnattendLocal-release/v1.71`。
 
 也可在源码根目录手动执行：
 

@@ -73,6 +73,7 @@ public static class PlanStore {
    NativePreferences.NormalizeLoaded(p,document.RootElement, parsedSource);
    LegacyUpgradeSettings.NormalizeLoaded(p,document.RootElement, parsedSource);
    ImportedRegistryEdits.NormalizeLoaded(p,document.RootElement,parsedSource);
+   ImportedProductKeys.NormalizeLoaded(p,parsedSource);
    XmlPlanImport.RefreshRemainder(p);
   }
   p.ClearDiskConsent();

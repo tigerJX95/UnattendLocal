@@ -29,7 +29,7 @@ public static class XmlPlanImport {
   if(p.ImportedXml!=null)p.ImportedXml=null;
   bool snapshot=doc.SelectNodes("//comment()")!.Cast<XmlComment>().Any(c=>c.Value?.StartsWith(Marker)==true)&&notes.Count==0;
   if(!snapshot){
-   ReadForm(doc,p,notes);ReadBasic(doc,ns,p,service,notes);ReadGeneratedSettings(original,ns,p,notes);
+   ReadForm(doc,p,notes);ReadBasic(doc,ns,p,notes);ReadGeneratedSettings(original,ns,p,notes);
   }
   var image=ImageSelectionXml.Read(doc,ns);
   if(!p.UseGeneratedPe){
@@ -54,6 +54,7 @@ public static class XmlPlanImport {
   var sound=StartupSoundSettings.ReadIntoPlan(doc,p,notes);
   // Credentials come from actual XML, never from form comments or the reversible settings note.
   ReadCredentials(doc,ns,p,notes);
+  ImportedProductKeys.ReadIntoPlan(doc,ns,p,service,snapshot,notes);
   var firstLogonState=FirstLogonSettings.ReadIntoPlan(doc,p,notes);
   ComputerNamingSettings.ReadIntoPlan(doc,p,notes);
   LanguagePreferences.ReadIntoPlan(doc,p,notes);
@@ -194,7 +195,7 @@ public static class XmlPlanImport {
    p.HideOnlineAccount=FromOobe("HideOnlineAccountScreens",p.HideOnlineAccount);
   if(changed)notes.Add(UnattendLocal.Localization.UiText.Source("xml.snapshot.nativeValues"));
  }
- private static void ReadBasic(XmlDocument doc,XmlNamespaceManager ns,InstallPlan p,GeneratorService service,List<string> notes){
+ private static void ReadBasic(XmlDocument doc,XmlNamespaceManager ns,InstallPlan p,List<string> notes){
   var computer=Text(doc,"//u:settings[@pass='specialize']/u:component[@name='Microsoft-Windows-Shell-Setup']/u:ComputerName",ns);p.ComputerName=computer is null or "*"?"":computer;
   var language=Text(doc,"//u:component[@name='Microsoft-Windows-International-Core']/u:UILanguage",ns);p.InteractiveLanguage=language==null;
   if(language!=null){
@@ -212,13 +213,6 @@ public static class XmlPlanImport {
   p.AccountMode=doc.SelectNodes("//u:LocalAccount",ns)!.Count>0?global::UnattendLocal.Localization.UiText.Source("text.cdaa9a6700f6"):p.HideOnlineAccount?global::UnattendLocal.Localization.UiText.Source("text.189b388c95be"):global::UnattendLocal.Localization.UiText.Source("text.5f78e95b6bd9");
   p.AutoLogon=IsTrue(Text(doc,"//u:AutoLogon/u:Enabled",ns));
   p.PrivacyMode=Text(doc,"//u:OOBE/u:ProtectYourPC",ns) switch {"3"=>global::UnattendLocal.Localization.UiText.Source("text.9d9c1d7fb13c"),"1"=>global::UnattendLocal.Localization.UiText.Source("text.cb6a542df169"),_=>global::UnattendLocal.Localization.UiText.Source("text.fd17c35ec3cc")};
-  var key=Text(doc,"//u:UserData/u:ProductKey/u:Key",ns);var show=Text(doc,"//u:UserData/u:ProductKey/u:WillShowUI",ns);
-  if(key==null)p.EditionMode=show=="Never"?global::UnattendLocal.Localization.UiText.Source("text.42a0cbd1b22f"):global::UnattendLocal.Localization.UiText.Source("text.5056d73b13ec");
-  else{
-   var edition=service.Editions.FirstOrDefault(e=>service.GenericInstallationKey(e.Id)==key);
-   p.EditionMode=edition==null?global::UnattendLocal.Localization.UiText.Source("text.2a5194b6a242"):global::UnattendLocal.Localization.UiText.Source("text.cc706914a2ad");if(edition!=null)p.EditionId=edition.Id;p.CustomProductKey=edition==null?key:"";
-  }
-  var activation=Text(doc,"//u:component[@name='Microsoft-Windows-Shell-Setup']/u:ProductKey",ns);p.UseActivationKey=activation!=null&&activation!=key;p.ActivationProductKey=p.UseActivationKey?activation!:"";
   p.WifiMode=IsTrue(Text(doc,"//u:OOBE/u:HideWirelessSetupInOOBE",ns))?global::UnattendLocal.Localization.UiText.Source("text.307f498ede07"):global::UnattendLocal.Localization.UiText.Source("text.fd17c35ec3cc");
   p.KeepSensitiveFiles=!doc.InnerText.Contains("unattend-original.xml");// Inspect launch commands only; embedded getters can start their own hidden background process.
   p.HidePowerShellWindows=doc.SelectNodes("//u:Path | //u:CommandLine",ns)!.Cast<XmlElement>()
@@ -250,9 +244,6 @@ public static class XmlPlanImport {
    }
    p.Users=users;
   }else p.Users.Clear();
-  var install=Text(doc,"//u:UserData/u:ProductKey/u:Key",ns);if(p.EditionMode==global::UnattendLocal.Localization.UiText.Source("text.2a5194b6a242")&&install!=null)p.CustomProductKey=install;
-  if(p.UseActivationKey)p.ActivationProductKey=Text(doc,"//u:component[@name='Microsoft-Windows-Shell-Setup']/u:ProductKey",ns)??"";
-  p.NeedsInstallationKey=false;p.NeedsActivationKey=false;
  }
  private static void ReadGeneratedSettings(XmlDocument doc,XmlNamespaceManager ns,InstallPlan p,List<string> notes){
   // A website URL can be stale after hand editing. Modes must be backed by actual payloads.

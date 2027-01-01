@@ -7,6 +7,7 @@ if (args.Length > 0 && args[0] == "--indonesian-only")
 }
 int count=0;var g=new GeneratorService();
 if(args.Contains("--taskbar-calendar-only")){Console.WriteLine($"Taskbar calendar: {TaskbarPreferenceTests.Run(g)} checks passed.");return;}
+if(args.Contains("--v171-only")){Console.WriteLine($"V1.71: {V171Tests.Run(g)} checks passed.");return;}
 if(args.Contains("--v170-only")){Console.WriteLine($"V1.70: {V170Tests.Run(g)} checks passed.");return;}
 if(args.Contains("--v169-only")){Console.WriteLine($"V1.69: {V169Tests.Run(g)} checks passed.");return;}
 if(args.Contains("--v168-only")){Console.WriteLine($"Display preferences: {DisplayPreferenceTests.Run(g)} checks passed.");return;}
@@ -2207,6 +2208,7 @@ count+=V165Checks();
 count+=V167Tests.Run(g);
 count+=V169Tests.Run(g);
 count+=V170Tests.Run(g);
+count+=V171Tests.Run(g);
 count+=DisplayPreferenceTests.Run(g);
 Console.WriteLine($"V1.15 final total: {count} tests passed.");
 count+=FileReliabilityTests.Run();
@@ -2252,4 +2254,4 @@ count+=Ipv4NamingTests.Run(g);count+=ConfigurationReviewTests.Run(g);Console.Wri
 count+=SetupDiagnosticsTests.Run(g);Console.WriteLine($"V1.49 final total: {count} tests passed.");
 count+=CoreIsolationImportTests.Run(g);count+=SidebarNavigationTests.Run();Console.WriteLine($"V1.50 final total: {count} tests passed.");
 count+=DeploymentReviewTests.Run(g);Console.WriteLine($"V1.53 final total: {count} tests passed.");
-count+=TimeZoneTests.Run(g);count+=ImportedCredentialTests.Run(g);count+=CommandOrderTests.Run(g);count+=OfflinePackageDirectoryReviewTests.Run();Console.WriteLine($"V1.65 final total: {count} tests passed.");
+count+=TimeZoneTests.Run(g);count+=ImportedCredentialTests.Run(g);count+=CommandOrderTests.Run(g);count+=OfflinePackageDirectoryReviewTests.Run();Console.WriteLine($"V1.71 final total: {count} tests passed.");
