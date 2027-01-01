@@ -2,13 +2,13 @@
 
 [简体中文](README.md) | **English** · [Contribute translations](Localization/README.md#english)
 
-## V1.70 Device installation and Edge desktop shortcuts
+## V1.71 Answer file import and file replacement
 
-- Under OOBE, you can block device metadata downloads while keeping vendor co-installers enabled. Older plans automatically map the combined setting to both controls.
-- Under Desktop and folders, choose whether to remove existing Edge shortcuts, prevent new shortcuts during later installations, or do both. Existing shortcut policies are preserved.
-- Fixed an issue where the Windows taskbar could show a generic icon after UnattendLocal started.
+- Restore the manual product key prompt and recognize public installation keys even when case or surrounding whitespace changes. Switching editions keeps the selected image index.
+- Restore installation and activation settings separately. Reject ambiguous key fields and correct matching legacy imports while preserving manual edits.
+- Preserve access restrictions when replacing files. If a file appears during a new save, keep that file and report the collision.
 
-[Settings and compatibility](docs/V170.md#english) · [Deployment checks and preferences](docs/V169.md#english) · [Version history](CHANGELOG_EN.md)
+[Import and save behavior](docs/V171.md#english) · [Device installation and Edge shortcuts](docs/V170.md#english) · [Version history](CHANGELOG_EN.md)
 
 ## 💡 Why this project exists
 
@@ -67,7 +67,7 @@ The displayed product key is a public generic installation key for selecting an 
 
 ## 📦 Download and usage
 
-Published Windows x64 builds are available on the [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page. For V1.70, choose `UnattendLocal_V1.70_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.70_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features.
+Published Windows x64 builds are available on the [**Releases**](https://github.com/tigerJX95/UnattendLocal/releases/latest) page. For V1.71, choose `UnattendLocal_V1.71_x64_SelfContained.exe` for a bundled .NET runtime, or `UnattendLocal_V1.71_x64_FrameworkDependent.exe` if .NET 10 Desktop Runtime x64 is already installed. Both have the same features.
 
 1. Choose a recommended, custom, or minimal starting point from New configuration, or use Open configuration to continue editing an existing file.
 2. Adjust system, appearance, and application removal options as needed.
@@ -210,7 +210,7 @@ Open configuration accepts Windows answer XML and JSON plans. Open an answer XML
 
 Use Visual Studio 2026 and the .NET 10 SDK with the .NET desktop development workload. Open `UnattendLocal.sln` at the repository root. The solution contains Desktop, Core, Localization, vendor/UnattendGenerator and Tests. The default startup project is Desktop.
 
-On Windows, run `build.cmd` from the source root to build the self-contained and framework-dependent x64 executables. By default, the output goes to `UnattendLocal-release/v1.70` next to the source directory.
+On Windows, run `build.cmd` from the source root to build the self-contained and framework-dependent x64 executables. By default, the output goes to `UnattendLocal-release/v1.71` next to the source directory.
 
 Alternatively, run these commands from the source root:
 

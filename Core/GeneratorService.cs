@@ -16,6 +16,7 @@ public class GeneratorService {
  private WindowsEdition? VisibleEdition(string? id)=>
   id!=null && generator.WindowsEditions.TryGetValue(id,out var edition) && edition.Visible ? edition : null;
  public string GenericInstallationKey(string id)=>VisibleEdition(id)?.ProductKey??"";
+ internal string? EditionIdForKey(string key)=>generator.WindowsEditions.Values.FirstOrDefault(e=>e.Visible && string.Equals(e.ProductKey,key,StringComparison.OrdinalIgnoreCase))?.Id;
  internal static string EditionLabel(string id,string label)=>id switch {
   "home"=>global::UnattendLocal.Localization.UiText.Source("text.3526a284af49"),"home_n"=>global::UnattendLocal.Localization.UiText.Source("text.f216a6a04ef4"),"home_single"=>global::UnattendLocal.Localization.UiText.Source("text.17a792eeb486"),
   "pro"=>global::UnattendLocal.Localization.UiText.Source("text.992fa5f756cc"),"pro_n"=>global::UnattendLocal.Localization.UiText.Source("text.3dafdc542848"),"pro_education"=>global::UnattendLocal.Localization.UiText.Source("text.40c0f02f152c"),"pro_education_n"=>global::UnattendLocal.Localization.UiText.Source("text.786a6590a69c"),

@@ -65,7 +65,11 @@ public static class XmlMerge {
  public static bool Equal(XmlElement? a,XmlElement? b)=>a==null?b==null:b!=null&&Canonical(a,true)==Canonical(b,true);
  private static bool IsPasswordValue(XmlElement e)=>e.LocalName=="Value"&&e.NamespaceURI==Namespace&&
   e.ParentNode is XmlElement {NamespaceURI:Namespace,LocalName:"Password" or "AdministratorPassword"};
- private static string ComparableText(XmlElement e)=>IsPasswordValue(e)?e.InnerText:Normalize(e.InnerText);
+ private static string ComparableText(XmlElement e){
+  if(IsPasswordValue(e))return e.InnerText;
+  string value=Normalize(e.InnerText);
+  return value.Length==29&&GeneratorService.HasProductKeyFormat(value)&&ImportedProductKeys.IsNativeKey(e)?value.ToUpperInvariant():value;
+ }
  private static string Normalize(string text)=>text.Replace("\r\n","\n").Replace('\r','\n').Trim();
  private static Exception Conflict(string path)=>new ArgumentException(global::UnattendLocal.Localization.UiText.Concat(new object?[] { global::UnattendLocal.Localization.UiText.Source("text.3d67795104d8"), path, global::UnattendLocal.Localization.UiText.Source("text.8be88ce22898") },new bool[]{false,true,false}));
  public static XmlDocument Apply(string source,string baseline,XmlDocument updated)=>Apply(Read(source),Read(baseline),updated);

@@ -66,6 +66,8 @@ internal static class ImportedCredentialReview
     internal static string[] FindErrors(XmlDocument document, XmlNamespaceManager ns)
     {
         XmlElement[] Nodes(string path) => document.SelectNodes(path, ns)!.Cast<XmlElement>().ToArray();
+        static bool InvalidKey(XmlElement node) => !NativeSetupXml.NoAttributes(node) ||
+            node.ChildNodes.OfType<XmlElement>().Any() || !GeneratorService.HasProductKeyFormat(node.InnerText.Trim());
         bool InvalidPassword(XmlElement element) => !ReadPassword(element, ns, out _, out _);
         var errors = new List<string>();
         var emptyAccounts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -97,10 +99,12 @@ internal static class ImportedCredentialReview
             errors.Add(UiText.Source("import.credentials.domain"));
         if (Nodes("//u:component[@name='Microsoft-Windows-PnpCustomizationsWinPE' or @name='Microsoft-Windows-PnpCustomizationsNonWinPE']//u:Credentials/u:Password").Any(node => IsRedacted(node.InnerText)))
             errors.Add(UiText.Source("import.credentials.driver"));
-        if (Nodes("//u:component[@name='Microsoft-Windows-Setup']/u:UserData/u:ProductKey/u:Key")
-            .Any(node => !GeneratorService.HasProductKeyFormat(node.InnerText.Trim())))
+        if (ImportedProductKeys.AmbiguousSetup(document, ns) ||
+            Nodes("//u:component[@name='Microsoft-Windows-Setup']/u:UserData/u:ProductKey/u:Key")
+            .Any(InvalidKey))
             errors.Add(UiText.Source("import.credentials.installKey"));
-        if (Nodes(Shell + "/u:ProductKey").Any(node => !GeneratorService.HasProductKeyFormat(node.InnerText.Trim())))
+        if (ImportedProductKeys.AmbiguousActivation(document, ns) ||
+            Nodes(Shell + "/u:ProductKey").Any(InvalidKey))
             errors.Add(UiText.Source("import.credentials.activationKey"));
         if (Nodes("//*[local-name()='File']").Any(file => WifiSettings.HasUnusableImportedKey(file) ||
             file.GetAttribute("path").EndsWith("\\Wifi.xml", StringComparison.OrdinalIgnoreCase) &&

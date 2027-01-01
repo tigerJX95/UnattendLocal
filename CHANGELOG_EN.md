@@ -2,6 +2,22 @@
 
 [Back to the README](README_EN.md) · [简体中文](CHANGELOG.md)
 
+## V1.71 Answer file import and file replacement
+
+### Edition and product keys
+
+- Restore the manual prompt when an XML file has an all-zero installation key and `WillShowUI=Always` without a recovery comment. (#100)
+- Match public installation keys regardless of case or surrounding whitespace. Changing the SKU leaves the selected image name or index intact. Correct legacy imports only when the original XML, baseline and current fields match a known misclassification. (#101)
+- Read installation and activation keys from their respective setup passes. Flag conflicts with recovery metadata and retain explicit activation settings as well as automatic reuse of custom keys. (#102)
+- Block ambiguous or nested key fields without including keys in error messages. Preserve identical copies of an entire Setup component on unedited imports and reject ambiguous changes. (#103)
+
+### Saving files
+
+- Apply the existing access rules to the temporary file before writing on ACL-capable Windows volumes. Require replacement to preserve access controls, retain support for ordinary FAT-family installation media and restrict temporary file permissions on Unix. (#104)
+- Report a collision if a file appears during a new save. Refuse to overwrite reparse points and clean up only temporary files created by the current operation. (#105)
+
+See [import and save behavior](docs/V171.md#english).
+
 ## V1.70 Device installation and Edge desktop shortcuts
 
 ### Deployment settings
